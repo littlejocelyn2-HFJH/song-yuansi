@@ -6,7 +6,7 @@
 <title>與宋元思書｜原文 × 語譯 對照・框出白話</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -90,7 +90,10 @@ h3{font-family:var(--sans);font-size:26px;margin:.6em 0 .2em;color:var(--main)}
 .wline{stroke-dasharray:14 8;animation:wflow 1.2s linear infinite}
 @keyframes wflow{to{stroke-dashoffset:-44}}
 .actcard{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.route{width:100%;height:auto;display:block;margin:8px 0}
+.routemap{position:relative;margin:8px 0;border-radius:14px;overflow:hidden;border:1px solid var(--bd)}
+.routemap img{display:block;width:100%;height:auto}
+.routeov{position:absolute;inset:0;width:100%;height:100%}
+.rprog{position:absolute;right:12px;bottom:12px;background:#fffdf7e8;border:2px solid var(--amber);border-radius:30px;padding:2px 16px;font-family:var(--sans);font-weight:900;color:var(--navy)}
 .fchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;min-height:48px}
 .fchip{display:inline-block;background:#fff;border:2px solid var(--navy);border-radius:30px;padding:4px 14px;font-size:20px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .fchip.pick{border-color:var(--amber);background:#fff3df}
@@ -885,13 +888,11 @@ function sceneSvg(kind, boat){
 function routeSvg(f){
   const done = FCHIPS.filter(function(c){ return f.ans[c.id]; }).length + (f.ans.dark ? 1 : 0) + (f.ans.light ? 1 : 0) + ((f.ans.narr || "").length >= 15 ? 1 : 0);
   const pct = Math.min(1, done / 10);
-  return '<svg viewBox="0 0 900 150" class="route"><rect width="900" height="150" rx="16" fill="#eaf4f0"/>' +
-    '<path d="M0 95 C120 40 200 140 330 90 C460 40 560 130 700 80 C790 50 850 70 900 60" stroke="#a9dbe8" stroke-width="26" fill="none" stroke-linecap="round"/>' +
-    '<path id="fRoute" d="M820 66 C700 80 560 130 460 50 C380 20 330 90 200 110 C140 118 110 90 80 92" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" fill="none"/>' +
-    '<circle cx="820" cy="66" r="9" fill="#1f2f4a"/><text x="820" y="40" text-anchor="middle" font-size="22" font-weight="900" fill="#1f2f4a">富陽（起點）</text>' +
-    '<circle cx="80" cy="92" r="9" fill="#d9662f"/><text x="80" y="135" text-anchor="middle" font-size="22" font-weight="900" fill="#d9662f">桐廬（終點）</text>' +
-    '<text x="450" y="142" text-anchor="middle" font-size="18" fill="#2f6b4f">逆流而上・一百許里　⛰️ 兩岸奇山　🌊 一江異水</text>' +
-    '<g id="fRBoat" data-p="' + pct + '"><path d="M-22 0 q22 11 44 0 l-6 9 q-16 6 -32 0z" fill="#8a5632"/><path d="M-6 0 q8 -16 16 0z" fill="#f2c94c"/><circle cx="-12" cy="-8" r="5" fill="#2b2a26"/></g></svg>';
+  /* 富春江航線：富陽 → 桐廬（座標對應老師提供的考察圖） */
+  return '<div class="routemap"><img src="route-map.jpg?v=1" alt="吳均〈與宋元思書〉富春江航行考察圖：自富陽至桐廬，一百許里">' +
+    '<svg viewBox="0 0 1344 756" class="routeov"><path id="fRoute" d="M775 290 L730 305 L680 330 L640 370 L600 410 L550 450 L510 485 L488 518" fill="none" stroke="#d9662f" stroke-width="6" stroke-dasharray="14 10" stroke-linecap="round" class="wline"/>' +
+    '<g id="fRBoat" data-p="' + pct + '"><circle r="36" fill="#fffdf7" stroke="#d9662f" stroke-width="5"/><path d="M-28 8 h56 l-10 14 h-36z" fill="#8a5632"/><line x1="2" y1="8" x2="2" y2="-26" stroke="#5a3f28" stroke-width="3"/><path d="M4 -24 L24 4 H4z" fill="#f2c94c"/><path d="M0 -18 L-16 4 H0z" fill="#fff3d0" stroke="#d9b24a"/></g></svg>' +
+    '<div class="rprog">⛵ 航程 ' + Math.round(pct * 100) + '%' + (pct >= 1 ? "　抵達桐廬！" : "") + '</div></div>';
 }
 function renderFilm(){
   const f = FL(), a = f.ans, fb = f.fb && f.fb.items ? f.fb : null;
@@ -954,7 +955,7 @@ function bindFilm(){
   $("#fSend").onclick = fSubmit; $("#fPlay").onclick = premiere;
   /* 序幕小船 */
   const p = $("#fRoute"), boat = $("#fRBoat");
-  if (p && boat) { const L = p.getTotalLength(), pct = Number(boat.dataset.p); const pt = p.getPointAtLength(pct * L); boat.setAttribute("transform", "translate(" + pt.x + " " + (pt.y - 6) + ")"); }
+  if (p && boat) { const L = p.getTotalLength(), pct = Number(boat.dataset.p); const pt = p.getPointAtLength(pct * L); boat.setAttribute("transform", "translate(" + pt.x + " " + pt.y + ")"); }
 }
 async function fSubmit(){
   const f = FL(), a = f.ans; const msg = $("#fMsg");
