@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>與宋元思書｜原文 × 語譯 對照・寫出字義</title>
+<title>與宋元思書｜原文 × 語譯 對照・框出白話</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -63,6 +63,20 @@ h3{font-family:var(--sans);font-size:26px;margin:.6em 0 .2em;color:var(--main)}
 .w.cur{background:#ffd76a}
 .w.good{background:#d8f0dd}
 .w.bad{background:#ffe0d6}
+.how{background:#fff8e6;border:1px dashed #e2b04a;border-radius:10px;padding:8px 14px;font-size:19px;margin:6px 0 10px}
+#yiTxt{touch-action:none;user-select:none;-webkit-user-select:none}
+#yiTxt .c{cursor:pointer;border-radius:3px}
+#yiTxt .c:hover{background:#fff0c2}
+#yiTxt .c.a{background:#e4f1dc;box-shadow:inset 0 -3px 0 var(--main2)}
+#yiTxt .c.act{background:#ffe7a3;box-shadow:inset 0 -3px 0 var(--amber)}
+#yiTxt .c.sel{background:#ffd76a !important}
+#yiTxt sup.tag{font-size:15px;color:var(--amber);font-weight:900;margin-right:1px}
+.slot{flex:1;min-width:220px;min-height:46px;background:var(--gray);border:1px solid var(--bd);border-radius:4px;padding:6px 10px;cursor:pointer;color:#2a4a6b}
+.slot .ph{color:#9a948a;font-size:19px}
+.q.on{border-left-color:var(--amber)}
+.q.on .slot{background:#fff;border:2px solid var(--amber)}
+.q.good .slot{border-color:var(--ok);background:#f1faf3}
+.q.bad .slot{border-color:var(--red)}
 mark.look{background:var(--mark);padding:0 2px;border-radius:3px;box-shadow:0 0 0 2px #f0c94080}
 /* 題目 */
 .q{border-left:4px solid #cfcac0;padding-left:16px;margin:16px 0}
@@ -162,42 +176,47 @@ let CLASSES = (CFG.classes || []).slice();
 
 /* ===== 課文與題目（前端只放題幹，答案只在老師的 Apps Script） ===== */
 const SECS = [
- {t:"總寫：富陽到桐廬", yuan:"風煙[俱]淨，天山[共]色，[從]流飄蕩，任意東西。自富陽至桐廬，一百[許]里，奇山異水，天下獨[絕]。",
+ {t:"總寫：富陽到桐廬", yuan:"[風煙俱淨]，天山共色，[從流飄蕩，任意東西]。自富陽至桐廬，[一百許里]，奇山異水，[天下獨絕]。",
   yi:"沒有風，也沒有雲霧，天和山同一顏色，我坐在船裡，隨流水四處漂行。從富陽到桐廬，約一百里左右，沿途奇異的山光水色，可以說是天下獨一無二的景觀。",
-  items:[["1a","風煙俱淨",3],["1b","天山共色",3],["1c","從流飄蕩",2],["1d","一百許里",3],["1e","天下獨絕",1]]},
- {t:"異水：清澈與湍急", yuan:"水皆[縹碧]，千丈[見]底，游魚細石，直視無[礙]。急湍[甚]箭，猛浪[若][奔]。",
+  items:["1a","1b","1c","1d"]},
+ {t:"異水：清澈與湍急", yuan:"[水皆縹碧]，千丈見底，游魚細石，[直視無礙]。[急湍甚箭]，[猛浪若奔]。",
   yi:"江水都是青綠色的，千丈深的水底也可以看得很清楚，水中游動的魚和細小的石子，也可以毫無阻礙的直接看到。水流得很急，比飛箭還快，洶湧的波浪，就像奔騰的駿馬。",
-  items:[["2a","水皆縹碧",1],["2b","千丈見底",2],["2c","直視無礙",2],["2d","急湍甚箭",3],["2e","猛浪若奔",3],["2f","猛浪若奔",4]]},
- {t:"奇山：山的形態", yuan:"[夾岸]高山，皆生[寒樹]。[負]勢[競]上，互相[軒邈]，爭高[直指]，千百成峰。",
+  items:["2a","2b","2c","2d"]},
+ {t:"奇山：山的形態", yuan:"夾岸高山，[皆生寒樹]。[負勢競上]，[互相軒邈]，[爭高直指]，千百成峰。",
   yi:"兩岸的高山，都長著耐寒常綠的樹木。彼此依恃著地勢，競相向上，互爭高遠，一直朝上伸展，形成了千百座的山峰。",
-  items:[["3a","夾岸高山",1],["3b","皆生寒樹",1],["3c","負勢競上",2],["3d","負勢競上",2],["3e","互相軒邈",4],["3f","爭高直指",2]]},
- {t:"奇山：山中的聲音", yuan:"泉水[激]石，[泠泠]作響；[好]鳥相鳴，嚶嚶成[韻]。蟬則千[轉]不[窮]，猿則百叫無[絕]。",
+  items:["3a","3b","3c","3d"]},
+ {t:"奇山：山中的聲音", yuan:"[泉水激石]，[泠泠作響]；好鳥相鳴，[嚶嚶成韻]。[蟬則千轉不窮]，猿則百叫無絕。",
   yi:"泉水沖擊著岩石，發出清脆的流水聲；可愛的鳥兒此起彼落的鳴叫著，形成一片和諧的音韻。蟬兒一直鳴唱著，猿猴也叫個不停。",
-  items:[["4a","泉水激石",2],["4b","泠泠作響",1],["4c","好鳥相鳴",1],["4d","嚶嚶成韻",1],["4e","蟬則千轉不窮",2],["4f","蟬則千轉不窮",2],["4g","猿則百叫無絕",2]]},
- {t:"感悟：山水使人忘返", yuan:"[鳶飛戾天者]，望峰[息]心；[經綸世務者]，[窺]谷忘[返]。",
+  items:["4a","4b","4c","4d"]},
+ {t:"感悟：山水使人忘返", yuan:"[鳶飛戾天者]，[望峰息心]；[經綸世務者]，[窺谷忘返]。",
   yi:"一心追求飛黃騰達的人，看到這奇特的山峰，定會停止追求名利的欲望；平日忙於處理政事的人，看到這幽美的山谷，也會流連忘返。",
-  items:[["5a","鳶飛戾天者",4],["5b","望峰息心",2],["5c","經綸世務者",4],["5d","窺谷忘返",2],["5e","窺谷忘返",2]]},
- {t:"奇山：林蔭的明暗", yuan:"橫[柯]上[蔽]，在[晝][猶][昏]；[疏]條交映，有時見日。",
+  items:["5a","5b","5c","5d"]},
+ {t:"奇山：林蔭的明暗", yuan:"[橫柯上蔽]，[在晝猶昏]；[疏條交映]，[有時見日]。",
   yi:"橫斜的樹枝遮蔽了天空，雖是白天也好像黃昏一般；只有在稀疏枝條交互掩映的空隙，偶爾可以看到陽光。",
-  items:[["6a","橫柯上蔽",1],["6b","橫柯上蔽",2],["6c","在晝猶昏",1],["6d","在晝猶昏",3],["6e","在晝猶昏",1],["6f","疏條交映",1]]}
+  items:["6a","6b","6c","6d"]}
 ];
 const NUMS = "一二三四五六";
 const CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟";
+const SEC_LAYER = [1, 2, 3, 3, 4, 3];
 const LAYERS = [
- {n:"看懂景物字", d:"名詞、形容詞：顏色、聲音、景物", ic:"🏞️"},
- {n:"看懂動作字", d:"動詞：沖、靠、看、停……", ic:"🏃"},
- {n:"看懂虛字", d:"都、同、約、像、勝過……", ic:"🔗"},
- {n:"看懂比喻借代", d:"奔、軒邈、鳶飛戾天者……", ic:"🦅"}
+ {n:"總寫：讀懂遊程", d:"風煙、水路、距離、總評", ic:"⛵"},
+ {n:"異水：讀懂水", d:"水色、清澈、湍急、比喻", ic:"🌊"},
+ {n:"奇山：讀懂山", d:"樹、山勢、聲音、光影", ic:"⛰️"},
+ {n:"感悟：讀懂比喻", d:"鳶飛戾天者、經綸世務者", ic:"🦅"}
 ];
-/* 展開題目清單 */
+const PUNCT = /[，。；、：！？「」]/;
+/* 展開題目清單：原文中 [ ] 框起來的句子就是題目 */
 const ITEMS = []; const BY = {};
 SECS.forEach(function(s, si){
-  const words = []; s.yuan.replace(/\[([^\]]+)\]/g, function(m, w){ words.push(w); return m; });
-  s.items.forEach(function(it, k){
-    const o = {id:it[0], ctx:it[1], layer:it[2], word:words[k], sec:si, no:ITEMS.length};
+  const ph = []; s.yuan.replace(/\[([^\]]+)\]/g, function(m, w){ ph.push(w); return m; });
+  s.items.forEach(function(id, k){
+    const o = {id:id, word:ph[k], sec:si, no:ITEMS.length, layer:SEC_LAYER[si]};
     ITEMS.push(o); BY[o.id] = o;
   });
 });
+function ansStr(a){ return a && typeof a === "object" ? (a.t || "") : (a || ""); }
+function getSel(st, id){ const v = st.ans[id]; return v && typeof v === "object" && v.e > v.s ? v : null; }
+function selText(id, v){ return v ? SECS[BY[id].sec].yi.slice(v.s, v.e) : ""; }
 const TOTAL = ITEMS.length;
 
 
@@ -330,7 +349,7 @@ function renderTop(){
     $("#pvExit").onclick = function(){ PV = null; location.hash = "#scores"; };
     return;
   }
-  h.innerHTML = '<span class="brand" id="brand">⛵ 與宋元思書｜字義對照練習</span><span class="pill" id="cloudPill"></span>' +
+  h.innerHTML = '<span class="brand" id="brand">⛵ 與宋元思書｜文白對照練習</span><span class="pill" id="cloudPill"></span>' +
     '<span class="who">' + (who ? esc(who.cls + " 班 " + who.seat + " 號 " + who.name) + ' <button id="chg">換人</button>' : "") + '</span>';
   $("#brand").onclick = function(){ location.hash = "#"; };
   const c = $("#chg"); if (c) c.onclick = function(){ if (confirm("要換成別的同學登記嗎？（這台電腦上的進度會保留給原本的同學）")) { cloudSave(); who = null; ls("song_who", null); loadDraft(); location.hash = "#"; render(); } };
@@ -362,7 +381,7 @@ function posText(p){
   const it = BY[p.item]; return "第" + NUMS[p.step] + "段" + (it ? " " + CIRC[it.no] + "「" + it.word + "」" : "");
 }
 function renderHome(){
-  const filled = ITEMS.filter(function(it){ return (D.ans[it.id] || "").trim(); }).length;
+  const filled = ITEMS.filter(function(it){ return getSel(D, it.id); }).length;
   let welcome = "";
   if (who) {
     welcome = '<div class="resume">歡迎，<b>' + esc(who.cls + " 班 " + who.seat + " 號 " + who.name) + '</b>！' +
@@ -372,17 +391,17 @@ function renderHome(){
   const mainTxt = !who ? "我是學生，開始作答" : D.pos ? "👉 從上次的地方繼續" : D.done ? "查看作答狀態／修改再交" : filled ? "繼續作答" : "我是學生，開始作答";
   $("#app").innerHTML =
     '<div class="hero"><div>' + heroArt() + '</div><div>' +
-    '<p class="sub">吳均〈與宋元思書〉</p><div class="ttl"><h1 class="vt">與宋元思書</h1><span class="vs">原文×語譯 對照・寫出字義</span>' +
-    '<ul class="pins"><li>六段原文、語譯並排對照</li><li>寫出 ' + TOTAL + ' 個字詞的意思</li><li>約 25～30 分鐘・取最高分</li><li>手機、平板、電腦皆可</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
+    '<p class="sub">吳均〈與宋元思書〉</p><div class="ttl"><h1 class="vt">與宋元思書</h1><span class="vs">原文×語譯 對照・框出白話</span>' +
+    '<ul class="pins"><li>六段原文、語譯並排對照</li><li>' + TOTAL + ' 句原文，在語譯裡框出白話</li><li>約 20～25 分鐘・取最高分</li><li>手機、平板、電腦皆可</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
     welcome +
     '<div class="btns" style="margin-top:16px"><button class="btn big" id="goQuiz">' + mainTxt + '</button><button class="btn big sec" id="goT">老師入口</button>' +
     (D.done ? '<button class="btn sec" id="goR">📄 查看我的報告書</button>' : "") + '</div></div></div>' +
     '<div class="card"><h2>怎麼做</h2><ol class="steps-help">' +
-    '<li>每一段都把<b>原文</b>和<b>語譯</b>並排放好，原文裡畫線、標號的字就是要寫的字。</li>' +
-    '<li>對照語譯，找出那個字在語譯裡變成了什麼，把<b>字義</b>寫進格子（寫意思就好，不用抄整句）。</li>' +
+    '<li>每一段都把<b>原文</b>和<b>語譯</b>並排放好，原文裡畫線、標號的句子就是題目。</li>' +
+    '<li>在語譯上點這句白話的<b>第一個字</b>和<b>最後一個字</b>（或按住拖曳），框好的白話會自動放進格子。</li>' +
     '<li>六段都寫完後，到最後一頁按「✅ 送出」，看到「已送出」才算完成。</li>' +
-    '<li>送出後，寫錯的字會出現提示；照提示修改，可以再交（取最高分）。</li></ol>' +
-    '<p class="small">📊 作答時會記錄：離開這個頁面的次數與秒數、超過 1 分鐘沒有動作的時間、貼上文字的次數。交卷後會變成你的「專注報告」。</p>' +
+    '<li>送出後，框錯的題目會出現提示（例如「少框了一段」「框太多了」）；照提示修改，可以再交（取最高分）。</li></ol>' +
+    '<p class="small">📊 作答時會記錄：離開這個頁面的次數與秒數、超過 1 分鐘沒有動作的時間。交卷後會變成你的「專注報告」。</p>' +
     '<p class="small">進度會自動存在這台電腦' + (API ? "和雲端；換電腦時登記同樣的班級、座號、姓名，就能接著做" : "") + '。</p></div>' + hillsSvg();
   $("#goQuiz").onclick = function(){
     if (who && D.pos) { if (D.pos.step !== undefined) D.step = D.pos.step; ls(dKey(), D); pendingFocus = D.pos.item || null; }
@@ -419,29 +438,42 @@ function showRegister(){
 
 /* ===== 作答頁 ===== */
 let pendingFocus = null;
+let ACTIVE = null;            /* 目前要放答案的題目 */
+let selStart = null;          /* 點選起點（點兩下：起、訖） */
 function markYuan(s, si, st){
   let k = 0;
   return esc(s.yuan).replace(/\[([^\]]+)\]/g, function(m, w){
     const it = ITEMS.filter(function(x){ return x.sec === si; })[k++];
     let cls = "w"; if (st.fb && st.fb.items) cls += st.fb.items[it.id] ? " good" : " bad";
+    if (ACTIVE === it.id) cls += " cur";
     return '<span class="' + cls + '" data-w="' + it.id + '">' + w + '<sup>' + CIRC[it.no] + '</sup></span>';
   });
 }
+/* 語譯逐字可點：已放進格子的段落畫底線並標題號 */
 function markYi(s, si, st){
-  let html = esc(s.yi);
-  if (st.fb && st.fb.hints) {
-    const looks = [];
-    ITEMS.forEach(function(it){ if (it.sec === si && st.fb.hints[it.id] && looks.indexOf(st.fb.hints[it.id].look) < 0) looks.push(st.fb.hints[it.id].look); });
-    looks.forEach(function(lk){ const e = esc(lk); if (e && html.indexOf(e) >= 0) html = html.replace(e, '<mark class="look">' + e + '</mark>'); });
+  const owner = {}, firstOf = {};
+  ITEMS.forEach(function(it){ if (it.sec !== si) return; const v = getSel(st, it.id); if (!v) return;
+    firstOf[v.s] = (firstOf[v.s] || "") + CIRC[it.no];
+    for (let i = v.s; i < v.e; i++) owner[i] = owner[i] && owner[i] !== it.id ? "multi" : it.id; });
+  let h = "";
+  for (let i = 0; i < s.yi.length; i++) {
+    let cls = "c";
+    if (owner[i]) { cls += " a"; if (owner[i] === ACTIVE) cls += " act"; }
+    if (selStart != null && i === selStart) cls += " sel";
+    h += (firstOf[i] ? '<sup class="tag">' + firstOf[i] + '</sup>' : "") + '<span class="' + cls + '" data-i="' + i + '">' + esc(s.yi[i]) + '</span>';
   }
-  return html;
+  return h;
 }
 let vertical = !!ls("song_vert");
+function firstOpen(si, st){ const its = ITEMS.filter(function(x){ return x.sec === si; });
+  const o = its.filter(function(x){ return !getSel(st, x.id) || (st.fb && st.fb.items && !st.fb.items[x.id] && !x._touched); })[0];
+  return (its.filter(function(x){ return !getSel(st, x.id); })[0] || o || its[0]).id; }
 function renderQuiz(){
   const st = S(); const step = typeof st.step === "number" ? st.step : 0;
+  if (step < 6 && (!ACTIVE || BY[ACTIVE].sec !== step)) { ACTIVE = firstOpen(step, st); selStart = null; }
   let tabs = '<div class="tabs noprint">' + SECS.map(function(s, i){
     const its = ITEMS.filter(function(x){ return x.sec === i; });
-    const n = its.filter(function(x){ return (st.ans[x.id] || "").trim(); }).length;
+    const n = its.filter(function(x){ return getSel(st, x.id); }).length;
     return '<button data-tab="' + i + '" class="' + (step === i ? "on" : "") + '">' + NUMS[i] + ' <span class="n">' + n + '/' + its.length + '</span></button>';
   }).join("") + '<button data-tab="6" class="' + (step === 6 ? "on" : "") + '">✅ 送出</button></div>';
   let body = "";
@@ -450,69 +482,93 @@ function renderQuiz(){
     const s = SECS[step];
     body = '<h2 class="sec">' + NUMS[step] + '、 ' + esc(s.t) + '</h2>' +
       '<div class="btns noprint" style="justify-content:flex-end;margin-top:-8px"><button class="btn sec" id="vt" style="font-size:18px;padding:4px 14px">' + (vertical ? "改成橫排" : "改成直排") + '</button></div>' +
+      '<div class="how">① 點下面的題目（或原文畫線的句子）　② 在<b>語譯</b>上點<b>第一個字</b>，再點<b>最後一個字</b>（也可以直接按住拖曳）　③ 選好的白話會自動放進亮起來的格子</div>' +
       '<div class="pair' + (vertical ? " vert" : "") + '"><div class="box yuan"><span class="lab">原文</span><div class="txt">' + markYuan(s, step, st) + '</div></div>' +
-      '<div class="box yi"><span class="lab">語譯</span><div class="txt">' + markYi(s, step, st) + '</div></div></div>' +
-      '<p class="small">對照語譯，寫出畫線字詞的意思。點原文裡的字，會跳到它的格子。</p>' +
+      '<div class="box yi"><span class="lab">語譯</span><div class="txt" id="yiTxt">' + markYi(s, step, st) + '</div>' +
+      '<p class="small" id="selTip" style="margin:6px 0 0">' + (selStart != null ? "已選起點「" + esc(s.yi[selStart]) + "」，再點最後一個字" : "現在要找：" + CIRC[BY[ACTIVE].no] + "「" + esc(BY[ACTIVE].word) + "」") + '</p></div></div>' +
       ITEMS.filter(function(x){ return x.sec === step; }).map(function(it){ return qHtml(it, st); }).join("") +
       '<div class="btns" style="justify-content:space-between;margin-top:20px">' +
       (step > 0 ? '<button class="btn sec" data-go="' + (step - 1) + '">← 上一段</button>' : "<span></span>") +
-      (step < 5 ? '<button class="btn" data-go="' + (step + 1) + '">下一段 →</button>' : '<button class="btn" data-go="6">寫完了，去送出 →</button>') + '</div>' +
-      '<p class="status" style="text-align:center;margin-top:12px">' + (PV ? "預覽模式：不存檔" : "已暫存，六段寫完記得到最後按「✅ 送出」") + '</p>';
+      (step < 5 ? '<button class="btn" data-go="' + (step + 1) + '">下一段 →</button>' : '<button class="btn" data-go="6">做完了，去送出 →</button>') + '</div>' +
+      '<p class="status" style="text-align:center;margin-top:12px">' + (PV ? "預覽模式：不存檔" : "已暫存，六段做完記得到最後按「✅ 送出」") + '</p>';
   }
   $("#app").innerHTML = (PV ? '<p class="small">👩‍🏫 這是學生看到的畫面；預覽不會交出、不會存檔。</p>' : "") +
     tabs + '<div class="paper" id="work">' + body + '</div>';
   $$("[data-tab]").forEach(function(b){ b.onclick = function(){ go(Number(b.dataset.tab)); }; });
   $$("[data-go]").forEach(function(b){ b.onclick = function(){ go(Number(b.dataset.go)); }; });
   const vt = $("#vt"); if (vt) vt.onclick = function(){ vertical = !vertical; ls("song_vert", vertical); renderQuiz(); };
-  $$("[data-w]").forEach(function(w){ w.onclick = function(){ const i = $('input[data-id="' + w.dataset.w + '"]'); if (i) { i.focus(); i.scrollIntoView({block:"center", behavior:"smooth"}); } }; });
-  $$("input[data-id]").forEach(function(inp, idx, all){
-    inp.onpaste = function(){ if (!PV) { F().paste++; touch(); } };
-    inp.oninput = function(){ st.ans[inp.dataset.id] = inp.value.slice(0, 30); setPos(inp.dataset.id); touch(); updTab(); };
-    inp.onfocus = function(){ $$(".w.cur").forEach(function(x){ x.classList.remove("cur"); }); const w = $('[data-w="' + inp.dataset.id + '"]'); if (w) w.classList.add("cur"); setPos(inp.dataset.id); };
-    inp.onkeydown = function(e){ if (e.key === "Enter") { e.preventDefault(); if (all[idx + 1]) all[idx + 1].focus(); else go(step < 5 ? step + 1 : 6); } };
-  });
+  $$("[data-w]").forEach(function(w){ w.onclick = function(){ activate(w.dataset.w); }; });
+  $$("[data-act]").forEach(function(b){ b.onclick = function(){ activate(b.dataset.act); }; });
+  $$("[data-clr]").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); delete st.ans[b.dataset.clr]; touch(); activate(b.dataset.clr); }; });
+  const yt = $("#yiTxt"); if (yt) bindYi(yt, step, st);
   const sb = $("#sendBtn"); if (sb) sb.onclick = submitAll;
-  $$("[data-fix]").forEach(function(b){ b.onclick = function(){ const it = BY[b.dataset.fix]; pendingFocus = it.id; go(it.sec); }; });
+  $$("[data-fix]").forEach(function(b){ b.onclick = function(){ const it = BY[b.dataset.fix]; ACTIVE = it.id; pendingFocus = it.id; go(it.sec); }; });
   const rb = $("#toReport"); if (rb) rb.onclick = function(){ if (PV) { PV.step = "r"; render(); } else location.hash = "#report"; };
   const cp = $("#copyCode"); if (cp) cp.onclick = function(){ const t = $("#codeTxt"); t.select(); try { navigator.clipboard.writeText(t.value); } catch(e){ document.execCommand("copy"); } toast("已複製，請傳給老師"); };
-  if (pendingFocus) { const i = $('input[data-id="' + pendingFocus + '"]'); pendingFocus = null; if (i) setTimeout(function(){ i.focus(); i.scrollIntoView({block:"center"}); }, 50); }
+  if (pendingFocus) { const q = $('[data-q="' + pendingFocus + '"]'); pendingFocus = null; if (q) setTimeout(function(){ q.scrollIntoView({block:"center"}); }, 50); }
   if (!PV && !cloudReady) cloudLoad();
+}
+function activate(id){ ACTIVE = id; selStart = null; setPos(id); renderQuiz(); const y = $("#yiTxt"); if (y && window.innerWidth < 760) y.scrollIntoView({block:"center", behavior:"smooth"}); }
+/* 語譯選取：點起點再點終點，或按住拖曳 */
+function bindYi(box, step, st){
+  const yi = SECS[step].yi; let down = null, moved = false;
+  const idxAt = function(e){ const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.dataset && el.dataset.i != null && box.contains(el) ? Number(el.dataset.i) : null; };
+  const paint = function(a, b){ const lo = Math.min(a, b), hi = Math.max(a, b);
+    $$(".c", box).forEach(function(c){ const i = Number(c.dataset.i); c.classList.toggle("sel", i >= lo && i <= hi); }); };
+  box.onpointerdown = function(e){ const i = idxAt(e); if (i == null) return; e.preventDefault(); down = i; moved = false; try { box.setPointerCapture(e.pointerId); } catch(x){} };
+  box.onpointermove = function(e){ if (down == null) return; const i = idxAt(e); if (i == null) return; if (i !== down) moved = true; if (moved) paint(down, i); };
+  box.onpointerup = function(e){
+    if (down == null) return; const i = idxAt(e); const from = down; down = null;
+    if (moved && i != null) { selStart = null; commit(Math.min(from, i), Math.max(from, i)); return; }
+    if (selStart == null) { selStart = from; paint(from, from); const t = $("#selTip"); if (t) t.textContent = "已選起點「" + yi[from] + "」，再點最後一個字"; }
+    else { const a = selStart; selStart = null; commit(Math.min(a, from), Math.max(a, from)); }
+  };
+  function commit(a, b){
+    while (a <= b && PUNCT.test(yi[a])) a++;
+    while (b >= a && PUNCT.test(yi[b])) b--;
+    if (a > b) { renderQuiz(); return; }
+    if (!ACTIVE) { toast("先點要放的題目格子"); renderQuiz(); return; }
+    st.ans[ACTIVE] = {s:a, e:b + 1}; BY[ACTIVE]._touched = true; setPos(ACTIVE); touch();
+    const next = ITEMS.filter(function(x){ return x.sec === step && !getSel(st, x.id); })[0];
+    ACTIVE = next ? next.id : ACTIVE;
+    renderQuiz(); updTab();
+  }
 }
 function updTab(){
   const st = S();
   $$("[data-tab]").forEach(function(b){ const i = Number(b.dataset.tab); if (i > 5) return;
     const its = ITEMS.filter(function(x){ return x.sec === i; });
-    b.querySelector(".n").textContent = its.filter(function(x){ return (st.ans[x.id] || "").trim(); }).length + "/" + its.length; });
+    b.querySelector(".n").textContent = its.filter(function(x){ return getSel(st, x.id); }).length + "/" + its.length; });
 }
 function setPos(id){ if (PV) return; const it = BY[id]; D.pos = {step:it ? it.sec : D.step, item:id, time:(new Date().getMonth()+1) + "/" + new Date().getDate() + " " + hhmm()}; }
 function go(n){
-  const st = S(); st.step = n;
+  const st = S(); st.step = n; selStart = null;
+  if (n < 6 && (!ACTIVE || BY[ACTIVE].sec !== n)) ACTIVE = null;
   if (!PV) { D.pos = {step:n, item:n < 6 ? ITEMS.filter(function(x){ return x.sec === n; })[0].id : null, time:(new Date().getMonth()+1) + "/" + new Date().getDate() + " " + hhmm()}; touch(); cloudSave(); }
   if (PV) renderTop();
   renderQuiz(); window.scrollTo(0, 0);
 }
 function qHtml(it, st){
-  const v = st.ans[it.id] || "";
-  let cls = "q", badge = "", hint = "";
+  const v = getSel(st, it.id);
+  let cls = "q" + (ACTIVE === it.id ? " on" : ""), badge = "", hint = "";
   if (st.fb && st.fb.items) {
-    if (st.fb.items[it.id]) { cls += " good"; badge = '<span class="badge good">✓ 寫對了</span>'; }
+    if (st.fb.items[it.id]) { cls += " good"; badge = '<span class="badge good">✓ 對了</span>'; }
     else {
       cls += " bad"; badge = '<span class="badge bad">🤔 再想想</span>';
       const h = st.fb.hints && st.fb.hints[it.id];
-      if (h) hint = '<div class="hint"><b>🔍 到語譯找：</b>「' + esc(h.look) + '」（已用黃色標出）<br><b>想一想：</b>' + esc(h.q) + '</div>';
+      if (h) hint = '<div class="hint"><b>🔍 ' + esc(h.msg) + '</b><br><b>想一想：</b>' + esc(h.q) + '</div>';
     }
   }
-  const ctx = esc(it.ctx).replace(esc(it.word), '<b class="word">' + esc(it.word) + '</b>');
-  return '<div class="' + cls + '"><div class="stem">' + CIRC[it.no] + ' <span class="ctx">「' + ctx + '」的</span>「<b class="word">' + esc(it.word) + '</b>」' +
-    (it.word.length > 2 ? "指" : "") + '：</div>' +
-    '<div class="row"><input type="text" data-id="' + it.id + '" maxlength="30" autocomplete="off" value="' + esc(v) + '" placeholder="寫出它的意思">' + badge + '</div>' + hint + '</div>';
+  return '<div class="' + cls + '" data-q="' + it.id + '"><div class="stem">' + CIRC[it.no] + ' 原文「<b class="word">' + esc(it.word) + '</b>」的白話是：</div>' +
+    '<div class="row"><div class="slot" data-act="' + it.id + '">' + (v ? "「" + esc(selText(it.id, v)) + "」" : '<span class="ph">' + (ACTIVE === it.id ? "👉 到語譯點第一個字、最後一個字" : "點這裡，再到語譯選起訖") + '</span>') + '</div>' +
+    (v ? '<button class="btn sec" data-clr="' + it.id + '" style="font-size:18px;padding:4px 12px">✕ 重選</button>' : "") + badge + '</div>' + hint + '</div>';
 }
 function submitPage(st){
-  const blanks = ITEMS.filter(function(x){ return !(st.ans[x.id] || "").trim(); });
+  const blanks = ITEMS.filter(function(x){ return !getSel(st, x.id); });
   let html = '<h2 class="sec">✅ 送出</h2>';
-  html += '<div class="q"><p>已寫 <b>' + (TOTAL - blanks.length) + '</b> / ' + TOTAL + ' 題。' +
-    (blanks.length ? '還沒寫：' + blanks.map(function(x){ return '<a href="javascript:void 0" data-fix="' + x.id + '">' + CIRC[x.no] + x.word + '</a>'; }).join("、") : "全部寫好了！") + '</p>' +
-    '<p class="small">步驟：① 六段都寫好 ② 按下面的「✅ 送出」③ 看到「🎉 已送出」才算完成。送出後寫錯的字會出現提示，可以修改再交（取最高分）。</p></div>';
+  html += '<div class="q"><p>已完成 <b>' + (TOTAL - blanks.length) + '</b> / ' + TOTAL + ' 題。' +
+    (blanks.length ? '還沒選：' + blanks.map(function(x){ return '<a href="javascript:void 0" data-fix="' + x.id + '">' + CIRC[x.no] + x.word + '</a>'; }).join("、") : "全部選好了！") + '</p>' +
+    '<p class="small">步驟：① 六段都選好 ② 按下面的「✅ 送出」③ 看到「🎉 已送出」才算完成。送出後選錯的題目會出現提示，可以修改再交（取最高分）。</p></div>';
   html += '<div id="result">' + resultHtml(st) + '</div>';
   html += '<div class="submitbox">' + (PV ? '<button class="btn" id="sendBtn">✅ 送出</button><p class="small">學生會看到可以按的送出鈕；預覽模式不會交出，只會顯示判分結果。</p>'
     : '<button class="btn" id="sendBtn">' + (D.done ? "✅ 修改好了，再送出一次" : "✅ 送出") + '</button><p class="status" id="sendMsg"></p>') + '</div>';
@@ -524,21 +580,21 @@ function resultHtml(st){
   if (fb.code) return '<div class="card"><p class="err">送出失敗，請再按一次「送出」。</p><p>如果一直送不出去，請複製下面的「成績碼」傳給老師：</p><textarea id="codeTxt" readonly style="min-height:90px;font-size:16px">' + esc(fb.code) + '</textarea><div class="btns"><button class="btn sec" id="copyCode">📋 複製成績碼</button></div></div>';
   const wrong = ITEMS.filter(function(x){ return !fb.items[x.id]; });
   let h = '<div class="card"><p class="ok" style="font-size:26px">' + (PV ? "👩‍🏫 預覽判分（不會交出）" : "🎉 已送出！老師收到了（" + esc(String(fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p>' +
-    '<p style="font-size:28px">這一次寫對 <b>' + fb.correct + '</b> / ' + fb.total + ' 題' + (fb.best != null && !PV ? '，目前最高 <b>' + fb.best + '</b> 題' : "") + '</p>';
+    '<p style="font-size:28px">這一次對了 <b>' + fb.correct + '</b> / ' + fb.total + ' 題' + (fb.best != null && !PV ? '，目前最高 <b>' + fb.best + '</b> 題' : "") + '</p>';
   if (wrong.length) {
-    h += '<p>有 <b>' + wrong.length + '</b> 個字詞要再想想：' + wrong.map(function(x){ return '<a href="javascript:void 0" data-fix="' + x.id + '">' + CIRC[x.no] + x.word + '</a>'; }).join("、") + '</p>' +
-      '<p class="small">點上面的字，會跳到那一題，旁邊有提示；語譯裡也會用黃色標出要看的句子。' + (PV ? "" : '已交 ' + fb.tries + ' 次，最多可交 ' + fb.maxTries + ' 次。') + '</p>';
-  } else h += '<p>全部寫對，太厲害了！👏</p>';
-  h += '<div class="btns"><button class="btn sec" id="toReport">📄 查看我的報告書</button>' + (wrong.length ? '<button class="btn" data-fix="' + wrong[0].id + '">✏️ 去修改第一個</button>' : "") + '</div></div>';
+    h += '<p>有 <b>' + wrong.length + '</b> 題要再想想：' + wrong.map(function(x){ return '<a href="javascript:void 0" data-fix="' + x.id + '">' + CIRC[x.no] + x.word + '</a>'; }).join("、") + '</p>' +
+      '<p class="small">點上面的句子，會跳到那一題，下面有提示。' + (PV ? "" : '已交 ' + fb.tries + ' 次，最多可交 ' + fb.maxTries + ' 次。') + '</p>';
+  } else h += '<p>全部都對，太厲害了！👏</p>';
+  h += '<div class="btns"><button class="btn sec" id="toReport">📄 查看我的報告書</button>' + (wrong.length ? '<button class="btn" data-fix="' + wrong[0].id + '">✏️ 去修改第一題</button>' : "") + '</div></div>';
   return h;
 }
 async function submitAll(){
   const st = S();
-  const blank = ITEMS.filter(function(x){ return !(st.ans[x.id] || "").trim(); })[0];
+  const blank = ITEMS.filter(function(x){ return !getSel(st, x.id); })[0];
   const msg = $("#sendMsg");
   if (blank && !PV) {
-    alert("請先寫下 " + CIRC[blank.no] + "「" + blank.word + "」的意思再送出（真的不會，就寫下你的猜測）。");
-    pendingFocus = blank.id; go(blank.sec); return;
+    alert("請先幫 " + CIRC[blank.no] + "「" + blank.word + "」在語譯裡選出白話再送出（真的不確定，就選你的猜測）。");
+    ACTIVE = blank.id; pendingFocus = blank.id; go(blank.sec); return;
   }
   const btn = $("#sendBtn"); btn.disabled = true; btn.textContent = "送出中…";
   if (PV) {
@@ -576,9 +632,9 @@ function reportHtml(R){
   const lay = LAYERS.map(function(L, k){ const its = ITEMS.filter(function(x){ return x.layer === k + 1; }); const n = its.filter(function(x){ return items[x.id]; }).length; return {L:L, n:n, all:its.length, p:n / its.length, pass:n / its.length >= 0.7}; });
   const strong = lay.filter(function(x){ return x.p >= 0.8; }), weak = lay.filter(function(x){ return x.p < 0.7; });
   const bestSec = secRate.slice().sort(function(a, b){ return b.p - a.p; })[0], weakSec = secRate.filter(function(x){ return x.p < 0.7; });
-  let h = '<div class="report"><div class="card"><h1>📄 我的字義學習報告書</h1><p>' + esc(R.who.cls + " 班 " + R.who.seat + " 號 " + R.who.name) + '　｜　〈與宋元思書〉原文 × 語譯 對照</p>' +
+  let h = '<div class="report"><div class="card"><h1>📄 我的文白對照報告書</h1><p>' + esc(R.who.cls + " 班 " + R.who.seat + " 號 " + R.who.name) + '　｜　〈與宋元思書〉原文 × 語譯 對照</p>' +
     '<p class="small">完成時間：' + esc(R.t) + '　用時：' + mmss(R.sec) + '　交卷次數：' + (R.tries || 1) + '</p>' +
-    '<p style="font-size:28px">寫對 <b>' + R.correct + '</b> / ' + R.total + ' 個字詞' + (R.best != null && R.best !== R.correct ? '（最高 ' + R.best + '）' : "") + '</p></div>';
+    '<p style="font-size:28px">對了 <b>' + R.correct + '</b> / ' + R.total + ' 題' + (R.best != null && R.best !== R.correct ? '（最高 ' + R.best + '）' : "") + '</p></div>';
   h += '<div class="card"><h2>我的閱讀層級</h2><div class="layers">' + lay.map(function(x, k){
     return '<div class="' + (x.pass ? "pass" : "") + '"><span class="ic">' + (x.pass ? "✅" : x.L.ic) + '</span><b>第 ' + (k + 1) + ' 層　' + x.L.n + '</b><br>' + x.n + ' / ' + x.all + '<br><span class="small">' + x.L.d + '</span></div>'; }).join("") +
     '</div><p class="small">答對七成以上就過關（打 ✅）。</p></div>';
@@ -587,7 +643,7 @@ function reportHtml(R){
   h += '<div class="card"><h2>我的答題特色</h2><ul>';
   if (strong.length) h += '<li>👍 你最拿手的是「' + strong.map(function(x){ return x.L.n; }).join("」「") + '」，能從語譯裡準確找到對應的意思。</li>';
   if (bestSec && bestSec.p > 0) h += '<li>🌟 表現最好的一段：第' + NUMS[bestSec.i] + '段「' + esc(SECS[bestSec.i].t) + '」。</li>';
-  if (!strong.length && R.correct > 0) h += '<li>👍 你已經能讀懂 ' + R.correct + ' 個字詞，起步很好！</li>';
+  if (!strong.length && R.correct > 0) h += '<li>👍 你已經能對上 ' + R.correct + ' 句，起步很好！</li>';
   if (weak.length) h += '<li>💪 可以再加強：「' + weak.map(function(x){ return x.L.n; }).join("」「") + '」。</li>';
   if (weakSec.length) h += '<li>📍 第' + weakSec.map(function(x){ return NUMS[x.i]; }).join("、") + '段可以回去再讀一次。</li>';
   if (!weak.length) h += '<li>🎯 四個層級都過關了！</li>';
@@ -599,7 +655,7 @@ function reportHtml(R){
       '<li>離開頁面：' + f.leaveN + ' 次，共 ' + mmss(f.leaveSec) + '</li><li>發呆（超過 1 分鐘沒動作）：' + mmss(f.idleSec) + '</li><li>貼上文字：' + f.paste + ' 次</li></ul></div></div><ul>';
     if (f.leaveN >= 3) h += '<li>📵 你離開頁面好幾次，下次把其他分頁和通知先關掉。</li>';
     if (f.idleSec >= 120) h += '<li>⏸️ 有一段時間沒有動作。卡住時，先看語譯裡同一個位置的字，比停下來更快。</li>';
-    if (f.paste >= 1) h += '<li>✍️ 字義要自己寫才記得住，盡量不要複製貼上。</li>';
+    if (f.paste >= 1) h += '<li>✍️ 盡量自己讀懂再框，不要用複製貼上。</li>';
     if (idx >= 85) h += '<li>👏 從頭到尾都很專心，保持下去！</li>';
     h += '</ul>';
     const hs = (R.history || []).filter(function(x){ return x.focus; });
@@ -607,15 +663,15 @@ function reportHtml(R){
     h += '</div>';
   }
   h += '<div class="card"><h2>下一步可以這樣做</h2><ul>';
-  if (lay[2].p < 0.7) h += '<li>虛字（俱、共、許、甚、若、猶）不容易看出來：先找語譯裡的「都、同、約、比、像」這類小字，再回頭對原文。</li>';
-  if (lay[3].p < 0.7) h += '<li>比喻和借代要想「它代表什麼」：「鳶飛戾天者」不是真的老鷹，而是比喻一心往上爬的人。</li>';
-  if (lay[1].p < 0.7) h += '<li>動作字先問「誰對誰做了什麼」：泉水「激」石＝泉水對石頭做了什麼？</li>';
-  if (lay[0].p < 0.7) h += '<li>景物字可以畫出來：縹碧的水、寒樹、橫柯，邊讀邊想像畫面。</li>';
+  if (lay[0].p < 0.7) h += '<li>總寫段：先找語譯裡和原文「位置一樣」的地方，原文第一句通常就對到語譯第一句。</li>';
+  if (lay[1].p < 0.7) h += '<li>寫水的句子：抓顏色（縹碧）、速度（急湍）、比喻（若奔）這些關鍵字，再找語譯裡對應的詞。</li>';
+  if (lay[2].p < 0.7) h += '<li>寫山的句子：一句原文常常對到語譯裡的好幾個詞，起點和終點都要框完整，不要多框到下一句。</li>';
+  if (lay[3].p < 0.7) h += '<li>比喻句要想「它代表什麼」：「鳶飛戾天者」不是真的老鷹，而是比喻一心往上爬的人。</li>';
   h += '<li>試著不看語譯，自己把〈與宋元思書〉翻成白話說給同學聽。</li>';
-  h += '<li>比一比「天下獨<b>絕</b>」和「百叫無<b>絕</b>」，兩個「絕」意思一樣嗎？</li></ul></div>';
+  h += '<li>挑戰：遮住語譯，自己說說「急湍甚箭，猛浪若奔」是什麼意思。</li></ul></div>';
   if (R.publish && R.refs) {
-    h += '<div class="card"><h2>逐題對照（老師已公布解答）</h2><div class="scroll"><table><tr><th>題</th><th>字詞</th><th>我的答案</th><th></th><th>參考答案</th></tr>' +
-      ITEMS.map(function(it){ return '<tr><td>' + CIRC[it.no] + '</td><td>' + esc(it.word) + '</td><td>' + esc(R.ans && R.ans[it.id] || "") + '</td><td>' + (items[it.id] ? "✓" : "✗") + '</td><td>' + esc(R.refs[it.id] || "") + '</td></tr>'; }).join("") + '</table></div></div>';
+    h += '<div class="card"><h2>逐題對照（老師已公布解答）</h2><div class="scroll"><table><tr><th>題</th><th>原文</th><th>我框的白話</th><th></th><th>參考答案</th></tr>' +
+      ITEMS.map(function(it){ return '<tr><td>' + CIRC[it.no] + '</td><td>' + esc(it.word) + '</td><td>' + esc(R.ans ? ansStr(R.ans[it.id]) || selText(it.id, getSel(R, it.id)) : "") + '</td><td>' + (items[it.id] ? "✓" : "✗") + '</td><td>' + esc(R.refs[it.id] || "") + '</td></tr>'; }).join("") + '</table></div></div>';
   } else h += '<p class="small">老師公布解答後，這裡會出現逐題對照。</p>';
   return h + '</div>';
 }
@@ -701,9 +757,9 @@ function drawScores(){
     /* 各題分析 */
     const rate = (d.rate[T.cls] || {}).item || {};
     const latest = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).map(function(s){ return s.attempts[s.attempts.length - 1]; });
-    h += '<div class="card"><h2>各題分析（' + esc(T.cls) + ' 班，依最高分那次）</h2><p class="small">「常見錯誤」取每人最近一次作答。答對率低的字，可以上課再講。</p><div class="scroll"><table><tr><th>題</th><th>字詞</th><th>答對率</th><th>參考答案</th><th>常見錯誤</th></tr>' +
+    h += '<div class="card"><h2>各題分析（' + esc(T.cls) + ' 班，依最高分那次）</h2><p class="small">「常見錯誤」取每人最近一次作答。答對率低的句子，可以上課再講。</p><div class="scroll"><table><tr><th>題</th><th>原文句</th><th>答對率</th><th>參考答案</th><th>常見錯誤</th></tr>' +
       ITEMS.map(function(it){ const p = rate[it.id];
-        const wrongs = {}; latest.forEach(function(a){ if (a.ok && !a.ok[it.id]) { const v = (a.ans[it.id] || "（空白）").trim() || "（空白）"; wrongs[v] = (wrongs[v] || 0) + 1; } });
+        const wrongs = {}; latest.forEach(function(a){ if (a.ok && !a.ok[it.id]) { const v = ansStr(a.ans[it.id]) || "（空白）"; wrongs[v] = (wrongs[v] || 0) + 1; } });
         const top = Object.keys(wrongs).sort(function(a, b){ return wrongs[b] - wrongs[a]; }).slice(0, 3).map(function(k){ return esc(k) + "×" + wrongs[k]; }).join("、");
         return '<tr><td>' + CIRC[it.no] + '</td><td>' + esc(it.word) + '</td><td><div class="bar"><i style="width:' + (p || 0) + '%"></i></div>' + (p == null ? "—" : p + "%") + '</td><td>' + esc((d.refs || {})[it.id] || "") + '</td><td>' + top + '</td></tr>'; }).join("") + '</table></div></div>';
     /* 學生診斷 */
@@ -732,7 +788,7 @@ function drawScores(){
   $("#cpy").onclick = function(){
     const rows = attemptsFlat().filter(function(x){ return x.s.cls === T.cls; });
     const txt = [["完成時間","班級","座號","姓名","第幾次","答對","用時(秒)","提醒","專注指數","離開次數","離開秒數","發呆秒數","貼上次數"].concat(ITEMS.map(function(it){ return CIRC[it.no] + it.word; })).join("\t")]
-      .concat(rows.map(function(x){ return [x.a.t, x.s.cls, x.s.seat, x.s.name, x.a.n, x.a.score, x.a.sec, isFlag(x.a) ? (x.a.flag || "用時短") : ""].concat(focusCols(x.a.focus)).concat(ITEMS.map(function(it){ return (x.a.ok[it.id] ? "✓" : "✗") + (x.a.ans[it.id] || ""); })).map(function(v){ v = String(v).replace(/[\t\n]/g, " "); return /^[=+\-@]/.test(v) ? "'" + v : v; }).join("\t"); })).join("\n");
+      .concat(rows.map(function(x){ return [x.a.t, x.s.cls, x.s.seat, x.s.name, x.a.n, x.a.score, x.a.sec, isFlag(x.a) ? (x.a.flag || "用時短") : ""].concat(focusCols(x.a.focus)).concat(ITEMS.map(function(it){ return (x.a.ok[it.id] ? "✓" : "✗") + ansStr(x.a.ans[it.id]); })).map(function(v){ v = String(v).replace(/[\t\n]/g, " "); return /^[=+\-@]/.test(v) ? "'" + v : v; }).join("\t"); })).join("\n");
     try { navigator.clipboard.writeText(txt); toast("已複製，可直接貼到 Excel"); } catch(e){ prompt("請複製：", txt); }
   };
   $$("[data-del]").forEach(function(b){ b.onclick = async function(){
@@ -755,9 +811,9 @@ function drawScores(){
     const rows = attemptsFlat().filter(function(x){ return x.s.cls === T.cls; });
     const head = ["完成時間","班級","座號","姓名","第幾次","答對","總題數","用時(秒)","疑似亂答","專注指數","離開次數","離開秒數","發呆秒數","貼上次數"].concat(ITEMS.map(function(it){ return CIRC[it.no] + it.word; }));
     const lines = [head.map(csvCell).join(",")].concat(rows.map(function(x){ return [x.a.t, x.s.cls, x.s.seat, x.s.name, x.a.n, x.a.score, TOTAL, x.a.sec, isFlag(x.a) ? (x.a.flag || "用時短") : ""].concat(focusCols(x.a.focus))
-      .concat(ITEMS.map(function(it){ return (x.a.ok[it.id] ? "✓ " : "✗ ") + (x.a.ans[it.id] || ""); })).map(csvCell).join(","); }));
+      .concat(ITEMS.map(function(it){ return (x.a.ok[it.id] ? "✓ " : "✗ ") + ansStr(x.a.ans[it.id]); })).map(csvCell).join(","); }));
     const blob = new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv"}); const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "與宋元思書字義_" + T.cls + ".csv"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "與宋元思書文白對照_" + T.cls + ".csv"; a.click();
   };
   $("#imp").onclick = async function(){
     const code = (prompt("貼上學生的成績碼（SONG: 開頭）") || "").trim(); if (!code) return;
@@ -779,28 +835,38 @@ function showReportModal(s, a){
 }
 
 /* ===== 題目檢查頁（老師登入後） ===== */
-function normAns(x){ return String(x || "").replace(/[\s，。、；：！？「」『』（）()〔〕【】.,;:!?'"…—\-~～＝=→]/g, ""); }
-function wouldPass(it, txt, k){ const a = normAns(txt); if (!k || !a || a.length > 20 || a === it.word) return false; return k.ok.some(function(w){ return a.indexOf(w) >= 0; }); }
+/* 與後端相同的判分：選取範圍要蓋到核心 8 成以上，且超出「可接受範圍」不超過 1 字 */
+function judgeSel(yi, sel, k){
+  if (!k || !sel) return {ok:false};
+  const ci = yi.indexOf(k.core), mi = yi.indexOf(k.max || k.core); if (ci < 0 || mi < 0) return {ok:false, bad:true};
+  const isP = function(i){ return PUNCT.test(yi[i]); };
+  let cN = 0, cov = 0, out = 0;
+  for (let i = ci; i < ci + k.core.length; i++) if (!isP(i)) { cN++; if (i >= sel.s && i < sel.e) cov++; }
+  for (let i = sel.s; i < sel.e; i++) if (!isP(i) && (i < mi || i >= mi + (k.max || k.core).length)) out++;
+  return {ok:cN > 0 && cov / cN >= 0.8 && out <= 1, cov:cov / cN, out:out};
+}
 async function renderCheck(){
   $("#app").innerHTML = "<p>讀取中…</p>";
   if (!T.data || !T.data.teacher) { try { await loadList(); } catch(e){} }
   if (!T.data || !T.data.teacher || !T.data.key) {
     $("#app").innerHTML = '<div class="card"><h2>📋 題目檢查頁</h2><p>請先到成績頁登入老師' + (API ? "" : "（本機模式沒有後端，看不到答案）") + '。</p><button class="btn" onclick="location.hash=\'#scores\'">前往成績頁</button></div>'; return; }
-  const K = T.data.key; const lname = ["", "景物字", "動作字", "虛字", "比喻借代"];
+  const K = T.data.key;
   let h = '<div class="btns noprint" style="margin-top:10px"><button class="btn sec" onclick="location.hash=\'#scores\'">← 回成績頁</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
-    '<div class="card"><h1>📋 題目檢查頁</h1><p class="small">共 ' + TOTAL + ' 題。「試答」欄可以打一個答案，立刻看會不會被判對（只在這台電腦試，不會存檔）。要改判分，請改 Apps Script 的 ANSWER_KEY。</p>' +
+    '<div class="card"><h1>📋 題目檢查頁</h1><p class="small">共 ' + TOTAL + ' 題。判分方式：學生框的白話要蓋到「標準段落」8 成以上，而且超出「可接受範圍」的字不超過 1 個（標點不算）。「試答」欄可以貼一段語譯，立刻看會不會判對（不會存檔）。要改判分，請改 Apps Script 的 ANSWER_KEY。</p>' +
     (Object.keys(K).length < TOTAL ? '<p class="err">⚠️ 答案區還沒貼完整（目前 ' + Object.keys(K).length + ' 題）。</p>' : "") + '</div>';
   SECS.forEach(function(s, si){
     h += '<div class="card"><h2>' + NUMS[si] + '、' + esc(s.t) + '</h2><p><b>原文</b>　' + esc(s.yuan).replace(/\[([^\]]+)\]/g, '<u><b>$1</b></u>') + '</p><p style="color:#2a4a6b"><b>語譯</b>　' + esc(s.yi) + '</p>' +
-      '<div class="scroll"><table><tr><th>題</th><th>字詞</th><th>層級</th><th>參考答案</th><th>可接受關鍵詞</th><th>錯了才出現的提示</th><th class="noprint">試答</th></tr>' +
+      '<div class="scroll"><table><tr><th>題</th><th>原文句</th><th>標準段落</th><th>可接受範圍</th><th>選錯時的引導問題</th><th class="noprint">試答</th></tr>' +
       ITEMS.filter(function(x){ return x.sec === si; }).map(function(it){ const k = K[it.id] || {};
-        return '<tr><td>' + CIRC[it.no] + '</td><td>「' + esc(it.ctx) + '」的<b>' + esc(it.word) + '</b></td><td>' + lname[it.layer] + '</td><td>' + esc(k.ref || "（缺）") + '</td><td>' + esc((k.ok || []).join("、")) + '</td>' +
-          '<td>🔍 ' + esc(k.look || "") + (k.look && s.yi.indexOf(k.look) < 0 ? ' <span class="err">（語譯裡找不到這句）</span>' : "") + '<br>💭 ' + esc(k.q || "") + '</td>' +
-          '<td class="noprint"><input type="text" data-try="' + it.id + '" style="min-width:120px;font-size:19px"><span data-res="' + it.id + '"></span></td></tr>'; }).join("") + '</table></div></div>';
+        const miss = (k.core && s.yi.indexOf(k.core) < 0) || (k.max && s.yi.indexOf(k.max) < 0);
+        return '<tr><td>' + CIRC[it.no] + '</td><td><b>' + esc(it.word) + '</b></td><td>' + esc(k.core || "（缺）") + '</td><td>' + esc(k.max || k.core || "") + (miss ? ' <span class="err">（語譯裡找不到）</span>' : "") + '</td>' +
+          '<td>💭 ' + esc(k.q || "") + '</td><td class="noprint"><input type="text" data-try="' + it.id + '" style="min-width:160px;font-size:19px" placeholder="貼一段語譯"><span data-res="' + it.id + '"></span></td></tr>'; }).join("") + '</table></div></div>';
   });
   $("#app").innerHTML = h;
-  $$("[data-try]").forEach(function(inp){ inp.oninput = function(){ const it = BY[inp.dataset.try];
-    $('[data-res="' + it.id + '"]').innerHTML = inp.value.trim() ? (wouldPass(it, inp.value, K[it.id]) ? ' <span class="ok">✓ 會判對</span>' : ' <span class="err">✗ 會判錯</span>') : ""; }; });
+  $$("[data-try]").forEach(function(inp){ inp.oninput = function(){ const it = BY[inp.dataset.try]; const yi = SECS[it.sec].yi; const t = inp.value.trim(); const el = $('[data-res="' + it.id + '"]');
+    if (!t) { el.innerHTML = ""; return; } const i = yi.indexOf(t);
+    if (i < 0) { el.innerHTML = ' <span class="small">（要和語譯一字不差）</span>'; return; }
+    el.innerHTML = judgeSel(yi, {s:i, e:i + t.length}, K[it.id]).ok ? ' <span class="ok">✓ 會判對</span>' : ' <span class="err">✗ 會判錯</span>'; }; });
 }
 
 /* ===== 大屏（淺色底、不放敏感資料） ===== */
@@ -817,12 +883,12 @@ async function renderScreen(){
     const secR = SECS.map(function(s, i){ const its = ITEMS.filter(function(x){ return x.sec === i; }); const v = its.map(function(x){ return rate[x.id] || 0; }); return Math.round(v.reduce(function(a, b){ return a + b; }, 0) / its.length); });
     const hard = ITEMS.filter(function(it){ return rate[it.id] != null; }).sort(function(a, b){ return rate[a.id] - rate[b.id]; }).slice(0, 5);
     $("#app").style.maxWidth = "none";
-    $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1>⛵〈與宋元思書〉字義對照・全班進度</h1><div class="btns">' +
+    $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1>⛵〈與宋元思書〉文白對照・全班進度</h1><div class="btns">' +
       CLASSES.map(function(c){ return '<button class="btn ' + (c === cls ? "" : "sec") + '" data-c="' + esc(c) + '" style="font-size:26px">' + esc(c) + '</button>'; }).join("") + '<button class="btn sec" id="scrX" style="font-size:22px">✕</button></div></div>' +
       '<div class="row3"><div class="card"><div class="lbl">已完成人數</div><div class="big">' + done + '</div></div><div class="card"><div class="lbl">全班平均答對率</div><div class="big">' + avg + '%</div></div><div class="card"><div class="lbl">全對人數</div><div class="big">' + board.filter(function(b){ return b.best >= TOTAL; }).length + '</div></div></div>' +
       '<div class="grid2"><div class="card"><h2 style="font-size:36px">🏆 排行榜</h2><table>' + board.slice(0, 10).map(function(b, i){ return '<tr><td>' + (i + 1) + '</td><td>' + b.seat + ' 號 ' + esc(b.name) + '</td><td>' + b.best + ' / ' + TOTAL + '</td></tr>'; }).join("") + (board.length ? "" : '<tr><td>等待第一位同學送出…</td></tr>') + '</table></div>' +
       '<div class="card"><h2 style="font-size:36px">📊 各段答對率</h2><table>' + secR.map(function(p, i){ return '<tr><td style="width:40%">' + NUMS[i] + '、' + esc(SECS[i].t) + '</td><td><div class="bar"><i style="width:' + p + '%"></i></div></td><td style="width:110px">' + p + '%</td></tr>'; }).join("") + '</table>' +
-      '<h2 style="font-size:32px;margin-top:18px">🤔 最需要再想想的字</h2><p style="font-size:34px">' + (hard.length ? hard.map(function(it){ return '「' + esc(it.word) + '」' + rate[it.id] + '%'; }).join("　") : "—") + '</p></div></div>' +
+      '<h2 style="font-size:32px;margin-top:18px">🤔 最需要再想想的句子</h2><p style="font-size:34px">' + (hard.length ? hard.map(function(it){ return '「' + esc(it.word) + '」' + rate[it.id] + '%'; }).join("　") : "—") + '</p></div></div>' +
       '<p class="lbl" style="text-align:center">每 15 秒自動更新・' + hhmm() + '</p></div>';
     $$("[data-c]").forEach(function(b){ b.onclick = function(){ T.cls = b.dataset.c; draw(); }; });
     $("#scrX").onclick = function(){ location.hash = "#scores"; };

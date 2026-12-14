@@ -1,8 +1,8 @@
-/* 與宋元思書｜原文 × 語譯 對照・字義書寫練習　後端（Google Apps Script）
+/* 與宋元思書｜原文 × 語譯 對照・框出白話　後端（Google Apps Script）
  * 部署：試算表 → 擴充功能 → Apps Script → 貼上本檔 → 改第 8 行密碼 → 貼上答案（ANSWER_KEY）→ 部署 → 網頁應用程式
  *       （執行身分：我；存取權：所有人）→ 把 /exec 網址交給 Claude 填進 config.js
  * 密碼與答案只在這裡，GitHub 上沒有。學生資料存在這份試算表。
- * 學生作答前看不到任何提示；交卷後只有寫錯的題目會出現提示（語譯中的對應句＋引導問題）。
+ * 學生在語譯上框出原文句對應的白話；交卷後只有框錯的題目會出現提示（少框／框太多＋引導問題）。
  */
 /* ====== 老師要改的設定 ====== */
 const PASSWORD = "change-me"; // ← 第 8 行：改成 10 字以上、英數混合的教師密碼
@@ -11,7 +11,8 @@ const ACT = "song";              // 活動代號（不用改）
 /* =========================== */
 
 /* ====== 答案區（GitHub 上是佔位；真正的答案老師另外拿到，整段貼上取代） ======
- * 格式：題號: { ok: [可接受的關鍵詞…], look: "提示：語譯中要找的句子", q: "提示：引導問題", ref: "參考答案" }
+ * 格式：題號: { core: "標準段落（語譯原文）", max: "可接受的最大範圍（可省略）", q: "錯了才出現的引導問題", ref: "參考答案" }
+ * 判分：學生框的範圍要蓋到 core 的 8 成以上，且超出 max 的字不超過 1 個（標點不算）。
  */
 const ANSWER_KEY = {
   /* 請把老師拿到的「ANSWER_KEY 答案區」整段貼在這裡 */
@@ -20,10 +21,19 @@ const ANSWER_KEY = {
 
 const SH_DATA = "資料（程式用）", SH_LOG = "作答紀錄（老師看）", SH_DRAFT = "雲端草稿", SH_SET = "設定";
 const DATA_HEAD = ["key", "班級", "座號", "姓名", "best", "tries", "attempts", "upd"];
-const ITEM_IDS = ["1a","1b","1c","1d","1e","2a","2b","2c","2d","2e","2f","3a","3b","3c","3d","3e","3f",
-  "4a","4b","4c","4d","4e","4f","4g","5a","5b","5c","5d","5e","6a","6b","6c","6d","6e","6f"];
-const ITEM_WORDS = ["俱","共","從","許","絕","縹碧","見","礙","甚","若","奔","夾岸","寒樹","負","競","軒邈","直指",
-  "激","泠泠","好","韻","轉","窮","絕","鳶飛戾天者","息","經綸世務者","窺","返","柯","蔽","晝","猶","昏","疏"];
+const ITEM_IDS = ["1a","1b","1c","1d","2a","2b","2c","2d","3a","3b","3c","3d","4a","4b","4c","4d","5a","5b","5c","5d","6a","6b","6c","6d"];
+const ITEM_WORDS = ["風煙俱淨","從流飄蕩，任意東西","一百許里","天下獨絕","水皆縹碧","直視無礙","急湍甚箭","猛浪若奔",
+  "皆生寒樹","負勢競上","互相軒邈","爭高直指","泉水激石","泠泠作響","嚶嚶成韻","蟬則千轉不窮",
+  "鳶飛戾天者","望峰息心","經綸世務者","窺谷忘返","橫柯上蔽","在晝猶昏","疏條交映","有時見日"];
+/* 六段語譯（與網頁相同，判分用） */
+const YI = [
+  "沒有風，也沒有雲霧，天和山同一顏色，我坐在船裡，隨流水四處漂行。從富陽到桐廬，約一百里左右，沿途奇異的山光水色，可以說是天下獨一無二的景觀。",
+  "江水都是青綠色的，千丈深的水底也可以看得很清楚，水中游動的魚和細小的石子，也可以毫無阻礙的直接看到。水流得很急，比飛箭還快，洶湧的波浪，就像奔騰的駿馬。",
+  "兩岸的高山，都長著耐寒常綠的樹木。彼此依恃著地勢，競相向上，互爭高遠，一直朝上伸展，形成了千百座的山峰。",
+  "泉水沖擊著岩石，發出清脆的流水聲；可愛的鳥兒此起彼落的鳴叫著，形成一片和諧的音韻。蟬兒一直鳴唱著，猿猴也叫個不停。",
+  "一心追求飛黃騰達的人，看到這奇特的山峰，定會停止追求名利的欲望；平日忙於處理政事的人，看到這幽美的山谷，也會流連忘返。",
+  "橫斜的樹枝遮蔽了天空，雖是白天也好像黃昏一般；只有在稀疏枝條交互掩映的空隙，偶爾可以看到陽光。"];
+const PUNCT = /[，。；、：！？「」]/;
 const CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟";
 const LOG_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "答對", "總題數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
   .concat(ITEM_IDS.map(function (id, i) { return CIRC.charAt(i) + ITEM_WORDS[i]; }));
@@ -103,15 +113,33 @@ function setSetting_(req) {
 }
 
 /* ---------- 計分（只在後端） ---------- */
-function norm_(s) { return String(s || "").replace(/[\s，。、；：！？「」『』（）()〔〕【】.,;:!?'"…—\-~～＝=→]/g, ""); }
+function secOf_(id) { return Number(String(id).charAt(0)) - 1; }
+function judge_(id, sel) {
+  const k = ANSWER_KEY[id]; const yi = YI[secOf_(id)];
+  if (!k || !sel) return { ok: false, why: "empty" };
+  const max = k.max || k.core; const ci = yi.indexOf(k.core), mi = yi.indexOf(max);
+  if (ci < 0 || mi < 0) return { ok: false, why: "key" };
+  let cN = 0, cov = 0, out = 0, before = false, after = false;
+  for (let i = ci; i < ci + k.core.length; i++) if (!PUNCT.test(yi[i])) { cN++; if (i >= sel.s && i < sel.e) cov++; else if (i < sel.s) before = true; else after = true; }
+  for (let i = sel.s; i < sel.e; i++) if (!PUNCT.test(yi[i]) && (i < mi || i >= mi + max.length)) out++;
+  const ok = cN > 0 && cov / cN >= 0.8 && out <= 1;
+  let why = "";
+  if (!ok) {
+    if (cov === 0) why = "far";
+    else if (cov / cN < 0.8 && out <= 1) why = before && after ? "short2" : before ? "start" : "end";
+    else why = "much";
+  }
+  return { ok: ok, why: why };
+}
+const WHY_ = { empty: "這題還沒有框。", key: "答案設定有誤，請告訴老師。", far: "位置不對：再讀一次這句原文，找語譯裡意思一樣的地方。",
+  start: "快對了！開頭要再往前一點。", end: "快對了！結尾要再往後一點。", short2: "少框了：前後都還要再拉長一點。",
+  much: "框太多了：有些字是別句原文的意思，把範圍縮小一點。" };
 function grade_(ans) {
   const ok = {}, hints = {}; let n = 0;
-  ITEM_IDS.forEach(function (id, i) {
-    const k = ANSWER_KEY[id]; const a = norm_(ans[id]);
-    let good = false;
-    if (k && a && a.length <= 20 && a !== ITEM_WORDS[i]) good = k.ok.some(function (w) { return a.indexOf(w) >= 0; });
-    ok[id] = good ? 1 : 0; if (good) n++;
-    else if (k) hints[id] = { look: k.look, q: k.q };
+  ITEM_IDS.forEach(function (id) {
+    const j = judge_(id, ans[id]);
+    ok[id] = j.ok ? 1 : 0; if (j.ok) n++;
+    else hints[id] = { msg: WHY_[j.why] || "", q: ANSWER_KEY[id] ? ANSWER_KEY[id].q : "" };
   });
   return { ok: ok, correct: n, total: ITEM_IDS.length, hints: hints };
 }
@@ -119,19 +147,28 @@ function suspicious_(ans, sec, g, minSec) {
   if (g.correct === g.total) return "";
   const why = [];
   if (sec < minSec) why.push("用時 " + sec + " 秒");
-  const vals = ITEM_IDS.map(function (id) { return norm_(ans[id]); });
+  const vals = ITEM_IDS.map(function (id) { return ans[id] ? ans[id].s + "-" + ans[id].e : ""; });
   const blank = vals.filter(function (x) { return !x; }).length;
   if (blank >= ITEM_IDS.length / 2) why.push("空白 " + blank + " 題");
   const cnt = {}; let mx = 0;
   vals.forEach(function (x) { if (x) { cnt[x] = (cnt[x] || 0) + 1; mx = Math.max(mx, cnt[x]); } });
-  if (mx >= 8) why.push("同一個答案寫了 " + mx + " 次");
+  if (mx >= 4) why.push("同一段框了 " + mx + " 次");
   return why.join("、");
 }
 function cleanAns_(raw) {
   const ans = {}; raw = raw || {};
-  ITEM_IDS.forEach(function (id) { ans[id] = clip_(String(raw[id] == null ? "" : raw[id]).trim(), 30); });
+  ITEM_IDS.forEach(function (id) {
+    const v = raw[id]; const yi = YI[secOf_(id)];
+    if (v && typeof v === "object") {
+      const a = Math.max(0, Math.min(yi.length, Math.floor(Number(v.s)))), b = Math.max(0, Math.min(yi.length, Math.floor(Number(v.e))));
+      if (b > a) { ans[id] = { s: a, e: b, t: yi.slice(a, b) }; return; }
+    }
+    ans[id] = null;
+  });
   return ans;
 }
+function refs_() { const o = {}; ITEM_IDS.forEach(function (id) { if (ANSWER_KEY[id]) o[id] = ANSWER_KEY[id].ref || ANSWER_KEY[id].core; }); return o; }
+
 /* 專注報告：離開頁面、發呆、貼上 → 專注指數（0～100） */
 function focus_(f) {
   f = f || {};
@@ -140,7 +177,6 @@ function focus_(f) {
   o.idx = Math.max(0, Math.min(100, Math.round(100 - o.leaveN * 4 - o.leaveSec / 6 - o.idleSec / 15 - o.paste * 6)));
   return o;
 }
-function refs_() { const o = {}; ITEM_IDS.forEach(function (id) { if (ANSWER_KEY[id]) o[id] = ANSWER_KEY[id].ref; }); return o; }
 
 /* ---------- 資料列 ---------- */
 function rows_() {
@@ -203,7 +239,7 @@ function save_(req) {
   if (r.attempts.length > 20) r.attempts = r.attempts.slice(-20);
   writeRow_(r);
   sheet_(SH_LOG, LOG_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
-    .concat(ITEM_IDS.map(function (id) { return safe_((g.ok[id] ? "✓ " : "✗ ") + ans[id]); })));
+    .concat(ITEM_IDS.map(function (id) { return safe_((g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? ans[id].t : "（空白）")); })));
   if (!teacher) c.put(rk, "1", 20);
   const res = { ok: true, correct: g.correct, total: g.total, items: g.ok, hints: g.hints, tries: r.tries, maxTries: maxTries,
     best: r.best, publish: st.publish === "1", t: t, focus: fc,
