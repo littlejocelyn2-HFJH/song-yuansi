@@ -25,7 +25,7 @@ const ITEM_IDS = ["1a","1b","1c","1d","1e","2a","2b","2c","2d","2e","2f","3a","3
 const ITEM_WORDS = ["俱","共","從","許","絕","縹碧","見","礙","甚","若","奔","夾岸","寒樹","負","競","軒邈","直指",
   "激","泠泠","好","韻","轉","窮","絕","鳶飛戾天者","息","經綸世務者","窺","返","柯","蔽","晝","猶","昏","疏"];
 const CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟";
-const LOG_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "答對", "總題數", "用時(秒)", "疑似亂答"]
+const LOG_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "答對", "總題數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
   .concat(ITEM_IDS.map(function (id, i) { return CIRC.charAt(i) + ITEM_WORDS[i]; }));
 
 function doGet() { return out_({ ok: true, app: "song-yuansi", time: new Date().toISOString() }); }
@@ -132,6 +132,14 @@ function cleanAns_(raw) {
   ITEM_IDS.forEach(function (id) { ans[id] = clip_(String(raw[id] == null ? "" : raw[id]).trim(), 30); });
   return ans;
 }
+/* 專注報告：離開頁面、發呆、貼上 → 專注指數（0～100） */
+function focus_(f) {
+  f = f || {};
+  const n = function (x, mx) { x = Math.round(Number(x) || 0); return Math.max(0, Math.min(mx, x)); };
+  const o = { leaveN: n(f.leaveN, 999), leaveSec: n(f.leaveSec, 36000), idleSec: n(f.idleSec, 36000), paste: n(f.paste, 999) };
+  o.idx = Math.max(0, Math.min(100, Math.round(100 - o.leaveN * 4 - o.leaveSec / 6 - o.idleSec / 15 - o.paste * 6)));
+  return o;
+}
 function refs_() { const o = {}; ITEM_IDS.forEach(function (id) { if (ANSWER_KEY[id]) o[id] = ANSWER_KEY[id].ref; }); return o; }
 
 /* ---------- 資料列 ---------- */
@@ -160,7 +168,8 @@ function me_(req) {
   if (!r || !r.attempts.length) { res.me = null; return res; }
   const last = r.attempts[r.attempts.length - 1];
   const g = grade_(last.ans);
-  res.me = { tries: r.tries, best: r.best, last: { t: last.t, sec: last.sec, score: last.score, ok: g.ok, hints: g.hints, ans: last.ans } };
+  res.me = { tries: r.tries, best: r.best, last: { t: last.t, sec: last.sec, score: last.score, ok: g.ok, hints: g.hints, ans: last.ans, focus: last.focus || null },
+    history: r.attempts.map(function (a) { return { n: a.n, t: a.t, score: a.score, focus: a.focus || null }; }) };
   if (res.publish) res.refs = refs_();
   return res;
 }
@@ -180,6 +189,7 @@ function save_(req) {
   const ans = cleanAns_(req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
   const g = grade_(ans);
   const flag = suspicious_(ans, sec, g, Number(st.minSec) || 90);
+  const fc = focus_(req.focus);
   const now = new Date();
   const t = clip_(req.time, 25) || fmt_(now);
   if (!r) {
@@ -189,14 +199,15 @@ function save_(req) {
   /* 去重：同一時間的作答不重複寫入 */
   if (r.attempts.some(function (x) { return x.t === t && x.score === g.correct; })) return { ok: true, dup: true, correct: g.correct, total: g.total, ok_: g.ok };
   r.tries += 1;
-  r.attempts.push({ t: t, ts: now.getTime(), n: r.tries, sec: sec, score: g.correct, ans: ans, ok: g.ok, flag: flag });
+  r.attempts.push({ t: t, ts: now.getTime(), n: r.tries, sec: sec, score: g.correct, ans: ans, ok: g.ok, flag: flag, focus: fc });
   if (r.attempts.length > 20) r.attempts = r.attempts.slice(-20);
   writeRow_(r);
-  sheet_(SH_LOG, LOG_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag]
+  sheet_(SH_LOG, LOG_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(ITEM_IDS.map(function (id) { return safe_((g.ok[id] ? "✓ " : "✗ ") + ans[id]); })));
   if (!teacher) c.put(rk, "1", 20);
   const res = { ok: true, correct: g.correct, total: g.total, items: g.ok, hints: g.hints, tries: r.tries, maxTries: maxTries,
-    best: r.best, publish: st.publish === "1", t: t };
+    best: r.best, publish: st.publish === "1", t: t, focus: fc,
+    history: r.attempts.map(function (a) { return { n: a.n, t: a.t, score: a.score, focus: a.focus || null }; }) };
   if (res.publish) res.refs = refs_();
   return res;
 }
@@ -205,7 +216,7 @@ function check_(req) {
   if (!checkPw_(req.password)) return { ok: false, error: "密碼錯誤" };
   if (!keyReady_()) return { ok: false, error: "答案還沒貼進後端" };
   const g = grade_(cleanAns_(req.answers));
-  return { ok: true, preview: true, correct: g.correct, total: g.total, items: g.ok, hints: g.hints, refs: refs_(), tries: 1, maxTries: 5 };
+  return { ok: true, preview: true, correct: g.correct, total: g.total, items: g.ok, hints: g.hints, refs: refs_(), tries: 1, maxTries: 5, focus: focus_(req.focus) };
 }
 
 /* ---------- 老師／排行榜 ---------- */
@@ -216,7 +227,8 @@ function list_(req) {
   /* 排行榜與全班統計（不含作答內容） */
   res.board = all.filter(function (x) { return x.attempts.length; }).map(function (x) {
     const o = { cls: x.cls, seat: x.seat, name: x.name, best: x.best, total: ITEM_IDS.length };
-    if (teacher) { o.tries = x.tries; o.last = x.attempts[x.attempts.length - 1].t; o.flags = x.attempts.filter(function (a) { return a.flag; }).length; }
+    if (teacher) { o.tries = x.tries; o.last = x.attempts[x.attempts.length - 1].t; o.flags = x.attempts.filter(function (a) { return a.flag; }).length;
+      o.distract = x.attempts.filter(function (a) { return a.focus && a.focus.idx < 60; }).length; }
     return o;
   });
   const rate = {};
@@ -236,6 +248,7 @@ function list_(req) {
   if (teacher) {
     res.students = all.map(function (x) { return { cls: x.cls, seat: x.seat, name: x.name, best: x.best, tries: x.tries, attempts: x.attempts, upd: x.upd }; });
     res.refs = refs_();
+    res.key = ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
   } else if (req.password) res.loginError = "密碼錯誤（連錯 5 次會暫停 10 分鐘）";
   return res;
 }
