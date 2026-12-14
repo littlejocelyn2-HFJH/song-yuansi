@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=10"></script>
+<script src="config.js?v=11"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -333,7 +333,8 @@ let cloudDirty = false, cloudReady = false, scrTimer = null;
 let PV = null;               /* 老師預覽用的獨立狀態（只在記憶體） */
 function S(){ return PV || D; }
 function loadDraft(){ D = (who && ls(dKey())) || blankDraft(); if (!D.ans) D.ans = {}; cloudReady = false; if (typeof loadEx === "function") loadEx(); }
-function touch(){ const st = S(); st.upd = Date.now(); if (!PV) { ls(dKey(), D); cloudDirty = true; } }
+function nowLabel(){ const d = new Date(); return (d.getMonth() + 1) + "/" + d.getDate() + " " + hhmm(d); }
+function touch(){ const st = S(); st.upd = Date.now(); if (!PV) { D.last = {at:Date.now(), time:nowLabel()}; ls(dKey(), D); cloudDirty = true; } }
 
 /* ===== 雲端草稿 ===== */
 function cloudPill(t){ const p = $("#cloudPill"); if (p) p.textContent = t; }
@@ -432,7 +433,29 @@ function posText(p){
   if (p.step === 6) return "送出頁";
   const it = BY[p.item]; return "第" + NUMS[p.step] + "段" + (it ? " " + CIRC[it.no] + "「" + it.word + "」" : "");
 }
+/* 換電腦：回到主畫面時，先把三個活動的雲端進度都抓回來（比本機新才用） */
+let homeSynced = "";
+async function homeSync(){
+  if (!API || !who || homeSynced === dKey()) return; homeSynced = dKey();
+  const k0 = dKey();
+  try {
+    const rs = await Promise.all([api({action:"draftLoad", cls:who.cls, seat:who.seat, name:who.name}).catch(function(){ return null; }),
+      api({action:"draftLoad", act:"explore", cls:who.cls, seat:who.seat, name:who.name}).catch(function(){ return null; })]);
+    if (dKey() !== k0) return; let changed = false;
+    if (rs[0] && rs[0].ok && rs[0].json && Number(rs[0].upd) > (D.upd || 0)) { const x = JSON.parse(rs[0].json); if (x && x.ans) { D = x; ls(dKey(), D); changed = true; } }
+    if (rs[1] && rs[1].ok && rs[1].json && Number(rs[1].upd) > (DE.upd || 0)) { const x = JSON.parse(rs[1].json); if (x && x.ans) { DE = x; ls(eKey(), DE); changed = true; } }
+    cloudReady = true; exCloudReady = true;
+    cloudPill("☁️ 已同步雲端進度 " + hhmm());
+    if (changed && route() === "#") renderHome();
+  } catch(e){}
+}
+function lastPlace(){
+  const a = D.last && D.pos ? {at:D.last.at, time:D.last.time, route:"#quiz", label:"活動一 文白對照：" + posText(D.pos)} : null;
+  const b = DE.last ? {at:DE.last.at, time:DE.last.time, route:DE.last.route, label:DE.last.route === "#film" ? "活動三 富春江微電影" : "活動二 W 心情"} : null;
+  if (a && b) return a.at >= b.at ? a : b; return a || b;
+}
 function renderHome(){
+  homeSync();
   const filled = ITEMS.filter(function(it){ return getSel(D, it.id); }).length;
   const wN = Object.keys(DE.ans || {}).length, fN = DE.film ? FCHIPS.filter(function(c){ return DE.film.ans[c.id]; }).length : 0;
   const st = function(done, n, all){ return done ? "✅ 已送出" : n ? "進行中（" + n + "/" + all + "）" : "還沒開始"; };
@@ -440,7 +463,8 @@ function renderHome(){
   if (who) {
     welcome = '<div class="resume">歡迎，<b>' + esc(who.cls + " 班 " + who.seat + " 號 " + who.name) + '</b>！' +
       '<br>活動一：' + st(D.done, filled, TOTAL) + '　活動二：' + st(DE.done, wN, WTOTAL) + '　活動三：' + st(DE.film && DE.film.done, fN, FCHIPS.length) +
-      (D.pos ? '<br>📌 上次（' + esc(D.pos.time || "") + '）做到活動一：' + esc(posText(D.pos)) : "") + '</div>';
+      (lastPlace() ? '<br>📌 上次（' + esc(lastPlace().time || "") + '）做到：' + esc(lastPlace().label) + ' <button class="btn" id="goLast" style="font-size:20px;padding:4px 16px">👉 從上次的地方繼續</button>' : "") +
+      '<br><span class="small">三個活動可以照任何順序做，不用從活動一開始。</span></div>';
   }
   const btn = function(done, n){ return !who ? "開始" : done ? "查看／修改再交" : n ? "繼續" : "開始"; };
   const card = function(no, ic, title, pins, id, label, extra){ return '<div class="card"><p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:0">' + no + '</p><h2 style="margin-top:0">' + ic + ' ' + title + '</h2>' +
@@ -448,7 +472,7 @@ function renderHome(){
   $("#app").innerHTML =
     '<div class="hero"><div>' + heroArt() + '</div><div>' +
     '<p class="sub">吳均〈與宋元思書〉</p><div class="ttl"><h1 class="vt">吳均的富春江漫遊</h1>' +
-    '<ul class="pins"><li>搭上吳均的小船，從富陽漫遊到桐廬</li><li>活動一　文白對照</li><li>活動二　W 心情</li><li>活動三　富春江微電影</li><li>手機、平板、電腦皆可</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
+    '<ul class="pins"><li>搭上吳均的小船，從富陽漫遊到桐廬</li><li>活動一　文白對照</li><li>活動二　W 心情</li><li>活動三　富春江微電影</li><li>三個活動順序自由，想先做哪個都可以</li><li>手機、平板、電腦皆可；換電腦也能接著做</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
     welcome +
     '<div class="btns" style="margin-top:16px"><button class="btn big" id="go1">🖍️ 活動一</button><button class="btn big" id="go2">📈 活動二</button><button class="btn big" id="go3">🎬 活動三</button><button class="btn big sec" id="goT">老師入口</button></div></div></div>' +
     '<div class="grid3">' +
@@ -472,6 +496,7 @@ function renderHome(){
   $("#go3").onclick = $("#go3b").onclick = function(){ location.hash = "#film"; };
   $("#goT").onclick = function(){ location.hash = "#scores"; };
   const g = $("#goR"); if (g) g.onclick = function(){ location.hash = "#report"; };
+  const gl = $("#goLast"); if (gl) gl.onclick = function(){ const lp = lastPlace(); if (lp.route === "#quiz") go1(); else location.hash = lp.route; };
 }
 /* ===== 登記 ===== */
 function showRegister(){
@@ -711,7 +736,7 @@ let DE = blankEx();
 function loadEx(){ DE = (who && ls(eKey())) || blankEx(); if (!DE.ans) DE.ans = {}; exCloudReady = false; }
 let exCloudReady = false, exDirty = false, wPick = null, wAnim = 0;
 function EX(){ return PV ? (PV.ex || (PV.ex = blankEx())) : DE; }
-function touchEx(){ const e = EX(); e.upd = Date.now(); if (!PV) { ls(eKey(), DE); exDirty = true; } }
+function touchEx(){ const e = EX(); e.upd = Date.now(); if (!PV) { DE.upd = Date.now(); DE.last = {at:Date.now(), time:nowLabel(), route:DE.stage === 1 ? "#film" : "#w"}; ls(eKey(), DE); exDirty = true; } }
 async function exCloudSave(){
   if (PV || !API || !who || !exCloudReady || !exDirty) return; exDirty = false;
   try { const r = await api({action:"draftSave", act:"explore", cls:who.cls, seat:who.seat, name:who.name, upd:DE.upd || Date.now(), json:JSON.stringify(DE)});
@@ -934,6 +959,7 @@ function renderFilm(){
       '<p>剛被燒書、罷官的吳均，看到這樣的山谷，心情最接近哪些？<span class="small">（選 1～3 個）</span></p><div class="moods">' +
       MOODS.map(function(m){ return '<button class="mood' + (a.mood.indexOf(m) >= 0 ? " on" : "") + '" data-mood="' + m + '">' + m + '</button>'; }).join("") + '</div></div>' +
     '<div class="shot wide"><div class="sh">鏡頭六・有時見日</div>' + sceneSvg("forest") + '<p class="yq">「橫柯上蔽，在晝猶昏；疏條交映，有時見日。」</p>' +
+      '<p class="small">（還沒做活動二也沒關係：看選單裡每段人生的名稱，想一想哪一段最「暗」、哪一段開始「透出光」）</p>' +
       '<p>🌑「在晝猶昏」像吳均 W 曲線的哪一段？' + wopt("dark") + '</p>' + hintOf("dark") +
       '<p>🌤️「有時見日」又像哪一段？' + wopt("light") + '</p>' + hintOf("light") + '</div></div>' +
     '<div class="q"><p class="stem">📝 導演旁白（片尾字幕）：如果你是吳均，坐在富春江的船上，你會在片尾寫下哪一句話？</p>' +

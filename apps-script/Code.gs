@@ -276,8 +276,18 @@ function writeRow_(r) {
 }
 
 /* ---------- 學生 ---------- */
+/* 同一個班級座號，第一次登記的姓名就綁定（三個活動、雲端草稿都算） */
+function nameOwner_(cls, seat) {
+  const r = rows_().filter(function (x) { return x.cls === cls && x.seat === seat; })[0];
+  if (r) return r.name;
+  const d = sheet_(SH_DRAFT, ["key", "姓名", "upd"]).getDataRange().getValues();
+  for (let i = 1; i < d.length; i++) if (String(d[i][0]).indexOf(cls + "|" + seat + "|") === 0) return unsafe_(d[i][1]);
+  return "";
+}
 function me_(req) {
   const w = who_(req); const r = find_(w.key); const st = settings_();
+  const owner = nameOwner_(w.cls, w.seat);
+  if (owner && owner !== w.name) return { ok: false, error: "這個座號已用「" + owner.slice(0, 1) + "○○」登記，若登記錯了請找老師" };
   if (r && r.name !== w.name) return { ok: false, error: "這個座號已用「" + r.name.slice(0, 1) + "○○」登記，若登記錯了請找老師" };
   const res = { ok: true, publish: st.publish === "1", maxTries: Number(st.maxTries), lock: st.lock === "1" };
   if (!r || !r.attempts.length) { res.me = null; return res; }
@@ -298,6 +308,8 @@ function save_(req) {
   const c = CacheService.getScriptCache(); const rk = "save" + w.key;
   if (!teacher && c.get(rk)) return { ok: false, error: "剛剛才交過，請 20 秒後再交一次" };
   let r = find_(w.key);
+  const owner = nameOwner_(w.cls, w.seat);
+  if (!teacher && owner && owner !== w.name) return { ok: false, error: "這個座號已用「" + owner.slice(0, 1) + "○○」登記，若登記錯了請找老師" };
   if (r && r.name !== w.name) return { ok: false, error: "這個座號已用「" + r.name.slice(0, 1) + "○○」登記，若登記錯了請找老師" };
   const maxTries = Number(st.maxTries) || 5;
   if (!teacher && r && r.tries >= maxTries) return { ok: false, error: "已經交了 " + r.tries + " 次（上限 " + maxTries + " 次），想再改請找老師" };
@@ -407,6 +419,7 @@ function draftSave_(req) {
   const json = String(req.json || ""); if (json.length > 40 * 45000) return { ok: false, error: "草稿太大" };
   const chunks = []; for (let i = 0; i < json.length; i += 45000) chunks.push("~" + json.slice(i, i + 45000));
   const upd = Number(req.upd) || Date.now(); const key = w.cls + "|" + w.seat + "|" + w.act;
+  const owner = nameOwner_(w.cls, w.seat); if (owner && owner !== w.name) return { ok: false, error: "姓名不符" };
   const v = sh.getDataRange().getValues(); let row = -1;
   for (let i = 1; i < v.length; i++) if (v[i][0] === key) { row = i + 1; break; }
   if (row > 0) {
