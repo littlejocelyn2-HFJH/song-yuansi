@@ -49,7 +49,7 @@ const LOG_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "答對",
 const W_IDS = ["wA", "wB", "wC", "wD", "wE"];
 const SH_LOG2 = "探究紀錄（老師看）";
 const LOG2_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾張", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
-  .concat(W_IDS.map(function (id) { return "事件" + id.charAt(1); }));
+  .concat(W_IDS.map(function (id) { return "事件" + id.charAt(1); })).concat(["境遇與心情的發現"]);
 const F_IDS = ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "dark", "light"];
 const SH_LOG3 = "微電影紀錄（老師看）";
 const LOG3_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾題", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
@@ -207,6 +207,7 @@ function cleanW_(raw) {
     if (v && typeof v === "object" && Number(v.slot) >= 1 && Number(v.slot) <= 5) ans[id] = { slot: Math.round(Number(v.slot)), y: Math.max(-100, Math.min(100, Math.round(Number(v.y) || 0))) };
     else ans[id] = null;
   });
+  ans.refl = clip_(String(raw.refl || "").trim(), 300);
   return ans;
 }
 function gradeW_(ans) {
@@ -306,12 +307,24 @@ function save_(req) {
   const w = who_(req);
   if (!teacher && st.lock === "1") return { ok: false, error: "老師已暫停交卷" };
   const c = CacheService.getScriptCache(); const rk = "save" + w.key;
-  if (!teacher && c.get(rk)) return { ok: false, error: "剛剛才交過，請 20 秒後再交一次" };
+  const reflTry = w.act === "explore" && req.answers && req.answers.refl != null;
+  if (!teacher && !reflTry && c.get(rk)) return { ok: false, error: "剛剛才交過，請 20 秒後再交一次" };
   let r = find_(w.key);
   const owner = nameOwner_(w.cls, w.seat);
   if (!teacher && owner && owner !== w.name) return { ok: false, error: "這個座號已用「" + owner.slice(0, 1) + "○○」登記，若登記錯了請找老師" };
   if (r && r.name !== w.name) return { ok: false, error: "這個座號已用「" + r.name.slice(0, 1) + "○○」登記，若登記錯了請找老師" };
   const maxTries = Number(st.maxTries) || 5;
+  if (w.act === "explore" && r && r.attempts.length && req.answers && req.answers.refl != null) {
+    const last = r.attempts[r.attempts.length - 1]; const a2 = cleanW_(req.answers);
+    const same = W_IDS.every(function (id) { return JSON.stringify(last.ans[id] || null) === JSON.stringify(a2[id] || null); });
+    if (same) {
+      last.ans.refl = a2.refl; last.reflT = fmt_(new Date()); writeRow_(r);
+      sheet_(SH_LOG2, LOG2_HEAD).appendRow([last.reflT, w.cls, w.seat, safe_(w.name), "心得", last.score, W_IDS.length, "", "", "", "", "", "", ""]
+        .concat(W_IDS.map(function () { return ""; })).concat([safe_(a2.refl)]));
+      const g0 = gradeW_(last.ans);
+      return { ok: true, reflOnly: true, correct: g0.correct, total: g0.total, items: g0.ok, hints: g0.hints, tries: r.tries, maxTries: maxTries, best: r.best, t: last.t, reflT: last.reflT };
+    }
+  }
   if (!teacher && r && r.tries >= maxTries) return { ok: false, error: "已經交了 " + r.tries + " 次（上限 " + maxTries + " 次），想再改請找老師" };
   const ans = cleanAct_(w.act, req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
   const g = gradeAct_(w.act, ans);
@@ -332,7 +345,7 @@ function save_(req) {
   if (w.act === "film") sheet_(SH_LOG3, LOG3_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(F_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] || "（空白）"); })).concat([ans.mood.join("、"), safe_(ans.narr)]));
   else if (w.act === "explore") sheet_(SH_LOG2, LOG2_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
-    .concat(W_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? "階段" + ans[id].slot + "／" + ans[id].y + "分" : "（空白）"); })));
+    .concat(W_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? "階段" + ans[id].slot + "／" + ans[id].y + "分" : "（空白）"); })).concat([safe_(ans.refl || "")]));
   else sheet_(SH_LOG, LOG_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(ITEM_IDS.map(function (id) { return safe_((g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? ans[id].t : "（空白）")); })));
   if (!teacher) c.put(rk, "1", 20);
