@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>與宋元思書｜原文 × 語譯 對照・框出白話</title>
+<title>與宋元思書｜富春江上漫遊</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -388,7 +388,7 @@ function renderTop(){
     $("#pvExit").onclick = function(){ PV = null; location.hash = "#scores"; };
     return;
   }
-  h.innerHTML = '<span class="brand" id="brand">⛵ 與宋元思書｜文白對照練習</span><span class="pill" id="cloudPill"></span>' +
+  h.innerHTML = '<span class="brand" id="brand">⛵ 與宋元思書｜富春江上漫遊</span><span class="pill" id="cloudPill"></span>' +
     '<span class="who">' + (who ? esc(who.cls + " 班 " + who.seat + " 號 " + who.name) + ' <button id="chg">換人</button>' : "") + '</span>';
   $("#brand").onclick = function(){ location.hash = "#"; };
   const c = $("#chg"); if (c) c.onclick = function(){ if (confirm("要換成別的同學登記嗎？（這台電腦上的進度會保留給原本的同學）")) { cloudSave(); who = null; ls("song_who", null); loadDraft(); location.hash = "#"; render(); } };
@@ -422,23 +422,29 @@ function posText(p){
 }
 function renderHome(){
   const filled = ITEMS.filter(function(it){ return getSel(D, it.id); }).length;
+  const exN = Object.keys(DE.ans || {}).length + (DE.film ? FCHIPS.filter(function(c){ return DE.film.ans[c.id]; }).length : 0);
   let welcome = "";
   if (who) {
     welcome = '<div class="resume">歡迎，<b>' + esc(who.cls + " 班 " + who.seat + " 號 " + who.name) + '</b>！' +
-      (D.done ? ' ✅ 已送出過（' + esc(D.fb && D.fb.t || "") + '），可以 <a href="#report">查看我的報告書</a>。' : ' 已寫 ' + filled + ' / ' + TOTAL + ' 題。') +
-      (D.pos ? '<br>📌 上次（' + esc(D.pos.time || "") + '）做到：' + esc(posText(D.pos)) : "") + '</div>';
+      '<br>活動一：' + (D.done ? '✅ 已送出（<a href="#report">查看報告書</a>）' : '已完成 ' + filled + ' / ' + TOTAL + ' 題') +
+      '　活動二：' + (DE.done && DE.film && DE.film.done ? "✅ 兩關都送出了" : DE.done ? "① 已送出" : exN ? "進行中" : "還沒開始") +
+      (D.pos ? '<br>📌 上次（' + esc(D.pos.time || "") + '）做到活動一：' + esc(posText(D.pos)) : "") + '</div>';
   }
-  const mainTxt = !who ? "我是學生，開始作答" : D.pos ? "👉 從上次的地方繼續" : D.done ? "查看作答狀態／修改再交" : filled ? "繼續作答" : "我是學生，開始作答";
+  const t1 = !who ? "開始" : D.pos ? "👉 從上次的地方繼續" : D.done ? "查看／修改再交" : filled ? "繼續" : "開始";
+  const t2 = !who ? "開始" : exN ? "繼續探究" : "開始探究";
   $("#app").innerHTML =
     '<div class="hero"><div>' + heroArt() + '</div><div>' +
-    '<p class="sub">吳均〈與宋元思書〉・活動一</p><div class="ttl"><h1 class="vt">與宋元思書</h1><span class="vs">原文×語譯 對照・框出白話</span>' +
-    '<ul class="pins"><li>六段原文、語譯並排對照</li><li>' + TOTAL + ' 句原文，在語譯裡框出白話</li><li>約 20～25 分鐘・取最高分</li><li>手機、平板、電腦皆可</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
+    '<p class="sub">吳均〈與宋元思書〉</p><div class="ttl"><h1 class="vt">與宋元思書</h1><span class="vs">富春江上漫遊</span>' +
+    '<ul class="pins"><li>搭上吳均的小船，從富陽漫遊到桐廬</li><li>活動一・文白對照：在語譯裡框出白話</li><li>活動二・課文探究：W 型人生曲線、百里微電影</li><li>手機、平板、電腦皆可</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
     welcome +
-    '<div class="btns" style="margin-top:16px"><button class="btn big" id="goQuiz">' + mainTxt + '</button><button class="btn big sec" id="goT">老師入口</button>' +
-    (D.done ? '<button class="btn sec" id="goR">📄 查看我的報告書</button>' : "") + '</div></div></div>' +
-    '<div class="card actcard"><div style="flex:1;min-width:260px"><p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:0">活動二</p><h2 style="margin-top:0">🔍 課文探究</h2>' +
-    '<ul class="pins"><li>① W 型人生曲線：吳均怎麼走到富春江？</li><li>② 百里微電影：整理奇山異水、感受心境</li><li>③ 詩人情緒解碼三步驟（實戰）</li></ul></div>' +
-    '<button class="btn big" id="goEx">' + (who && DE.done ? "查看／繼續探究" : who && Object.keys(DE.ans || {}).length ? "繼續探究" : "開始探究") + '</button></div>' +
+    '<div class="btns" style="margin-top:16px"><button class="btn big" id="goQuiz">🖍️ 活動一　文白對照</button><button class="btn big" id="goEx2">🔍 活動二　課文探究</button><button class="btn big sec" id="goT">老師入口</button></div></div></div>' +
+    '<div class="grid2">' +
+    '<div class="card"><p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:0">活動一</p><h2 style="margin-top:0">🖍️ 文白對照：框出白話</h2>' +
+    '<ul class="pins"><li>六段原文、語譯並排</li><li>' + TOTAL + ' 句原文，在語譯裡框出對應的白話</li><li>約 20～25 分鐘・取最高分</li></ul>' +
+    '<div class="btns"><button class="btn" id="goQuizB">' + t1 + '</button>' + (D.done ? '<button class="btn sec" id="goR">📄 我的報告書</button>' : "") + '</div></div>' +
+    '<div class="card"><p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:0">活動二</p><h2 style="margin-top:0">🔍 課文探究</h2>' +
+    '<ul class="pins"><li>① W 型人生曲線：吳均怎麼走到富春江？</li><li>② 百里微電影：整理奇山異水、感受心境</li><li>③ 詩人情緒解碼三步驟（實戰）</li></ul>' +
+    '<div class="btns"><button class="btn" id="goEx">' + t2 + '</button></div></div></div>' +
     '<div class="card"><h2>活動一怎麼做</h2><ol class="steps-help">' +
     '<li>每一段都把<b>原文</b>和<b>語譯</b>並排放好，原文裡畫線、標號的句子就是題目。</li>' +
     '<li>在語譯上點這句白話的<b>第一個字</b>和<b>最後一個字</b>（或按住拖曳），框好的白話會自動放進格子。</li>' +
@@ -446,15 +452,15 @@ function renderHome(){
     '<li>送出後，框錯的題目會出現提示（例如「少框了一段」「框太多了」）；照提示修改，可以再交（取最高分）。</li></ol>' +
     '<p class="small">📊 作答時會記錄：離開這個頁面的次數與秒數、超過 1 分鐘沒有動作的時間。交卷後會變成你的「專注報告」。</p>' +
     '<p class="small">進度會自動存在這台電腦' + (API ? "和雲端；換電腦時登記同樣的班級、座號、姓名，就能接著做" : "") + '。</p></div>' + hillsSvg();
-  $("#goQuiz").onclick = function(){
+  const go1 = function(){
     if (who && D.pos) { if (D.pos.step !== undefined) D.step = D.pos.step; ls(dKey(), D); pendingFocus = D.pos.item || null; }
     location.hash = "#quiz";
   };
+  $("#goQuiz").onclick = go1; $("#goQuizB").onclick = go1;
   $("#goT").onclick = function(){ location.hash = "#scores"; };
-  $("#goEx").onclick = function(){ location.hash = "#explore"; };
+  $("#goEx").onclick = $("#goEx2").onclick = function(){ location.hash = "#explore"; };
   const g = $("#goR"); if (g) g.onclick = function(){ location.hash = "#report"; };
 }
-
 /* ===== 登記 ===== */
 function showRegister(){
   const opts = CLASSES.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join("");
