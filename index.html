@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=12"></script>
+<script src="config.js?v=13"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -83,6 +83,7 @@ h3{font-family:var(--sans);font-size:26px;margin:.6em 0 .2em;color:var(--main)}
 .wcard{background:#fff;border:2px solid var(--navy);border-radius:14px;padding:10px 14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 #1f2f4a22}
 .wcard .wt{font-family:var(--sans);font-weight:900;font-size:22px;color:var(--navy)}
 .wcard .wd{font-size:18px;line-height:1.55}
+.wcard .wtm{display:inline-block;font-size:17px;background:#fff3df;color:#9a4a1c;border:1px solid #efc89a;border-radius:20px;padding:0 10px;margin:2px 0 4px;font-family:var(--sans);font-weight:700}
 .wcard.used{opacity:.6;border-style:dashed}
 .wcard.pick{border-color:var(--amber);background:#fff3df;opacity:1}
 .wcard.good{border-color:var(--ok);opacity:1}.wcard.bad{border-color:var(--red);opacity:1}
@@ -714,11 +715,11 @@ async function submitAll(){
 
 /* ===================== 活動二：課文探究 ===================== */
 const WCARDS = [
- {id:"wA", t:"寒門小吏", ic:"📜", d:"出身寒門，只能在地方當小公務員，寫〈行路難〉感嘆懷才不遇。"},
- {id:"wB", t:"入朝受賞識", ic:"🏯", d:"獲梁武帝賞識入朝，擔任「奉朝請（ㄈㄥˋ ㄔㄠˊ ㄑㄧㄥˇ）」，文名遠播。"},
- {id:"wC", t:"焚書罷官", ic:"🔥", d:"寫《齊春秋》講真話惹怒皇帝，被當眾燒書並罷官免職。"},
- {id:"wD", t:"富春江之旅", ic:"⛵", d:"罷官後去富春江旅行，寫〈與宋元思書〉向好友分享山水的平靜。"},
- {id:"wE", t:"奉詔修史", ic:"📚", d:"梁武帝再次下詔請他回朝編修《通史》，安穩修史直至病逝。"}
+ {id:"wA", t:"寒門小吏", ic:"📜", tm:"年輕時・南齊年間", d:"出身寒門，只能在地方當小公務員，寫〈行路難〉感嘆懷才不遇。"},
+ {id:"wB", t:"入朝受賞識", ic:"🏯", tm:"梁朝建立（502 年）之後", d:"獲梁武帝賞識入朝，擔任「奉朝請（ㄈㄥˋ ㄔㄠˊ ㄑㄧㄥˇ）」，文名遠播。"},
+ {id:"wC", t:"焚書罷官", ic:"🔥", tm:"在朝廷做官幾年後", d:"寫《齊春秋》講真話惹怒皇帝，被當眾燒書並罷官免職。"},
+ {id:"wD", t:"富春江之旅", ic:"⛵", tm:"罷官之後", d:"罷官後去富春江旅行，寫〈與宋元思書〉向好友分享山水的平靜。"},
+ {id:"wE", t:"奉詔修史", ic:"📚", tm:"晚年・520 年病逝（52 歲）", d:"梁武帝再次下詔請他回朝編修《通史》，安穩修史直至病逝。"}
 ];
 const WBY = {}; WCARDS.forEach(function(c, i){ c.no = i; c.word = c.t; WBY[c.id] = c; });
 const W_SHOW = ["wC", "wE", "wA", "wD", "wB"];       /* 卡片打散順序，不照時間排 */
@@ -788,11 +789,11 @@ function renderExplore(){
     body = '<h2 class="sec">W 型人生曲線：吳均怎麼走到富春江？</h2>' +
       '<div class="card" style="background:#fff8e6;border-color:#efd39d"><p>📰 <b>快訊：</b>吳均寫的史書《齊春秋》被梁武帝當眾燒掉，他也被罷官了——他正跌入人生谷底。</p>' +
       '<p>可是，就在這段時間，他卻寫出了「風煙俱淨，天山共色」這麼平靜的文字。<b>他是怎麼走到這裡的？</b></p>' +
-      '<p class="small">（你已經完成解碼三步驟的「步驟二：查背景」）</p></div>' +
+      '<p class="small">（每張卡片上的 ⏳ 是時間線索：吳均生於 469 年，520 年過世）</p></div>' +
       '<div class="how">① 把下面的事件卡<b>拖到座標圖</b>上（也可以先點卡片，再點圖上的位置）　② 左右決定<b>時間先後</b>，上下決定<b>人生好壞（+100～-100）</b>　③ 五張都放好，線會自己連起來，再按「✅ 送出」</div>' +
       '<div class="wgrid"><div class="wtray">' + W_SHOW.map(function(id){ const c = WBY[id]; const on = ex.ans[id];
         let st = ""; if (ex.fb && ex.fb.items) st = ex.fb.items[id] ? " good" : " bad";
-        return '<div class="wcard' + (on ? " used" : "") + (wPick === id ? " pick" : "") + st + '" data-wc="' + id + '"><div class="wt">' + c.ic + ' ' + esc(c.t) + (on ? ' <span class="small">（已放：階段' + NUMS[on.slot - 1] + '）</span>' : "") + '</div><div class="wd">' + esc(c.d) + '</div>' +
+        return '<div class="wcard' + (on ? " used" : "") + (wPick === id ? " pick" : "") + st + '" data-wc="' + id + '"><div class="wt">' + c.ic + ' ' + esc(c.t) + (on ? ' <span class="small">（已放：階段' + NUMS[on.slot - 1] + '）</span>' : "") + '</div><div class="wtm">⏳ ' + esc(c.tm) + '</div><div class="wd">' + esc(c.d) + '</div>' +
           (ex.fb && ex.fb.hints && ex.fb.hints[id] ? '<div class="hint"><b>🔍 ' + esc(ex.fb.hints[id].msg) + '</b><br><b>想一想：</b>' + esc(ex.fb.hints[id].q) + '</div>' : (ex.fb && ex.fb.items && ex.fb.items[id] ? '<span class="badge good">✓ 對了</span>' : "")) + '</div>'; }).join("") + '</div>' +
       '<div><div class="card" style="padding:10px;margin-top:10px;position:sticky;top:76px">' + wChartSvg(ex) + '</div></div></div>' +
       '<p class="status" id="wTip" style="text-align:center">' + (wPick ? "已選「" + esc(WBY[wPick].t) + "」，點座標圖上要放的位置" : "拖曳卡片或圓點都可以；圓點拖出圖外＝拿回來") + '</p>' +
