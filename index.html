@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=11"></script>
+<script src="config.js?v=12"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -464,7 +464,7 @@ function renderHome(){
     welcome = '<div class="resume">歡迎，<b>' + esc(who.cls + " 班 " + who.seat + " 號 " + who.name) + '</b>！' +
       '<br>活動一：' + st(D.done, filled, TOTAL) + '　活動二：' + st(DE.done, wN, WTOTAL) + '　活動三：' + st(DE.film && DE.film.done, fN, FCHIPS.length) +
       (lastPlace() ? '<br>📌 上次（' + esc(lastPlace().time || "") + '）做到：' + esc(lastPlace().label) + ' <button class="btn" id="goLast" style="font-size:20px;padding:4px 16px">👉 從上次的地方繼續</button>' : "") +
-      '<br><span class="small">三個活動可以照任何順序做，不用從活動一開始。</span></div>';
+      '</div>';
   }
   const btn = function(done, n){ return !who ? "開始" : done ? "查看／修改再交" : n ? "繼續" : "開始"; };
   const card = function(no, ic, title, pins, id, label, extra){ return '<div class="card"><p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:0">' + no + '</p><h2 style="margin-top:0">' + ic + ' ' + title + '</h2>' +
@@ -472,7 +472,7 @@ function renderHome(){
   $("#app").innerHTML =
     '<div class="hero"><div>' + heroArt() + '</div><div>' +
     '<p class="sub">吳均〈與宋元思書〉</p><div class="ttl"><h1 class="vt">吳均的富春江漫遊</h1>' +
-    '<ul class="pins"><li>搭上吳均的小船，從富陽漫遊到桐廬</li><li>活動一　文白對照</li><li>活動二　W 心情</li><li>活動三　富春江微電影</li><li>三個活動順序自由，想先做哪個都可以</li><li>手機、平板、電腦皆可；換電腦也能接著做</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
+    '<ul class="pins"><li>搭上吳均的小船，從富陽漫遊到桐廬</li><li>活動一　文白對照</li><li>活動二　W 心情</li><li>活動三　富春江微電影</li><li>手機、平板、電腦皆可；換電腦也能接著做</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
     welcome +
     '<div class="btns" style="margin-top:16px"><button class="btn big" id="go1">🖍️ 活動一</button><button class="btn big" id="go2">📈 活動二</button><button class="btn big" id="go3">🎬 活動三</button><button class="btn big sec" id="goT">老師入口</button></div></div></div>' +
     '<div class="grid3">' +
