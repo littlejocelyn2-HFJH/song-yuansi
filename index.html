@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=15"></script>
+<script src="config.js?v=16"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -758,12 +758,18 @@ function wChartSvg(ex, opts){
   opts = opts || {};
   if (opts.fate == null) opts.fate = !!(ex.fb && ex.fb.items && WCARDS.every(function(c){ return ex.fb.items[c.id]; }));
   const fb = ex.fb && ex.fb.items ? ex.fb : null;
-  let g = '<rect x="110" y="40" width="750" height="420" fill="#fffdf7" stroke="#d3cec3"/>';
-  for (let k = 1; k <= 5; k++) g += '<rect x="' + (WX(k) - 75) + '" y="40" width="150" height="420" fill="' + (k % 2 ? "#f3f8ee" : "#fffdf7") + '"/>' +
+  /* 縱軸＝情緒（SEL）：0 以上正向、0 以下負向；離 0 越遠，情緒越強烈 */
+  let g = '<rect x="110" y="40" width="750" height="210" fill="#eef7e8"/><rect x="110" y="250" width="750" height="210" fill="#fbeeee"/><rect x="110" y="40" width="750" height="420" fill="none" stroke="#d3cec3"/>';
+  for (let k = 1; k <= 5; k++) g += (k > 1 ? '<line x1="' + (WX(k) - 75) + '" x2="' + (WX(k) - 75) + '" y1="40" y2="460" stroke="#e2dccb"/>' : "") +
     '<text x="' + WX(k) + '" y="490" text-anchor="middle" font-size="20" fill="#1f2f4a" font-weight="700">階段' + NUMS[k - 1] + '</text>';
+  const EMO = [[100, "強烈正向", "興奮、驚喜、得意"], [50, "中等正向", "開心、滿足"], [20, "微弱正向", "平靜、安心"], [0, "平淡", ""], [-20, "微弱負向", "失落、悶悶的"], [-50, "中等負向", "難過、委屈"], [-100, "強烈負向", "憤怒、絕望"]];
+  EMO.forEach(function(e){ const y = WY(e[0]); const col = e[0] > 0 ? "#2f6b4f" : e[0] < 0 ? "#b23b2e" : "#1f2f4a";
+    g += '<line x1="860" x2="872" y1="' + y + '" y2="' + y + '" stroke="' + col + '" stroke-width="2"/><text x="878" y="' + (y + (e[2] ? -2 : 6)) + '" font-size="17" font-weight="900" fill="' + col + '">' + e[1] + '</text>' +
+      (e[2] ? '<text x="878" y="' + (y + 18) + '" font-size="14" fill="#66625a">' + e[2] + '</text>' : ""); });
   for (let v = -100; v <= 100; v += 20) g += '<line x1="110" x2="860" y1="' + WY(v) + '" y2="' + WY(v) + '" stroke="' + (v === 0 ? "#1f2f4a" : "#e7e3da") + '" stroke-width="' + (v === 0 ? 2 : 1) + '"' + (v === 0 ? "" : ' stroke-dasharray="4 4"') + '/>' +
     '<text x="100" y="' + (WY(v) + 6) + '" text-anchor="end" font-size="16" fill="#66625a">' + (v > 0 ? "+" : "") + v + '</text>';
-  g += '<text x="112" y="30" font-size="18" fill="#2f6b4f" font-weight="900">😊 心情很好</text><text x="10" y="512" font-size="18" fill="#b23b2e" font-weight="900">😣 心情很糟</text>' +
+  g += '<text x="112" y="30" font-size="18" fill="#2f6b4f" font-weight="900">▲ 正向情緒（越往上越強烈）</text><text x="112" y="514" font-size="18" fill="#b23b2e" font-weight="900">▼ 負向情緒（越往下越強烈）</text>' +
+    '<text x="20" y="252" font-size="15" fill="#66625a" transform="rotate(-90 20 252)" text-anchor="middle">情緒強度</text>' +
     '<text x="860" y="514" text-anchor="end" font-size="16" fill="#66625a">時間 →</text>';
   const placed = WCARDS.filter(function(c){ return ex.ans[c.id]; }).sort(function(a, b){ return ex.ans[a.id].slot - ex.ans[b.id].slot; });
   if (placed.length >= 2) {
@@ -787,7 +793,7 @@ function wChartSvg(ex, opts){
     g += '<g class="wdot" data-wd="' + c.id + '" style="cursor:grab"><circle cx="' + x + '" cy="' + y + '" r="22" fill="#fff" stroke="' + col + '" stroke-width="4"/>' +
       '<text x="' + x + '" y="' + (y + 8) + '" text-anchor="middle" font-size="22">' + c.ic + '</text>' +
       '<text x="' + x + '" y="' + (y + (a.y > 60 ? 46 : -30)) + '" text-anchor="middle" font-size="17" font-weight="700" fill="' + col + '">' + esc(c.t) + '（' + (a.y > 0 ? "+" : "") + a.y + '）</text></g>'; });
-  return '<svg id="wSvg" viewBox="0 0 900 520" overflow="visible" style="width:100%;height:auto;touch-action:none;display:block">' + g + '</svg>';
+  return '<svg id="wSvg" viewBox="0 0 1060 520" overflow="visible" style="width:100%;height:auto;touch-action:none;display:block">' + g + '</svg>';
 }
 function renderExplore(){
   const ex = EX(); const stage = ex.stage || 0;
@@ -801,7 +807,7 @@ function renderExplore(){
       '<div class="card" style="background:#fff8e6;border-color:#efd39d"><p>📰 <b>快訊：</b>吳均寫的史書《齊春秋》被梁武帝當眾燒掉，他也被罷官了——他正跌入人生谷底。</p>' +
       '<p>可是，就在這段時間，他卻寫出了「風煙俱淨，天山共色」這麼平靜的文字。<b>他是怎麼走到這裡的？</b></p>' +
       '<p class="small">（每張卡片上的 ⏳ 是時間線索：吳均生於 469 年，520 年過世）</p></div>' +
-      '<div class="how">① 把下面的事件卡<b>拖到座標圖</b>上（也可以先點卡片，再點圖上的位置）　② 左右決定<b>時間先後</b>，上下決定吳均當時的<b>心情（+100 很好～-100 很糟）</b>　③ 五張都放好，線會自己連起來，再按「✅ 送出」</div>' +
+      '<div class="how">① 把下面的事件卡<b>拖到座標圖</b>上（也可以先點卡片，再點圖上的位置）　② 左右決定<b>時間先後</b>，上下決定吳均當時的<b>情緒</b>：0 以上是<b>正向情緒</b>、0 以下是<b>負向情緒</b>，<b>離 0 越遠越強烈</b>（右邊有情緒說明）　③ 五張都放好，線會自己連起來，再按「✅ 送出」</div>' +
       '<div class="wgrid"><div class="wtray">' + W_SHOW.map(function(id){ const c = WBY[id]; const on = ex.ans[id];
         let st = ""; if (ex.fb && ex.fb.items) st = ex.fb.items[id] ? " good" : " bad";
         return '<div class="wcard' + (on ? " used" : "") + (wPick === id ? " pick" : "") + st + '" data-wc="' + id + '"><div class="wt">' + c.ic + ' ' + esc(c.t) + (on ? ' <span class="small">（已放：階段' + NUMS[on.slot - 1] + '）</span>' : "") + '</div><div class="wtm">⏳ ' + esc(c.tm) + '</div><div class="wd">' + esc(c.d) + '</div>' +
@@ -851,7 +857,7 @@ function bindRefl(ex){
 /* 拖曳／點選放置 */
 function bindW(ex){
   const svg = $("#wSvg"); if (!svg) return;
-  const toSvg = function(cx, cy){ const r = svg.getBoundingClientRect(); return {x:(cx - r.left) * 900 / r.width, y:(cy - r.top) * 520 / r.height, inside:cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom}; };
+  const toSvg = function(cx, cy){ const r = svg.getBoundingClientRect(); return {x:(cx - r.left) * 1060 / r.width, y:(cy - r.top) * 520 / r.height, inside:cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom}; };
   const place = function(id, p){
     const slot = Math.max(1, Math.min(5, Math.round((p.x - 110) / 150 + 0.5)));
     const y = Math.max(-100, Math.min(100, Math.round((250 - p.y) / 2.1 / 5) * 5));
@@ -861,10 +867,12 @@ function bindW(ex){
   let drag = null;
   const startDrag = function(id, e){
     e.preventDefault(); const c = WBY[id];
-    drag = {id:id, x0:e.clientX, y0:e.clientY, moved:false, ghost:null, cy:e.clientY};
-    const auto = setInterval(function(){ if (!drag || !drag.moved) return; if (drag.cy > innerHeight - 70) scrollBy(0, 14); else if (drag.cy < 90) scrollBy(0, -14); }, 30);
+    drag = {id:id, x0:e.clientX, y0:e.clientY, moved:false, ghost:null, cy:e.clientY, cx:e.clientX};
+    const auto = setInterval(function(){ if (!drag || !drag.moved) return;
+      const r = svg.getBoundingClientRect(); if (drag.cx >= r.left && drag.cx <= r.right && drag.cy >= r.top && drag.cy <= r.bottom) return;  /* 在圖上就不捲動 */
+      if (drag.cy > innerHeight - 70) scrollBy(0, 14); else if (drag.cy < 90) scrollBy(0, -14); }, 30);
     const mv = function(ev){
-      if (!drag) return; drag.cy = ev.clientY;
+      if (!drag) return; drag.cy = ev.clientY; drag.cx = ev.clientX;
       if (!drag.moved && Math.abs(ev.clientX - drag.x0) + Math.abs(ev.clientY - drag.y0) < 8) return;
       if (!drag.moved) { drag.moved = true; const g = document.createElement("div"); g.className = "wghost"; g.textContent = c.ic + " " + c.t; document.body.appendChild(g); drag.ghost = g; }
       drag.ghost.style.left = ev.clientX + "px"; drag.ghost.style.top = ev.clientY + "px";
