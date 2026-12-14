@@ -7,7 +7,7 @@
 /* ====== 老師要改的設定 ====== */
 const PASSWORD = "change-me"; // ← 第 8 行：改成 10 字以上、英數混合的教師密碼
 const CLASSES = ["902"];        // ← 參加的班級，例如 ["801","802","803"]
-const ACT = "song";              // 活動代號（不用改）
+const ACT = "song";              // 活動代號（不用改）：song＝文白對照；explore＝課文探究
 /* =========================== */
 
 /* ====== 答案區（GitHub 上是佔位；真正的答案老師另外拿到，整段貼上取代） ======
@@ -16,6 +16,10 @@ const ACT = "song";              // 活動代號（不用改）
  */
 const ANSWER_KEY = {
   /* 請把老師拿到的「ANSWER_KEY 答案區」整段貼在這裡 */
+};
+/* 課文探究①W 型人生曲線：每張事件卡的正確階段（1～5）與建議分數 */
+const W_KEY = {
+  /* 老師拿到的完整版已含；GitHub 上留空 */
 };
 /* ============================================================== */
 
@@ -38,6 +42,12 @@ const CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒
 const LOG_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "答對", "總題數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
   .concat(ITEM_IDS.map(function (id, i) { return CIRC.charAt(i) + ITEM_WORDS[i]; }));
 
+const W_IDS = ["wA", "wB", "wC", "wD", "wE"];
+const SH_LOG2 = "探究紀錄（老師看）";
+const LOG2_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾張", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
+  .concat(W_IDS.map(function (id) { return "事件" + id.charAt(1); }));
+function actOf_(req) { return req && req.act === "explore" ? "explore" : "song"; }
+function idsOf_(act) { return act === "explore" ? W_IDS : ITEM_IDS; }
 function doGet() { return out_({ ok: true, app: "song-yuansi", time: new Date().toISOString() }); }
 
 function doPost(e) {
@@ -49,7 +59,7 @@ function doPost(e) {
   if (!readOnly[a]) { if (!lock.tryLock(20000)) return out_({ ok: false, error: "系統忙碌，請再按一次" }); }
   try {
     switch (a) {
-      case "info": return out_({ ok: true, classes: CLASSES, keyReady: keyReady_() });
+      case "info": return out_({ ok: true, classes: CLASSES, keyReady: keyReady_("song"), keyReadyExplore: keyReady_("explore") });
       case "login": return out_({ ok: checkPw_(req.password) });
       case "me": return out_(me_(req));
       case "save": return out_(save_(req));
@@ -80,7 +90,7 @@ function safe_(s) { s = String(s == null ? "" : s); return /^[=+\-@]/.test(s) ? 
 function unsafe_(s) { return String(s == null ? "" : s).replace(/^'/, ""); }
 function clip_(s, n) { return String(s == null ? "" : s).slice(0, n); }
 function fmt_(d) { return Utilities.formatDate(d, "Asia/Taipei", "yyyy/MM/dd HH:mm:ss"); }
-function keyReady_() { return Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
+function keyReady_(act) { return act === "explore" ? Object.keys(W_KEY).length >= W_IDS.length : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
 
 function checkPw_(pw) {
   const c = CacheService.getScriptCache();
@@ -94,7 +104,8 @@ function who_(req) {
   if (CLASSES.indexOf(cls) < 0) throw new Error("班級不在名單中");
   if (!(seat >= 1 && seat <= 60 && Math.floor(seat) === seat)) throw new Error("座號需為 1～60");
   if (!name) throw new Error("請填姓名");
-  return { cls: cls, seat: seat, name: name, key: cls + "|" + seat };
+  const act = actOf_(req);
+  return { cls: cls, seat: seat, name: name, act: act, key: cls + "|" + seat + (act === "song" ? "" : "|" + act) };
 }
 function settings_() {
   const sh = sheet_(SH_SET, ["key", "value"]); const v = sh.getDataRange().getValues();
@@ -178,13 +189,49 @@ function focus_(f) {
   return o;
 }
 
+/* ---------- 課文探究①：W 型人生曲線 ---------- */
+const W_Q_ = { wA: "他一開始是什麼身分？那時候順利嗎？", wB: "被皇帝賞識、文名遠播，是人生的哪一段？", wC: "書被當眾燒掉、官也丟了，這是最痛的時候嗎？",
+  wD: "罷官之後去旅行，心情是在慢慢回升，還是更低落？", wE: "皇帝再請他回朝修史，這是人生的最後一段。" };
+function cleanW_(raw) {
+  const ans = {}; raw = raw || {};
+  W_IDS.forEach(function (id) {
+    const v = raw[id];
+    if (v && typeof v === "object" && Number(v.slot) >= 1 && Number(v.slot) <= 5) ans[id] = { slot: Math.round(Number(v.slot)), y: Math.max(-100, Math.min(100, Math.round(Number(v.y) || 0))) };
+    else ans[id] = null;
+  });
+  return ans;
+}
+function gradeW_(ans) {
+  const ok = {}, hints = {}; let n = 0;
+  W_IDS.forEach(function (id) {
+    const k = W_KEY[id], a = ans[id]; let good = false, msg = "";
+    if (!a) msg = "這張卡還沒放上去。";
+    else if (k && a.slot !== k.slot) msg = "時間順序不對：想想這件事發生在「被燒書」之前還是之後？";
+    else if (k && Math.abs(a.y - k.y) > 25) msg = a.y < k.y ? "順序對了！這件事給他的感受應該再高一點（往上調）。" : "順序對了！這件事給他的感受應該再低一點（往下調）。";
+    else if (k) good = true;
+    ok[id] = good ? 1 : 0; if (good) n++; else hints[id] = { msg: msg, q: W_Q_[id] || "" };
+  });
+  return { ok: ok, correct: n, total: W_IDS.length, hints: hints };
+}
+function suspiciousW_(ans, sec, g) {
+  if (g.correct === g.total) return "";
+  const why = []; if (sec < 20) why.push("用時 " + sec + " 秒");
+  const blank = W_IDS.filter(function (id) { return !ans[id]; }).length; if (blank >= 3) why.push("空白 " + blank + " 張");
+  return why.join("、");
+}
+function refsW_() { const o = {}; W_IDS.forEach(function (id) { if (W_KEY[id]) o[id] = "階段 " + W_KEY[id].slot + "，" + (W_KEY[id].y > 0 ? "+" : "") + W_KEY[id].y + " 分"; }); return o; }
+function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : grade_(ans); }
+function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : cleanAns_(raw); }
+function refsAct_(act) { return act === "explore" ? refsW_() : refs_(); }
+
 /* ---------- 資料列 ---------- */
 function rows_() {
   const sh = sheet_(SH_DATA, DATA_HEAD); const v = sh.getDataRange().getValues(); const list = [];
   for (let i = 1; i < v.length; i++) {
     if (!v[i][0]) continue;
     let at = []; try { at = v[i][6] ? JSON.parse(v[i][6]) : []; } catch (x) { at = []; }
-    list.push({ row: i + 1, key: String(v[i][0]), cls: String(v[i][1]), seat: Number(v[i][2]), name: unsafe_(v[i][3]),
+    const kp = String(v[i][0]).split("|");
+    list.push({ row: i + 1, key: String(v[i][0]), act: kp[2] || "song", cls: String(v[i][1]), seat: Number(v[i][2]), name: unsafe_(v[i][3]),
       best: Number(v[i][4]) || 0, tries: Number(v[i][5]) || 0, attempts: at, upd: String(v[i][7] || "") });
   }
   return list;
@@ -203,14 +250,14 @@ function me_(req) {
   const res = { ok: true, publish: st.publish === "1", maxTries: Number(st.maxTries), lock: st.lock === "1" };
   if (!r || !r.attempts.length) { res.me = null; return res; }
   const last = r.attempts[r.attempts.length - 1];
-  const g = grade_(last.ans);
+  const g = gradeAct_(w.act, last.ans);
   res.me = { tries: r.tries, best: r.best, last: { t: last.t, sec: last.sec, score: last.score, ok: g.ok, hints: g.hints, ans: last.ans, focus: last.focus || null },
     history: r.attempts.map(function (a) { return { n: a.n, t: a.t, score: a.score, focus: a.focus || null }; }) };
-  if (res.publish) res.refs = refs_();
+  if (res.publish) res.refs = refsAct_(w.act);
   return res;
 }
 function save_(req) {
-  if (!keyReady_()) return { ok: false, error: "老師還沒把答案貼進後端，請稍後再交" };
+  if (!keyReady_(actOf_(req))) return { ok: false, error: "老師還沒把答案貼進後端，請稍後再交" };
   const st = settings_();
   const teacher = req.password != null && checkPw_(req.password); /* 老師匯入成績碼 */
   if (req.password != null && !teacher) return { ok: false, error: "密碼錯誤" };
@@ -222,9 +269,9 @@ function save_(req) {
   if (r && r.name !== w.name) return { ok: false, error: "這個座號已用「" + r.name.slice(0, 1) + "○○」登記，若登記錯了請找老師" };
   const maxTries = Number(st.maxTries) || 5;
   if (!teacher && r && r.tries >= maxTries) return { ok: false, error: "已經交了 " + r.tries + " 次（上限 " + maxTries + " 次），想再改請找老師" };
-  const ans = cleanAns_(req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
-  const g = grade_(ans);
-  const flag = suspicious_(ans, sec, g, Number(st.minSec) || 90);
+  const ans = cleanAct_(w.act, req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
+  const g = gradeAct_(w.act, ans);
+  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : suspicious_(ans, sec, g, Number(st.minSec) || 90);
   const fc = focus_(req.focus);
   const now = new Date();
   const t = clip_(req.time, 25) || fmt_(now);
@@ -238,31 +285,35 @@ function save_(req) {
   r.attempts.push({ t: t, ts: now.getTime(), n: r.tries, sec: sec, score: g.correct, ans: ans, ok: g.ok, flag: flag, focus: fc });
   if (r.attempts.length > 20) r.attempts = r.attempts.slice(-20);
   writeRow_(r);
-  sheet_(SH_LOG, LOG_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
+  if (w.act === "explore") sheet_(SH_LOG2, LOG2_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
+    .concat(W_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? "階段" + ans[id].slot + "／" + ans[id].y + "分" : "（空白）"); })));
+  else sheet_(SH_LOG, LOG_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(ITEM_IDS.map(function (id) { return safe_((g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? ans[id].t : "（空白）")); })));
   if (!teacher) c.put(rk, "1", 20);
   const res = { ok: true, correct: g.correct, total: g.total, items: g.ok, hints: g.hints, tries: r.tries, maxTries: maxTries,
     best: r.best, publish: st.publish === "1", t: t, focus: fc,
     history: r.attempts.map(function (a) { return { n: a.n, t: a.t, score: a.score, focus: a.focus || null }; }) };
-  if (res.publish) res.refs = refs_();
+  if (res.publish) res.refs = refsAct_(w.act);
   return res;
 }
 /* 老師預覽：只判分、不存檔 */
 function check_(req) {
   if (!checkPw_(req.password)) return { ok: false, error: "密碼錯誤" };
-  if (!keyReady_()) return { ok: false, error: "答案還沒貼進後端" };
-  const g = grade_(cleanAns_(req.answers));
-  return { ok: true, preview: true, correct: g.correct, total: g.total, items: g.ok, hints: g.hints, refs: refs_(), tries: 1, maxTries: 5, focus: focus_(req.focus) };
+  const act = actOf_(req);
+  if (!keyReady_(act)) return { ok: false, error: "答案還沒貼進後端" };
+  const g = gradeAct_(act, cleanAct_(act, req.answers));
+  return { ok: true, preview: true, correct: g.correct, total: g.total, items: g.ok, hints: g.hints, refs: refsAct_(act), tries: 1, maxTries: 5, focus: focus_(req.focus) };
 }
 
 /* ---------- 老師／排行榜 ---------- */
 function list_(req) {
-  const teacher = checkPw_(req.password); const all = rows_(); const st = settings_();
-  const res = { ok: true, teacher: teacher, classes: CLASSES, keyReady: keyReady_(),
+  const teacher = checkPw_(req.password); const act = actOf_(req); const IDS = idsOf_(act);
+  const all = rows_().filter(function (x) { return x.act === act; }); const st = settings_();
+  const res = { ok: true, act: act, teacher: teacher, classes: CLASSES, keyReady: keyReady_(act),
     settings: { publish: st.publish === "1", lock: st.lock === "1", maxTries: Number(st.maxTries), minSec: Number(st.minSec) } };
   /* 排行榜與全班統計（不含作答內容） */
   res.board = all.filter(function (x) { return x.attempts.length; }).map(function (x) {
-    const o = { cls: x.cls, seat: x.seat, name: x.name, best: x.best, total: ITEM_IDS.length };
+    const o = { cls: x.cls, seat: x.seat, name: x.name, best: x.best, total: IDS.length };
     if (teacher) { o.tries = x.tries; o.last = x.attempts[x.attempts.length - 1].t; o.flags = x.attempts.filter(function (a) { return a.flag; }).length;
       o.distract = x.attempts.filter(function (a) { return a.focus && a.focus.idx < 60; }).length; }
     return o;
@@ -271,7 +322,7 @@ function list_(req) {
   CLASSES.forEach(function (c) {
     const xs = all.filter(function (x) { return x.cls === c && x.attempts.length; });
     const item = {};
-    ITEM_IDS.forEach(function (id) {
+    IDS.forEach(function (id) {
       let n = 0; xs.forEach(function (x) {
         const b = x.attempts.reduce(function (m, a) { return a.score > m.score ? a : m; }, x.attempts[0]);
         if (b.ok && b.ok[id]) n++;
@@ -283,14 +334,14 @@ function list_(req) {
   res.rate = rate;
   if (teacher) {
     res.students = all.map(function (x) { return { cls: x.cls, seat: x.seat, name: x.name, best: x.best, tries: x.tries, attempts: x.attempts, upd: x.upd }; });
-    res.refs = refs_();
-    res.key = ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
+    res.refs = refsAct_(act);
+    res.key = act === "explore" ? W_KEY : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
   } else if (req.password) res.loginError = "密碼錯誤（連錯 5 次會暫停 10 分鐘）";
   return res;
 }
 function delAttempt_(req) {
   if (!checkPw_(req.password)) return { ok: false, error: "密碼錯誤" };
-  const r = find_(String(req.cls) + "|" + Number(req.seat)); if (!r) return { ok: false, error: "找不到" };
+  const r = find_(String(req.cls) + "|" + Number(req.seat) + (actOf_(req) === "song" ? "" : "|" + actOf_(req))); if (!r) return { ok: false, error: "找不到" };
   const before = r.attempts.length;
   r.attempts = r.attempts.filter(function (a) { return !(a.t === req.t && Number(a.n) === Number(req.n)); });
   if (r.attempts.length === before) return { ok: false, error: "找不到這次作答" };
@@ -299,9 +350,9 @@ function delAttempt_(req) {
 }
 function delStudent_(req) {
   if (!checkPw_(req.password)) return { ok: false, error: "密碼錯誤" };
-  const r = find_(String(req.cls) + "|" + Number(req.seat)); if (!r) return { ok: false, error: "找不到" };
+  const r = find_(String(req.cls) + "|" + Number(req.seat) + (actOf_(req) === "song" ? "" : "|" + actOf_(req))); if (!r) return { ok: false, error: "找不到" };
   sheet_(SH_DATA, DATA_HEAD).deleteRow(r.row);
-  delDraft_(function (k) { return k === r.key + "|" + ACT; });
+  delDraft_(function (k) { return k === r.cls + "|" + r.seat + "|" + r.act; });
   return { ok: true };
 }
 function clearClass_(req) {
@@ -321,7 +372,7 @@ function draftSave_(req) {
   const w = who_(req); const sh = sheet_(SH_DRAFT, ["key", "姓名", "upd"]);
   const json = String(req.json || ""); if (json.length > 40 * 45000) return { ok: false, error: "草稿太大" };
   const chunks = []; for (let i = 0; i < json.length; i += 45000) chunks.push("~" + json.slice(i, i + 45000));
-  const upd = Number(req.upd) || Date.now(); const key = w.key + "|" + ACT;
+  const upd = Number(req.upd) || Date.now(); const key = w.cls + "|" + w.seat + "|" + w.act;
   const v = sh.getDataRange().getValues(); let row = -1;
   for (let i = 1; i < v.length; i++) if (v[i][0] === key) { row = i + 1; break; }
   if (row > 0) {
@@ -334,7 +385,7 @@ function draftSave_(req) {
   return { ok: true, upd: upd };
 }
 function draftLoad_(req) {
-  const w = who_(req); const sh = sheet_(SH_DRAFT, ["key", "姓名", "upd"]); const key = w.key + "|" + ACT;
+  const w = who_(req); const sh = sheet_(SH_DRAFT, ["key", "姓名", "upd"]); const key = w.cls + "|" + w.seat + "|" + w.act;
   const v = sh.getDataRange().getValues();
   for (let i = 1; i < v.length; i++) if (v[i][0] === key) {
     if (unsafe_(v[i][1]) !== w.name) return { ok: true, draft: null };
