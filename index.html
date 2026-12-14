@@ -6,7 +6,7 @@
 <title>與宋元思書｜原文 × 語譯 對照・框出白話</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=6"></script>
+<script src="config.js?v=7"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -90,6 +90,29 @@ h3{font-family:var(--sans);font-size:26px;margin:.6em 0 .2em;color:var(--main)}
 .wline{stroke-dasharray:14 8;animation:wflow 1.2s linear infinite}
 @keyframes wflow{to{stroke-dashoffset:-44}}
 .actcard{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.route{width:100%;height:auto;display:block;margin:8px 0}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px;min-height:48px}
+.fchip{display:inline-block;background:#fff;border:2px solid var(--navy);border-radius:30px;padding:4px 14px;font-size:20px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.fchip.pick{border-color:var(--amber);background:#fff3df}
+.fchip.in{cursor:pointer;font-size:18px;border-width:1.5px;margin:3px 0}
+.fchip.good{border-color:var(--ok);background:#eef9f0}.fchip.bad{border-color:var(--red);background:#fff1ec}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.shot{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px;cursor:pointer}
+.shot .sh{font-family:var(--sans);font-weight:900;color:var(--navy);margin-bottom:4px}
+.shot .tag{font-size:16px;border-radius:20px;padding:0 10px;color:#fff}.shot .tag.w{background:#2c7fa3}.shot .tag.m{background:var(--main)}
+.shot svg.scene{width:100%;height:auto;border-radius:10px;display:block}
+.slotbox{min-height:60px;border:2px dashed var(--bd);border-radius:10px;padding:6px 8px;margin-top:6px}
+.slotbox .ph{color:#9a948a;font-size:18px}
+.yq{font-size:22px;color:var(--navy);font-weight:700}
+.moods{display:flex;flex-wrap:wrap;gap:8px}
+.mood{background:var(--gray);border:1px solid var(--bd);border-radius:4px;padding:4px 14px;font-size:20px}
+.mood.on{background:var(--main);color:#fff;border-color:var(--main)}
+.cinbox{position:relative}.cinbox svg{width:100%;height:auto;border-radius:10px;display:block}
+.cinbox .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000c);color:#fff;padding:30px 20px 14px;font-size:24px;line-height:1.6;border-radius:0 0 10px 10px}
+.fboat{animation:sail 5s linear forwards}
+@keyframes sail{from{transform:translate(-40px,168px)}to{transform:translate(440px,168px)}}
+.rays{animation:ray 2.5s ease-in-out infinite alternate}@keyframes ray{from{opacity:.4}to{opacity:1}}
+@media (max-width:760px){.shots{grid-template-columns:1fr}}
 mark.look{background:var(--mark);padding:0 2px;border-radius:3px;box-shadow:0 0 0 2px #f0c94080}
 /* 題目 */
 .q{border-left:4px solid #cfcac0;padding-left:16px;margin:16px 0}
@@ -332,7 +355,7 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden) c
 /* 專注紀錄：離開頁面、發呆（超過 60 秒沒動作）、貼上 */
 let lastAct = Date.now(), leaveAt = 0;
 function onQuiz(){ return !PV && who && (location.hash.indexOf("#quiz") === 0 || location.hash.indexOf("#explore") === 0); }
-function curDraft(){ return location.hash.indexOf("#explore") === 0 ? DE : D; }
+function curDraft(){ return location.hash.indexOf("#explore") === 0 ? (DE.stage === 1 ? FL() : DE) : D; }
 function F(){ const d = curDraft(); if (!d.focus) d.focus = {leaveN:0, leaveSec:0, idleSec:0, paste:0}; return d.focus; }
 ["keydown", "pointerdown", "scroll", "input", "touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ lastAct = Date.now(); }, {passive:true}); });
 document.addEventListener("visibilitychange", function(){
@@ -411,7 +434,7 @@ function renderHome(){
     '<div class="btns" style="margin-top:16px"><button class="btn big" id="goQuiz">' + mainTxt + '</button><button class="btn big sec" id="goT">老師入口</button>' +
     (D.done ? '<button class="btn sec" id="goR">📄 查看我的報告書</button>' : "") + '</div></div></div>' +
     '<div class="card actcard"><div style="flex:1;min-width:260px"><p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:0">活動二</p><h2 style="margin-top:0">🔍 課文探究</h2>' +
-    '<ul class="pins"><li>① W 型人生曲線：吳均怎麼走到富春江？</li><li>② 古人意象密碼（工具箱）</li><li>③ 詩人情緒解碼三步驟（實戰）</li></ul></div>' +
+    '<ul class="pins"><li>① W 型人生曲線：吳均怎麼走到富春江？</li><li>② 百里微電影：整理奇山異水、感受心境</li><li>③ 詩人情緒解碼三步驟（實戰）</li></ul></div>' +
     '<button class="btn big" id="goEx">' + (who && DE.done ? "查看／繼續探究" : who && Object.keys(DE.ans || {}).length ? "繼續探究" : "開始探究") + '</button></div>' +
     '<div class="card"><h2>活動一怎麼做</h2><ol class="steps-help">' +
     '<li>每一段都把<b>原文</b>和<b>語譯</b>並排放好，原文裡畫線、標號的句子就是題目。</li>' +
@@ -656,7 +679,7 @@ const W_SHOW = ["wC", "wE", "wA", "wD", "wB"];       /* 卡片打散順序，不
 const WTOTAL = WCARDS.length;
 const EX_STAGES = [
  {t:"① W 型人生曲線", sub:"建立懸疑與背景"},
- {t:"② 古人意象密碼", sub:"工具箱", soon:true},
+ {t:"② 百里微電影", sub:"整理奇山異水・感受心境"},
  {t:"③ 詩人情緒解碼三步驟", sub:"實戰", soon:true}
 ];
 const WX = function(slot){ return 110 + (slot - 0.5) * 150; };
@@ -712,7 +735,8 @@ function renderExplore(){
   const ex = EX(); const stage = ex.stage || 0;
   const tabs = '<div class="tabs noprint">' + EX_STAGES.map(function(s, i){ return '<button data-st="' + i + '" class="' + (stage === i ? "on" : "") + '">' + s.t + (s.soon ? " 🔒" : "") + '</button>'; }).join("") + '</div>';
   let body = "";
-  if (EX_STAGES[stage].soon) body = '<h2 class="sec">' + EX_STAGES[stage].t + '（' + EX_STAGES[stage].sub + '）</h2><div class="card"><p>🔒 老師還在準備這一關，先完成「① W 型人生曲線」吧！</p></div>';
+  if (stage === 1) body = renderFilm();
+  else if (EX_STAGES[stage].soon) body = '<h2 class="sec">' + EX_STAGES[stage].t + '（' + EX_STAGES[stage].sub + '）</h2><div class="card"><p>🔒 老師還在準備這一關，先完成「① W 型人生曲線」吧！</p></div>';
   else {
     const placedAll = WCARDS.every(function(c){ return ex.ans[c.id]; });
     body = '<h2 class="sec">① W 型人生曲線：吳均怎麼走到富春江？</h2>' +
@@ -731,11 +755,10 @@ function renderExplore(){
         : '<button class="btn" id="wSend"' + (placedAll ? "" : "") + '>' + (ex.done ? "✅ 修改好了，再送出一次" : "✅ 送出") + '</button><p class="status" id="wMsg">' + (placedAll ? "" : "五張卡都放上去才能送出") + '</p>') + '</div>';
   }
   $("#app").innerHTML = (PV ? '<p class="small">👩‍🏫 這是學生看到的畫面；預覽不會交出、不會存檔。</p>' : '<div class="btns noprint" style="margin-top:10px"><button class="btn sec" onclick="location.hash=\'#\'">🏠 回主畫面</button></div>') +
-    '<h1 style="margin-top:8px">🔍 課文探究</h1><p class="small">W 型曲線 ➔ 古人意象密碼（工具箱）➔ 詩人情緒解碼三步驟（實戰）</p>' + tabs + '<div class="paper" id="work">' + body + '</div>';
+    '<h1 style="margin-top:8px">🔍 課文探究</h1><p class="small">W 型人生曲線 ➔ 百里微電影 ➔ 詩人情緒解碼三步驟（實戰）</p>' + tabs + '<div class="paper" id="work">' + body + '</div>';
   $$("[data-st]").forEach(function(b){ b.onclick = function(){ ex.stage = Number(b.dataset.st); touchEx(); renderExplore(); }; });
   const send = $("#wSend"); if (send) send.onclick = wSubmit;
-  bindW(ex);
-  startBoat();
+  if (stage === 1) bindFilm(); else { bindW(ex); startBoat(); }
   if (!PV && !exCloudReady) exCloudLoad();
 }
 function wResultHtml(ex){
@@ -745,7 +768,7 @@ function wResultHtml(ex){
   const all = fb.correct === fb.total;
   return '<div class="card"><p class="ok" style="font-size:26px">' + (PV ? "👩‍🏫 預覽判分（不會交出）" : "🎉 已送出！老師收到了（" + esc(String(fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p>' +
     '<p style="font-size:26px">放對 <b>' + fb.correct + '</b> / ' + fb.total + ' 張事件卡</p>' +
-    (all ? '<p>⛵ 吳均的 W 型人生完成了！看看那艘小船——他寫〈與宋元思書〉時，正從人生谷底慢慢往上划。<br><b>想一想：</b>一個剛被燒書、罷官的人，為什麼會說「望峰息心，窺谷忘返」？</p>'
+    (all ? '<p>⛵ 吳均的 W 型人生完成了！看看那艘小船——他寫〈與宋元思書〉時，正從人生谷底慢慢往上划。<br><b>想一想：</b>一個剛被燒書、罷官的人，為什麼會說「望峰息心，窺谷忘返」？</p><p>👉 接著到「② 百里微電影」，跟著他的船從富陽划到桐廬。</p>'
       : '<p>紅色的卡片要再調整，卡片下方有提示。' + (PV ? "" : '已交 ' + fb.tries + ' 次，最多可交 ' + fb.maxTries + ' 次。') + '</p>') + '</div>';
 }
 /* 拖曳／點選放置 */
@@ -821,6 +844,171 @@ async function wSubmit(){
   }
 }
 
+/* ===================== 活動二②：百里微電影 ===================== */
+const FCHIPS = [
+ {id:"c1", t:"水皆縹碧，千丈見底。"}, {id:"c2", t:"游魚細石，直視無礙。"}, {id:"c3", t:"急湍甚箭，猛浪若奔。"},
+ {id:"c4", t:"夾岸高山，皆生寒樹。"}, {id:"c5", t:"負勢競上，互相軒邈；爭高直指，千百成峰。"},
+ {id:"c6", t:"泉水激石，泠泠作響；好鳥相鳴，嚶嚶成韻。"}, {id:"c7", t:"蟬則千轉不窮，猿則百叫無絕。"}
+];
+const FC_SHOW = ["c6", "c3", "c4", "c1", "c7", "c5", "c2"];
+const SHOTS = [
+ {id:"clear", g:"異水", t:"鏡頭一・水清", sc:"clear"}, {id:"fast", g:"異水", t:"鏡頭二・水急", sc:"fast"},
+ {id:"shape", g:"奇山", t:"鏡頭三・山形", sc:"shape"}, {id:"sound", g:"奇山", t:"鏡頭四・山聲", sc:"sound"}
+];
+const MOODS = ["平靜", "放下", "釋懷", "自在", "憤怒", "不甘", "得意", "焦慮"];
+const FTOTAL = 9;
+const FITEMS = FCHIPS.map(function(c, i){ return {id:c.id, word:c.t, ic:"🎞️", no:i}; }).concat([{id:"dark", word:"在晝猶昏 → W 曲線", ic:"🌑", no:7}, {id:"light", word:"有時見日 → W 曲線", ic:"🌤️", no:8}]);
+function FL(){ const e = EX(); if (!e.film) e.film = {ans:{mood:[], narr:""}, fb:null, done:false, sec:0, focus:null}; if (!e.film.ans.mood) e.film.ans.mood = []; return e.film; }
+let fPick = null;
+/* 簡單的原創場景插圖 */
+function sceneSvg(kind, boat){
+  const sky = {open:"#e6f1ee", clear:"#e3f3f3", fast:"#dfe9ee", shape:"#e9f1e2", sound:"#eef3e6", peak:"#efe9dc", forest:"#2c3a33", end:"#f6e7c9"}[kind] || "#eee";
+  let g = '<rect width="400" height="225" fill="' + sky + '"/>';
+  const hills = function(c1, c2){ return '<path d="M0 120 C60 60 110 70 160 110 C210 50 280 50 330 105 C360 80 390 85 400 100 V225 H0Z" fill="' + c1 + '"/><path d="M0 150 C80 120 150 125 210 150 C280 120 350 125 400 145 V225 H0Z" fill="' + c2 + '"/>'; };
+  const water = function(c){ return '<rect y="160" width="400" height="65" fill="' + c + '"/>'; };
+  if (kind === "open" || kind === "end") g += '<circle cx="320" cy="55" r="22" fill="#f6d77a"/>' + hills("#cfe6b9", "#a6d08a") + water("#a9dbe8");
+  if (kind === "clear") g += hills("#cfe6b9", "#a6d08a") + water("#bfe8ec") + '<g opacity=".8"><ellipse cx="120" cy="200" rx="14" ry="6" fill="#8aa"/><ellipse cx="200" cy="212" rx="10" ry="5" fill="#9a8"/><ellipse cx="290" cy="205" rx="12" ry="5" fill="#a98"/>' +
+    '<path d="M150 185 q12 -8 24 0 q-12 8 -24 0z M176 185 l8 -5 v10z" fill="#d9662f"/><path d="M250 192 q10 -7 20 0 q-10 7 -20 0z M270 192 l7 -4 v8z" fill="#e8a33d"/></g>';
+  if (kind === "fast") g += hills("#c9dcc0", "#94bf83") + water("#7fbfd6") + '<path d="M0 175 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 M0 198 q25 -14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke="#fff" stroke-width="4" fill="none"/>' +
+    '<path d="M300 140 l40 -6 l-10 6 z" fill="#6b4a2f"/>';
+  if (kind === "shape") g += '<path d="M0 170 L60 40 L110 170Z M80 170 L150 20 L220 170Z M190 170 L260 50 L320 170Z M290 170 L350 30 L400 170Z" fill="#4f9a5f"/>' +
+    [40, 70, 130, 160, 240, 270, 330, 360].map(function(x, i){ return '<path d="M' + x + ' ' + (150 - i % 3 * 18) + ' l10 22 h-20z" fill="#2f6b4f"/>'; }).join("") + water("#a9dbe8");
+  if (kind === "sound") g += hills("#cfe6b9", "#a6d08a") + water("#a9dbe8") + '<text x="90" y="80" font-size="30">🐦</text><text x="220" y="70" font-size="26">♪</text><text x="260" y="100" font-size="22">♫</text><text x="320" y="85" font-size="26">🐒</text><text x="150" y="110" font-size="20">♪</text>' +
+    '<path d="M60 160 q10 -30 0 -50" stroke="#fff" stroke-width="5" fill="none"/>';
+  if (kind === "peak") g += '<path d="M40 200 L160 30 L280 200Z" fill="#7dbb74"/><path d="M200 200 L310 60 L400 200Z" fill="#a6d08a"/><path d="M60 60 q10 -8 20 -2 q5 -5 8 0 q4 -5 8 2 q10 -6 20 2 q-12 -1 -19 6 q-5 4 -10 0 q-6 -8 -27 -8z" fill="#1f2f4a"/>' + water("#a9dbe8");
+  if (kind === "forest") g += '<g class="rays">' + [80, 170, 260, 330].map(function(x){ return '<path d="M' + x + ' 0 L' + (x - 30) + ' 225 L' + (x + 10) + ' 225 Z" fill="#fff3b0" opacity=".35"/>'; }).join("") + '</g>' +
+    '<path d="M0 30 Q100 60 200 20 T400 40 V0 H0Z" fill="#1b2620"/><path d="M0 10 Q150 70 400 15" stroke="#3a2a1c" stroke-width="10" fill="none"/><path d="M50 0 Q120 80 260 50" stroke="#3a2a1c" stroke-width="6" fill="none"/>' + water("#3b5560");
+  if (boat) g += '<g class="fboat"><path d="M-26 0 q26 12 52 0 l-7 10 q-19 7 -38 0z" fill="#8a5632"/><path d="M-6 0 q9 -18 18 0z" fill="#f2c94c"/><circle cx="16" cy="-8" r="5" fill="#2b2a26"/><path d="M12 -3 h8 l2 6 h-12z" fill="#d9662f"/></g>';
+  return '<svg viewBox="0 0 400 225" class="scene">' + g + '</svg>';
+}
+/* 序幕：富陽 → 桐廬 航線（逆流而上），小船依完成度前進 */
+function routeSvg(f){
+  const done = FCHIPS.filter(function(c){ return f.ans[c.id]; }).length + (f.ans.dark ? 1 : 0) + (f.ans.light ? 1 : 0) + ((f.ans.narr || "").length >= 15 ? 1 : 0);
+  const pct = Math.min(1, done / 10);
+  return '<svg viewBox="0 0 900 150" class="route"><rect width="900" height="150" rx="16" fill="#eaf4f0"/>' +
+    '<path d="M0 95 C120 40 200 140 330 90 C460 40 560 130 700 80 C790 50 850 70 900 60" stroke="#a9dbe8" stroke-width="26" fill="none" stroke-linecap="round"/>' +
+    '<path id="fRoute" d="M820 66 C700 80 560 130 460 50 C380 20 330 90 200 110 C140 118 110 90 80 92" stroke="#fff" stroke-width="2" stroke-dasharray="6 6" fill="none"/>' +
+    '<circle cx="820" cy="66" r="9" fill="#1f2f4a"/><text x="820" y="40" text-anchor="middle" font-size="22" font-weight="900" fill="#1f2f4a">富陽（起點）</text>' +
+    '<circle cx="80" cy="92" r="9" fill="#d9662f"/><text x="80" y="135" text-anchor="middle" font-size="22" font-weight="900" fill="#d9662f">桐廬（終點）</text>' +
+    '<text x="450" y="142" text-anchor="middle" font-size="18" fill="#2f6b4f">逆流而上・一百許里　⛰️ 兩岸奇山　🌊 一江異水</text>' +
+    '<g id="fRBoat" data-p="' + pct + '"><path d="M-22 0 q22 11 44 0 l-6 9 q-16 6 -32 0z" fill="#8a5632"/><path d="M-6 0 q8 -16 16 0z" fill="#f2c94c"/><circle cx="-12" cy="-8" r="5" fill="#2b2a26"/></g></svg>';
+}
+function renderFilm(){
+  const f = FL(), a = f.ans, fb = f.fb && f.fb.items ? f.fb : null;
+  const chipTag = function(id){ let c = ""; if (fb) c = fb.items[id] ? " good" : " bad"; return c; };
+  const hintOf = function(id){ return fb && fb.hints && fb.hints[id] ? '<div class="hint"><b>🔍 ' + esc(fb.hints[id].msg) + '</b> ' + esc(fb.hints[id].q) + '</div>' : ""; };
+  let h = '<h2 class="sec">② 百里微電影：跟著吳均的船，從富陽到桐廬</h2>' + routeSvg(f) +
+    '<div class="how">你是這部微電影的導演。<b>第一幕</b>把原文句子放進正確的鏡頭（整理奇山、異水）；<b>第二幕</b>拍兩個心境特寫；最後按「✅ 送出」，再「🎬 首映」！</div>';
+  /* 第一幕：分鏡 */
+  h += '<h3>🎬 第一幕：整理奇山異水（把句子放進鏡頭）</h3><p class="small">點一句，再點要放的鏡頭（也可以直接拖曳）。放錯了點鏡頭裡的句子就能拿回來。</p>' +
+    '<div class="fchips">' + FC_SHOW.filter(function(id){ return !a[id]; }).map(function(id){ const c = FCHIPS.filter(function(x){ return x.id === id; })[0];
+      return '<span class="fchip' + (fPick === id ? " pick" : "") + '" data-fc="' + id + '">' + esc(c.t) + '</span>'; }).join("") +
+    (FCHIPS.every(function(c){ return a[c.id]; }) ? '<span class="small">✅ 句子都放好了</span>' : "") + '</div>' +
+    '<div class="shots">' + SHOTS.map(function(s){
+      return '<div class="shot" data-shot="' + s.id + '"><div class="sh"><span class="tag ' + (s.g === "異水" ? "w" : "m") + '">' + s.g + '</span> ' + s.t + '</div>' + sceneSvg(s.sc) +
+        '<div class="slotbox">' + FCHIPS.filter(function(c){ return a[c.id] === s.id; }).map(function(c){ return '<div><span class="fchip in' + chipTag(c.id) + '" data-back="' + c.id + '">' + esc(c.t) + ' ✕</span>' + hintOf(c.id) + '</div>'; }).join("") +
+        (FCHIPS.some(function(c){ return a[c.id] === s.id; }) ? "" : '<span class="ph">把句子放到這裡</span>') + '</div></div>'; }).join("") + '</div>';
+  /* 第二幕：心境特寫 */
+  const wopt = function(name){ return '<select data-link="' + name + '"><option value="">選一段</option>' + WCARDS.map(function(c){ return '<option value="' + c.id + '"' + (a[name] === c.id ? " selected" : "") + '>' + c.ic + ' ' + c.t + '</option>'; }).join("") + '</select>'; };
+  h += '<h3>🎥 第二幕：心境特寫</h3><div class="shots two">' +
+    '<div class="shot wide"><div class="sh">鏡頭五・望峰息心</div>' + sceneSvg("peak") + '<p class="yq">「鳶飛戾天者，望峰息心；經綸世務者，窺谷忘返。」</p>' +
+      '<p>剛被燒書、罷官的吳均，看到這樣的山谷，心情最接近哪些？<span class="small">（選 1～3 個）</span></p><div class="moods">' +
+      MOODS.map(function(m){ return '<button class="mood' + (a.mood.indexOf(m) >= 0 ? " on" : "") + '" data-mood="' + m + '">' + m + '</button>'; }).join("") + '</div></div>' +
+    '<div class="shot wide"><div class="sh">鏡頭六・有時見日</div>' + sceneSvg("forest") + '<p class="yq">「橫柯上蔽，在晝猶昏；疏條交映，有時見日。」</p>' +
+      '<p>🌑「在晝猶昏」像吳均 W 曲線的哪一段？' + wopt("dark") + '</p>' + hintOf("dark") +
+      '<p>🌤️「有時見日」又像哪一段？' + wopt("light") + '</p>' + hintOf("light") + '</div></div>' +
+    '<div class="q"><p class="stem">📝 導演旁白（片尾字幕）：如果你是吳均，坐在富春江的船上，你會在片尾寫下哪一句話？</p>' +
+      '<textarea id="fNarr" maxlength="200" rows="3" placeholder="這題沒有標準答案，寫下你的想法">' + esc(a.narr || "") + '</textarea><p class="small" id="fNarrN">' + (a.narr || "").length + ' 字（至少 15 字）</p></div>';
+  /* 結果與送出 */
+  if (f.fb) {
+    if (f.fb.local) h += '<div class="card"><p class="ok">🎉 已存在這台電腦（' + esc(f.fb.t) + '）</p><p class="small">本機試用模式不計分。</p></div>';
+    else if (f.fb.code) h += '<div class="card"><p class="err">送出失敗，請再按一次「送出」。</p><textarea readonly style="min-height:80px;font-size:16px">' + esc(f.fb.code) + '</textarea></div>';
+    else h += '<div class="card"><p class="ok" style="font-size:26px">' + (PV ? "👩‍🏫 預覽判分（不會交出）" : "🎉 已送出！老師收到了（" + esc(String(f.fb.t || "").slice(-8, -3)) + "）") + '</p><p style="font-size:24px">對了 <b>' + f.fb.correct + '</b> / ' + f.fb.total + ' 題</p>' +
+      (f.fb.correct === f.fb.total ? '<p>全部正確！按「🎬 首映」看你的微電影。</p>' : '<p>紅色的地方有提示，改好可以再送出。</p>') + '</div>';
+  }
+  h += '<div class="submitbox"><div class="btns" style="justify-content:center"><button class="btn" id="fSend">' + (f.done ? "✅ 修改好了，再送出一次" : "✅ 送出") + '</button><button class="btn amber" id="fPlay">🎬 首映</button></div><p class="status" id="fMsg">' + (PV ? "預覽模式不會交出" : "") + '</p></div>';
+  return h;
+}
+function bindFilm(){
+  const f = FL(), a = f.ans;
+  const put = function(id, shot){ a[id] = shot; fPick = null; touchEx(); renderExplore(); };
+  $$("[data-fc]").forEach(function(el){
+    el.onpointerdown = function(e){
+      e.preventDefault(); const id = el.dataset.fc; let moved = false, gh = null; const x0 = e.clientX, y0 = e.clientY;
+      const mv = function(ev){ if (!moved && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 8) return;
+        if (!moved) { moved = true; gh = document.createElement("div"); gh.className = "wghost"; gh.textContent = el.textContent; document.body.appendChild(gh); }
+        gh.style.left = ev.clientX + "px"; gh.style.top = ev.clientY + "px";
+        if (ev.clientY > innerHeight - 70) scrollBy(0, 12); else if (ev.clientY < 90) scrollBy(0, -12); };
+      const up = function(ev){ window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); if (gh) gh.remove();
+        if (!moved) { fPick = fPick === id ? null : id; renderExplore(); return; }
+        const t = document.elementFromPoint(ev.clientX, ev.clientY); const sh = t && t.closest && t.closest("[data-shot]"); if (sh) put(id, sh.dataset.shot); };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+    };
+  });
+  $$("[data-shot]").forEach(function(el){ el.onclick = function(e){ if (fPick && !e.target.closest("[data-back]")) put(fPick, el.dataset.shot); }; });
+  $$("[data-back]").forEach(function(el){ el.onclick = function(e){ e.stopPropagation(); delete a[el.dataset.back]; touchEx(); renderExplore(); }; });
+  $$("[data-mood]").forEach(function(b){ b.onclick = function(){ const m = b.dataset.mood; const i = a.mood.indexOf(m);
+    if (i >= 0) a.mood.splice(i, 1); else if (a.mood.length < 3) a.mood.push(m); else { toast("最多選 3 個"); return; } touchEx(); renderExplore(); }; });
+  $$("[data-link]").forEach(function(s){ s.onchange = function(){ a[s.dataset.link] = s.value || null; touchEx(); renderExplore(); }; });
+  const n = $("#fNarr"); if (n) n.oninput = function(){ a.narr = n.value.slice(0, 200); $("#fNarrN").textContent = a.narr.length + " 字（至少 15 字）"; touchEx(); };
+  $("#fSend").onclick = fSubmit; $("#fPlay").onclick = premiere;
+  /* 序幕小船 */
+  const p = $("#fRoute"), boat = $("#fRBoat");
+  if (p && boat) { const L = p.getTotalLength(), pct = Number(boat.dataset.p); const pt = p.getPointAtLength(pct * L); boat.setAttribute("transform", "translate(" + pt.x + " " + (pt.y - 6) + ")"); }
+}
+async function fSubmit(){
+  const f = FL(), a = f.ans; const msg = $("#fMsg");
+  const miss = FCHIPS.filter(function(c){ return !a[c.id]; });
+  if (!PV) {
+    if (miss.length) { alert("第一幕還有 " + miss.length + " 句沒放進鏡頭，請先放好再送出。"); return; }
+    if (!a.dark || !a.light) { alert("請先完成鏡頭六：「在晝猶昏」「有時見日」各對到 W 曲線的哪一段。"); return; }
+    if (!a.mood.length) { alert("請先在鏡頭五選 1～3 個心情。"); return; }
+    if ((a.narr || "").trim().length < 15) { alert("導演旁白再多寫一點（至少 15 字）：吳均看到了什麼？心裡放下了什麼？"); const n = $("#fNarr"); if (n) n.focus(); return; }
+  }
+  const btn = $("#fSend"); btn.disabled = true; btn.textContent = "送出中…";
+  if (PV) {
+    const pw = ssGet("song_pw");
+    if (!API || !pw) { msg.textContent = "預覽模式不會交出。" + (API ? "先在成績頁登入老師，才會顯示判分。" : ""); btn.disabled = false; btn.textContent = "✅ 送出"; return; }
+    try { const r = await api({action:"check", act:"film", password:pw, answers:a}); if (!r.ok) throw new Error(r.error);
+      f.fb = {items:r.items, hints:r.hints, correct:r.correct, total:r.total, t:stamp()}; renderExplore(); }
+    catch(e){ msg.textContent = "預覽模式不會交出。判分失敗：" + e.message; btn.disabled = false; btn.textContent = "✅ 送出"; }
+    return;
+  }
+  const t = stamp();
+  if (!API) { f.fb = {local:true, t:t}; f.done = true; touchEx(); renderExplore(); return; }
+  try {
+    const r = await api({action:"save", act:"film", cls:who.cls, seat:who.seat, name:who.name, answers:a, sec:f.sec || 0, time:t, focus:F()});
+    if (!r.ok) { btn.disabled = false; btn.textContent = "✅ 送出"; msg.innerHTML = '<span class="err">' + esc(r.error || "送出失敗，請再按一次「送出」") + '</span>'; return; }
+    f.fb = {items:r.items, hints:r.hints, correct:r.correct, total:r.total, tries:r.tries, maxTries:r.maxTries, t:r.t || t};
+    f.done = true; f.focus = {leaveN:0, leaveSec:0, idleSec:0, paste:0}; touchEx(); exCloudSave(); renderExplore();
+  } catch(e){
+    f.fb = {code:"SONG:" + btoa(unescape(encodeURIComponent(JSON.stringify({act:"film", cls:who.cls, seat:who.seat, name:who.name, answers:a, sec:f.sec || 0, time:t}))))};
+    ls(eKey(), DE); renderExplore();
+  }
+}
+/* 🎬 首映：六個鏡頭自動播放，小船從畫面滑過 */
+function premiere(){
+  const f = FL(), a = f.ans;
+  const frames = [{sc:"open", cap:"〈與宋元思書〉　導演：" + (who ? who.cls + " 班 " + who.seat + " 號 " + who.name : "預覽導演"), sub:"富陽 → 桐廬・一百許里"}]
+    .concat(SHOTS.map(function(s){ const lines = FCHIPS.filter(function(c){ return a[c.id] === s.id; }).map(function(c){ return c.t; });
+      return {sc:s.sc, cap:s.t + "（" + s.g + "）", sub:lines.join("　") || "（這個鏡頭還沒有句子）"}; }))
+    .concat([{sc:"peak", cap:"鏡頭五・望峰息心", sub:"鳶飛戾天者，望峰息心；經綸世務者，窺谷忘返。" + (a.mood.length ? "　——心情：" + a.mood.join("、") : "")},
+      {sc:"forest", cap:"鏡頭六・有時見日", sub:"橫柯上蔽，在晝猶昏；疏條交映，有時見日。"},
+      {sc:"end", cap:"導演旁白", sub:a.narr || "（還沒寫旁白）"}]);
+  let i = 0;
+  $("#modal").innerHTML = '<div class="modal cinema" id="cin"><div class="in wide" style="background:#111;color:#fff;max-width:1000px"><div id="cinStage"></div>' +
+    '<div class="btns" style="justify-content:center;margin-top:12px"><button class="btn sec" id="cinPrev">◀ 上一幕</button><button class="btn sec" id="cinNext">下一幕 ▶</button><button class="btn" id="cinX">✕ 離開</button></div></div></div>';
+  const show = function(){
+    const fr = frames[i];
+    $("#cinStage").innerHTML = '<div class="cinbox">' + sceneSvg(fr.sc, true) + '<div class="cap"><b>' + esc(fr.cap) + '</b><br>' + esc(fr.sub) + '</div></div><p class="small" style="color:#bbb;text-align:center">' + (i + 1) + ' / ' + frames.length + '</p>';
+  };
+  let timer = setInterval(function(){ if (!$("#cinStage")) { clearInterval(timer); return; } if (i < frames.length - 1) { i++; show(); } else clearInterval(timer); }, 5000);
+  $("#cinPrev").onclick = function(){ if (i > 0) { i--; show(); } };
+  $("#cinNext").onclick = function(){ if (i < frames.length - 1) { i++; show(); } };
+  $("#cinX").onclick = function(){ clearInterval(timer); $("#modal").innerHTML = ""; };
+  show();
+}
+
 loadDraft();
 /* ===== 個人報告書 ===== */
 function reportHtml(R){
@@ -891,10 +1079,12 @@ async function renderReportPage(){
 
 /* ===== 成績頁（老師） ===== */
 let T = {pw:ssGet("song_pw"), data:null, cls:"", thr:null, seatF:"", onlyFlag:false, act:"song"};
-function TI(){ return T.act === "explore" ? WCARDS : ITEMS; }
-function TN(){ return T.act === "explore" ? WTOTAL : TOTAL; }
-function tLabel(it){ return T.act === "explore" ? it.ic + it.t : CIRC[it.no] + it.word; }
-function tAns(a){ if (T.act !== "explore") return ansStr(a); return a ? "階段" + NUMS[a.slot - 1] + "／" + (a.y > 0 ? "+" : "") + a.y : "（空白）"; }
+function TI(){ return T.act === "explore" ? WCARDS : T.act === "film" ? FITEMS : ITEMS; }
+function TN(){ return T.act === "explore" ? WTOTAL : T.act === "film" ? FTOTAL : TOTAL; }
+function tLabel(it){ return T.act === "explore" ? it.ic + it.t : T.act === "film" ? (it.no + 1) + "." + it.word.slice(0, 6) : CIRC[it.no] + it.word; }
+function tAns(a){
+  if (T.act === "film") { if (!a) return "（空白）"; const sh = SHOTS.filter(function(x){ return x.id === a; })[0]; return sh ? sh.t : (WBY[a] ? WBY[a].t : String(a)); }
+  if (T.act !== "explore") return ansStr(a); return a ? "階段" + NUMS[a.slot - 1] + "／" + (a.y > 0 ? "+" : "") + a.y : "（空白）"; }
 async function loadList(){
   if (!API) { T.data = {ok:true, teacher:false, local:true, board:[], rate:{}, classes:CLASSES, settings:{}}; return; }
   T.data = await api({action:"list", act:T.act, password:T.pw || undefined});
@@ -935,7 +1125,7 @@ function drawScores(){
   if (teacher) {
     h += '<div class="card noprint"><div class="btns"><button class="btn amber" id="pvBtn">👀 預覽學生頁面</button><button class="btn" id="ckBtn">📋 題目檢查頁</button><button class="btn" id="scrBtn">📺 開啟大屏</button><button class="btn sec" id="rf">🔄 重新整理</button></div></div>';
   }
-  h += '<div class="card noprint"><div class="btns"><b>活動：</b><button class="btn ' + (T.act === "song" ? "" : "sec") + '" data-act2="song">活動一 文白對照</button><button class="btn ' + (T.act === "explore" ? "" : "sec") + '" data-act2="explore">活動二 課文探究</button></div></div>';
+  h += '<div class="card noprint"><div class="btns"><b>活動：</b><button class="btn ' + (T.act === "song" ? "" : "sec") + '" data-act2="song">活動一 文白對照</button><button class="btn ' + (T.act === "explore" ? "" : "sec") + '" data-act2="explore">活動二① W 曲線</button><button class="btn ' + (T.act === "film" ? "" : "sec") + '" data-act2="film">活動二② 微電影</button></div></div>';
   h += '<div class="card"><div class="btns"><b>班級：</b>' + CLASSES.map(function(c){ return '<button class="btn ' + (c === T.cls ? "" : "sec") + '" data-cls="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") + '</div>';
   h += '<h2>排行榜（每人取最高分）</h2><div class="scroll"><table><tr><th>名次</th><th>座號</th><th>姓名</th><th>最高答對</th>' + (teacher ? '<th>交卷次數</th><th>最後作答時間</th><th>疑似亂答</th><th>疑似分心</th>' : "") + '</tr>' +
     board.map(function(b, i){ return '<tr><td>' + (i + 1) + '</td><td>' + b.seat + '</td><td>' + esc(b.name) + '</td><td>' + b.best + ' / ' + b.total + '</td>' +
@@ -963,7 +1153,13 @@ function drawScores(){
       TI().map(function(it){ const p = rate[it.id];
         const wrongs = {}; latest.forEach(function(a){ if (a.ok && !a.ok[it.id]) { const v = tAns(a.ans[it.id]) || "（空白）"; wrongs[v] = (wrongs[v] || 0) + 1; } });
         const top = Object.keys(wrongs).sort(function(a, b){ return wrongs[b] - wrongs[a]; }).slice(0, 3).map(function(k){ return esc(k) + "×" + wrongs[k]; }).join("、");
-        return '<tr><td>' + (T.act === "explore" ? it.ic : CIRC[it.no]) + '</td><td>' + esc(it.word) + '</td><td><div class="bar"><i style="width:' + (p || 0) + '%"></i></div>' + (p == null ? "—" : p + "%") + '</td><td>' + esc((d.refs || {})[it.id] || "") + '</td><td>' + top + '</td></tr>'; }).join("") + '</table></div></div>';
+        return '<tr><td>' + (T.act === "song" ? CIRC[it.no] : it.ic) + '</td><td>' + esc(it.word) + '</td><td><div class="bar"><i style="width:' + (p || 0) + '%"></i></div>' + (p == null ? "—" : p + "%") + '</td><td>' + esc((d.refs || {})[it.id] || "") + '</td><td>' + top + '</td></tr>'; }).join("") + '</table></div></div>';
+    if (T.act === "film") {
+      const ns = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
+      h += '<div class="card"><h2>🎬 導演旁白牆（' + esc(T.cls) + ' 班，最近一次）</h2><p class="small">上課可以挑幾句念出來，討論吳均的心境。</p>' +
+        (ns.length ? ns.map(function(s){ const a = s.attempts[s.attempts.length - 1].ans || {};
+          return '<div class="q"><b>' + s.seat + ' ' + esc(s.name) + '</b>　<span class="small">心情：' + esc((a.mood || []).join("、") || "—") + '</span><br>' + esc(a.narr || "") + '</div>'; }).join("") : "還沒有資料") + '</div>';
+    }
     /* 學生診斷 */
     const studs = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
     h += '<div class="card"><h2>學生診斷</h2><p class="small">開啟任一位學生的報告書（最高分那次）檢視或列印。</p><div class="btns">' +
@@ -1031,6 +1227,14 @@ function drawScores(){
   };
 }
 function showReportModal(s, a){
+  if (T.act === "film") {
+    const an = a.ans || {};
+    $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns noprint"><button class="btn sec" id="rmX">✕ 關閉</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
+      '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜百里微電影（第 ' + a.n + ' 次，對 ' + a.score + ' / ' + FTOTAL + '）</h2>' +
+      '<table><tr><th>題</th><th>學生的答案</th><th></th><th>正確</th></tr>' + FITEMS.map(function(it){ return '<tr><td>' + esc(it.word) + '</td><td>' + esc(tAns(an[it.id])) + '</td><td>' + (a.ok[it.id] ? "✓" : "✗") + '</td><td>' + esc((T.data.refs || {})[it.id] || "") + '</td></tr>'; }).join("") + '</table>' +
+      '<h3>心情</h3><p>' + esc((an.mood || []).join("、") || "—") + '</p><h3>導演旁白</h3><p>' + esc(an.narr || "") + '</p></div></div>';
+    $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; return;
+  }
   if (T.act === "explore") {
     const ex = {ans:a.ans || {}, fb:{items:a.ok || {}}};
     $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns noprint"><button class="btn sec" id="rmX">✕ 關閉</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
@@ -1073,6 +1277,7 @@ async function renderCheck(){
           '<td>💭 ' + esc(k.q || "") + '</td><td class="noprint"><input type="text" data-try="' + it.id + '" style="min-width:160px;font-size:19px" placeholder="貼一段語譯"><span data-res="' + it.id + '"></span></td></tr>'; }).join("") + '</table></div></div>';
   });
   h += '<div class="card" id="ckW"><h2>活動二 課文探究①：W 型人生曲線</h2><p class="small">讀取中…</p></div>';
+  h += '<div class="card" id="ckF"><h2>活動二 課文探究②：百里微電影</h2><p class="small">讀取中…</p></div>';
   $("#app").innerHTML = h;
   api({action:"list", act:"explore", password:T.pw}).then(function(r){
     const WK = r && r.key || {}; const box = $("#ckW"); if (!box) return;
@@ -1080,6 +1285,13 @@ async function renderCheck(){
       (Object.keys(WK).length < WTOTAL ? '<p class="err">⚠️ W_KEY 還沒貼完整。</p>' : "") +
       '<table><tr><th>事件卡</th><th>內容</th><th>正確階段</th><th>建議分數</th></tr>' + WCARDS.map(function(c){ const k = WK[c.id] || {};
         return '<tr><td>' + c.ic + ' <b>' + esc(c.t) + '</b></td><td>' + esc(c.d) + '</td><td>' + (k.slot ? "階段" + NUMS[k.slot - 1] : "（缺）") + '</td><td>' + (k.y != null ? (k.y > 0 ? "+" : "") + k.y : "") + '</td></tr>'; }).join("") + '</table>';
+  }).catch(function(){});
+  api({action:"list", act:"film", password:T.pw}).then(function(r){
+    const FK = r && r.key || {}; const box = $("#ckF"); if (!box) return;
+    const nm = function(v){ const sh = SHOTS.filter(function(x){ return x.id === v; })[0]; return sh ? sh.t : (WBY[v] ? WBY[v].ic + WBY[v].t : "（缺）"); };
+    box.innerHTML = '<h2>活動二 課文探究②：百里微電影</h2><p class="small">共 ' + FTOTAL + ' 題計分（7 句分鏡＋2 題 W 曲線連結）；心情詞與導演旁白不計分，老師在後台「導演旁白牆」看。</p>' +
+      (Object.keys(FK).length < FTOTAL ? '<p class="err">⚠️ F_KEY 還沒貼完整。</p>' : "") +
+      '<table><tr><th>題</th><th>正確答案</th></tr>' + FITEMS.map(function(it){ return '<tr><td>' + esc(it.word) + '</td><td>' + esc(nm(FK[it.id])) + '</td></tr>'; }).join("") + '</table>';
   }).catch(function(){});
   $$("[data-try]").forEach(function(inp){ inp.oninput = function(){ const it = BY[inp.dataset.try]; const yi = SECS[it.sec].yi; const t = inp.value.trim(); const el = $('[data-res="' + it.id + '"]');
     if (!t) { el.innerHTML = ""; return; } const i = yi.indexOf(t);
@@ -1098,19 +1310,19 @@ async function renderScreen(){
     const d = T.data, cls = T.cls; const rate = (d.rate[cls] || {}).item || {}; const done = (d.rate[cls] || {}).done || 0;
     const board = (d.board || []).filter(function(b){ return b.cls === cls; }).sort(function(a, b){ return b.best - a.best || a.seat - b.seat; });
     const avg = board.length ? Math.round(board.reduce(function(m, b){ return m + b.best; }, 0) / board.length / TN() * 100) : 0;
-    const isEx = T.act === "explore";
+    const isEx = T.act !== "song"; const XI = TI();
     const secR = isEx ? [] : SECS.map(function(s, i){ const its = ITEMS.filter(function(x){ return x.sec === i; }); const v = its.map(function(x){ return rate[x.id] || 0; }); return Math.round(v.reduce(function(a, b){ return a + b; }, 0) / its.length); });
     const hard = TI().filter(function(it){ return rate[it.id] != null; }).sort(function(a, b){ return rate[a.id] - rate[b.id]; }).slice(0, 5);
     $("#app").style.maxWidth = "none";
-    $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1>⛵〈與宋元思書〉' + (isEx ? "課文探究・W 型人生曲線" : "文白對照") + '・全班進度</h1><div class="btns">' +
-      CLASSES.map(function(c){ return '<button class="btn ' + (c === cls ? "" : "sec") + '" data-c="' + esc(c) + '" style="font-size:26px">' + esc(c) + '</button>'; }).join("") + '<button class="btn sec" id="scrA" style="font-size:22px">' + (isEx ? "切到活動一" : "切到活動二") + '</button><button class="btn sec" id="scrX" style="font-size:22px">✕</button></div></div>' +
+    $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1>⛵〈與宋元思書〉' + (T.act === "film" ? "百里微電影" : isEx ? "課文探究・W 型人生曲線" : "文白對照") + '・全班進度</h1><div class="btns">' +
+      CLASSES.map(function(c){ return '<button class="btn ' + (c === cls ? "" : "sec") + '" data-c="' + esc(c) + '" style="font-size:26px">' + esc(c) + '</button>'; }).join("") + '<button class="btn sec" id="scrA" style="font-size:22px">' + ("切換活動") + '</button><button class="btn sec" id="scrX" style="font-size:22px">✕</button></div></div>' +
       '<div class="row3"><div class="card"><div class="lbl">已完成人數</div><div class="big">' + done + '</div></div><div class="card"><div class="lbl">全班平均答對率</div><div class="big">' + avg + '%</div></div><div class="card"><div class="lbl">全對人數</div><div class="big">' + board.filter(function(b){ return b.best >= TN(); }).length + '</div></div></div>' +
       '<div class="grid2"><div class="card"><h2 style="font-size:36px">🏆 排行榜</h2><table>' + board.slice(0, 10).map(function(b, i){ return '<tr><td>' + (i + 1) + '</td><td>' + b.seat + ' 號 ' + esc(b.name) + '</td><td>' + b.best + ' / ' + TN() + '</td></tr>'; }).join("") + (board.length ? "" : '<tr><td>等待第一位同學送出…</td></tr>') + '</table></div>' +
-      '<div class="card"><h2 style="font-size:36px">📊 ' + (isEx ? "各事件卡答對率" : "各段答對率") + '</h2><table>' + (isEx ? WCARDS.map(function(c){ return rate[c.id] || 0; }) : secR).map(function(p, i){ return '<tr><td style="width:40%">' + (isEx ? WCARDS[i].ic + esc(WCARDS[i].t) : NUMS[i] + '、' + esc(SECS[i].t)) + '</td><td><div class="bar"><i style="width:' + p + '%"></i></div></td><td style="width:110px">' + p + '%</td></tr>'; }).join("") + '</table>' +
+      '<div class="card"><h2 style="font-size:36px">📊 ' + (T.act === "film" ? "各題答對率" : isEx ? "各事件卡答對率" : "各段答對率") + '</h2><table>' + (isEx ? XI.map(function(c){ return rate[c.id] || 0; }) : secR).map(function(p, i){ return '<tr><td style="width:40%">' + (isEx ? XI[i].ic + esc(XI[i].word.slice(0, 10)) : NUMS[i] + '、' + esc(SECS[i].t)) + '</td><td><div class="bar"><i style="width:' + p + '%"></i></div></td><td style="width:110px">' + p + '%</td></tr>'; }).join("") + '</table>' +
       '<h2 style="font-size:32px;margin-top:18px">🤔 最需要再想想的' + (isEx ? "事件" : "句子") + '</h2><p style="font-size:34px">' + (hard.length ? hard.map(function(it){ return '「' + esc(it.word) + '」' + rate[it.id] + '%'; }).join("　") : "—") + '</p></div></div>' +
       '<p class="lbl" style="text-align:center">每 15 秒自動更新・' + hhmm() + '</p></div>';
     $$("[data-c]").forEach(function(b){ b.onclick = function(){ T.cls = b.dataset.c; draw(); }; });
-    $("#scrA").onclick = function(){ T.act = isEx ? "song" : "explore"; draw(); };
+    $("#scrA").onclick = function(){ T.act = T.act === "song" ? "explore" : T.act === "explore" ? "film" : "song"; draw(); };
     $("#scrX").onclick = function(){ location.hash = "#scores"; };
   };
   await draw(); scrTimer = setInterval(draw, 15000);

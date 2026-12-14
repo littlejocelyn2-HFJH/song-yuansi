@@ -17,6 +17,10 @@ const ACT = "song";              // 活動代號（不用改）：song＝文白�
 const ANSWER_KEY = {
   /* 請把老師拿到的「ANSWER_KEY 答案區」整段貼在這裡 */
 };
+/* 課文探究②微電影：每句原文該放的鏡頭，以及「在晝猶昏／有時見日」對到 W 曲線哪一段 */
+const F_KEY = {
+  /* 老師拿到的完整版已含；GitHub 上留空 */
+};
 /* 課文探究①W 型人生曲線：每張事件卡的正確階段（1～5）與建議分數 */
 const W_KEY = {
   /* 老師拿到的完整版已含；GitHub 上留空 */
@@ -46,8 +50,12 @@ const W_IDS = ["wA", "wB", "wC", "wD", "wE"];
 const SH_LOG2 = "探究紀錄（老師看）";
 const LOG2_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾張", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
   .concat(W_IDS.map(function (id) { return "事件" + id.charAt(1); }));
-function actOf_(req) { return req && req.act === "explore" ? "explore" : "song"; }
-function idsOf_(act) { return act === "explore" ? W_IDS : ITEM_IDS; }
+const F_IDS = ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "dark", "light"];
+const SH_LOG3 = "微電影紀錄（老師看）";
+const LOG3_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾題", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
+  .concat(F_IDS).concat(["心情詞", "導演旁白"]);
+function actOf_(req) { return req && (req.act === "explore" || req.act === "film") ? req.act : "song"; }
+function idsOf_(act) { return act === "explore" ? W_IDS : act === "film" ? F_IDS : ITEM_IDS; }
 function doGet() { return out_({ ok: true, app: "song-yuansi", time: new Date().toISOString() }); }
 
 function doPost(e) {
@@ -90,7 +98,7 @@ function safe_(s) { s = String(s == null ? "" : s); return /^[=+\-@]/.test(s) ? 
 function unsafe_(s) { return String(s == null ? "" : s).replace(/^'/, ""); }
 function clip_(s, n) { return String(s == null ? "" : s).slice(0, n); }
 function fmt_(d) { return Utilities.formatDate(d, "Asia/Taipei", "yyyy/MM/dd HH:mm:ss"); }
-function keyReady_(act) { return act === "explore" ? Object.keys(W_KEY).length >= W_IDS.length : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
+function keyReady_(act) { return act === "explore" ? Object.keys(W_KEY).length >= W_IDS.length : act === "film" ? Object.keys(F_KEY).length >= F_IDS.length : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
 
 function checkPw_(pw) {
   const c = CacheService.getScriptCache();
@@ -220,9 +228,33 @@ function suspiciousW_(ans, sec, g) {
   return why.join("、");
 }
 function refsW_() { const o = {}; W_IDS.forEach(function (id) { if (W_KEY[id]) o[id] = "階段 " + W_KEY[id].slot + "，" + (W_KEY[id].y > 0 ? "+" : "") + W_KEY[id].y + " 分"; }); return o; }
-function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : grade_(ans); }
-function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : cleanAns_(raw); }
-function refsAct_(act) { return act === "explore" ? refsW_() : refs_(); }
+/* ---------- 課文探究②：微電影 ---------- */
+const SHOT_OK_ = ["clear", "fast", "shape", "sound"], W_OK_ = ["wA", "wB", "wC", "wD", "wE"];
+const SHOT_NAME_ = { clear: "鏡頭一・水清", fast: "鏡頭二・水急", shape: "鏡頭三・山形", sound: "鏡頭四・山聲" };
+const MOODS_ = ["平靜", "放下", "釋懷", "自在", "憤怒", "不甘", "得意", "焦慮"];
+function cleanF_(raw) {
+  raw = raw || {}; const ans = {};
+  ["c1", "c2", "c3", "c4", "c5", "c6", "c7"].forEach(function (id) { ans[id] = SHOT_OK_.indexOf(raw[id]) >= 0 ? raw[id] : null; });
+  ["dark", "light"].forEach(function (id) { ans[id] = W_OK_.indexOf(raw[id]) >= 0 ? raw[id] : null; });
+  ans.mood = (Array.isArray(raw.mood) ? raw.mood : []).filter(function (m) { return MOODS_.indexOf(m) >= 0; }).slice(0, 3);
+  ans.narr = clip_(String(raw.narr || "").trim(), 200);
+  return ans;
+}
+function gradeF_(ans) {
+  const ok = {}, hints = {}; let n = 0;
+  F_IDS.forEach(function (id) {
+    const good = !!(F_KEY[id] && ans[id] === F_KEY[id]);
+    ok[id] = good ? 1 : 0; if (good) n++;
+    else if (id === "dark") hints[id] = { msg: ans[id] ? "再想想：W 曲線上最「暗」的是哪一段？" : "還沒選。", q: "白天卻像黃昏一樣暗，像人生的哪個時候？" };
+    else if (id === "light") hints[id] = { msg: ans[id] ? "再想想：哪一段是從黑暗裡透出一點光？" : "還沒選。", q: "枝葉縫隙裡偶爾看到陽光，像人生的哪個時候？" };
+    else hints[id] = { msg: ans[id] ? "這句放錯鏡頭了。" : "這句還沒放進鏡頭。", q: "它寫的是水還是山？是看到的，還是聽到的？" };
+  });
+  return { ok: ok, correct: n, total: F_IDS.length, hints: hints };
+}
+function refsF_() { const o = {}; F_IDS.forEach(function (id) { const v = F_KEY[id]; if (v) o[id] = SHOT_NAME_[v] || v; }); return o; }
+function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : act === "film" ? gradeF_(ans) : grade_(ans); }
+function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : act === "film" ? cleanF_(raw) : cleanAns_(raw); }
+function refsAct_(act) { return act === "explore" ? refsW_() : act === "film" ? refsF_() : refs_(); }
 
 /* ---------- 資料列 ---------- */
 function rows_() {
@@ -271,7 +303,7 @@ function save_(req) {
   if (!teacher && r && r.tries >= maxTries) return { ok: false, error: "已經交了 " + r.tries + " 次（上限 " + maxTries + " 次），想再改請找老師" };
   const ans = cleanAct_(w.act, req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
   const g = gradeAct_(w.act, ans);
-  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : suspicious_(ans, sec, g, Number(st.minSec) || 90);
+  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : w.act === "film" ? (g.correct < g.total && sec < 30 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
   const fc = focus_(req.focus);
   const now = new Date();
   const t = clip_(req.time, 25) || fmt_(now);
@@ -285,7 +317,9 @@ function save_(req) {
   r.attempts.push({ t: t, ts: now.getTime(), n: r.tries, sec: sec, score: g.correct, ans: ans, ok: g.ok, flag: flag, focus: fc });
   if (r.attempts.length > 20) r.attempts = r.attempts.slice(-20);
   writeRow_(r);
-  if (w.act === "explore") sheet_(SH_LOG2, LOG2_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
+  if (w.act === "film") sheet_(SH_LOG3, LOG3_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
+    .concat(F_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] || "（空白）"); })).concat([ans.mood.join("、"), safe_(ans.narr)]));
+  else if (w.act === "explore") sheet_(SH_LOG2, LOG2_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(W_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? "階段" + ans[id].slot + "／" + ans[id].y + "分" : "（空白）"); })));
   else sheet_(SH_LOG, LOG_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(ITEM_IDS.map(function (id) { return safe_((g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? ans[id].t : "（空白）")); })));
@@ -335,7 +369,7 @@ function list_(req) {
   if (teacher) {
     res.students = all.map(function (x) { return { cls: x.cls, seat: x.seat, name: x.name, best: x.best, tries: x.tries, attempts: x.attempts, upd: x.upd }; });
     res.refs = refsAct_(act);
-    res.key = act === "explore" ? W_KEY : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
+    res.key = act === "explore" ? W_KEY : act === "film" ? F_KEY : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
   } else if (req.password) res.loginError = "密碼錯誤（連錯 5 次會暫停 10 分鐘）";
   return res;
 }
