@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=23"></script>
+<script src="config.js?v=24"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -77,13 +77,15 @@ h3{font-family:var(--sans);font-size:26px;margin:.6em 0 .2em;color:var(--main)}
 .q.on .slot{background:#fff;border:2px solid var(--amber)}
 .q.good .slot{border-color:var(--ok);background:#f1faf3}
 .q.bad .slot{border-color:var(--red)}
-.wgrid{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
-.wtray{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0}
-@media (max-width:900px){.wgrid{grid-template-columns:1fr}.wtray{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.wgrid .card{position:static!important}}
-.wcard{background:#fff;border:2px solid var(--navy);border-radius:14px;padding:10px 14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 #1f2f4a22}
-.wcard .wt{font-family:var(--sans);font-weight:900;font-size:22px;color:var(--navy)}
-.wcard .wd{font-size:18px;line-height:1.55}
-.wcard .wtm{display:inline-block;font-size:17px;background:#fff3df;color:#9a4a1c;border:1px solid #efc89a;border-radius:20px;padding:0 10px;margin:2px 0 4px;font-family:var(--sans);font-weight:700}
+.wgrid{display:block}
+.wtray{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0;align-items:start}
+.wgrid .card{position:static!important}
+.wcard.used .wd,.wcard.used .wtm{display:none}
+@media (max-width:900px){.wtray{grid-template-columns:repeat(2,1fr)}}
+.wcard{background:#fff;border:2px solid var(--navy);border-radius:14px;padding:8px 10px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 #1f2f4a22}
+.wcard .wt{font-family:var(--sans);font-weight:900;font-size:20px;color:var(--navy)}
+.wcard .wd{font-size:18px;line-height:1.5}
+.wcard .wtm{display:inline-block;font-size:16px;background:#fff3df;color:#9a4a1c;border:1px solid #efc89a;border-radius:20px;padding:0 10px;margin:2px 0 4px;font-family:var(--sans);font-weight:700}
 .wcard.used{opacity:.6;border-style:dashed}
 .wcard.pick{border-color:var(--amber);background:#fff3df;opacity:1}
 .wcard.good{border-color:var(--ok);opacity:1}.wcard.bad{border-color:var(--red);opacity:1}
@@ -840,9 +842,9 @@ function renderExplore(){
       '<div class="how">① 把下面的事件卡<b>拖到座標圖</b>上（也可以先點卡片，再點圖上的位置）　② 左右決定<b>時間先後</b>，上下決定吳均當時的<b>情緒</b>：0 以上是<b>正向情緒</b>、0 以下是<b>負向情緒</b>，<b>離 0 越遠越強烈</b>（右邊有情緒說明）　③ 五張都放好，線會自己連起來，再按「✅ 送出」</div>' +
       '<div class="wgrid"><div class="wtray">' + W_SHOW.map(function(id){ const c = WBY[id]; const on = ex.ans[id];
         const st = "";
-        return '<div class="wcard' + (on ? " used" : "") + (wPick === id ? " pick" : "") + st + '" data-wc="' + id + '"><div class="wt">' + c.ic + ' ' + esc(c.t) + (on ? ' <span class="small">（已放：階段' + NUMS[on.slot - 1] + '）</span>' : "") + '</div><div class="wtm">⏳ ' + esc(c.tm) + '</div><div class="wd">' + esc(c.d) + '</div>' +
+        return '<div class="wcard' + (on ? " used" : "") + (wPick === id ? " pick" : "") + st + '" data-wc="' + id + '"><div class="wt">' + c.ic + ' ' + esc(c.t) + (on ? '<br><span class="small">✅ 已放在階段' + NUMS[on.slot - 1] + '</span>' : "") + '</div><div class="wtm">⏳ ' + esc(c.tm) + '</div><div class="wd">' + esc(c.d) + '</div>' +
           '</div>'; }).join("") + '</div>' +
-      '<div><div class="card" style="padding:10px;margin-top:10px;position:sticky;top:76px">' + wChartSvg(ex) + '</div></div></div>' +
+      '<div class="card" style="padding:10px;margin-top:6px">' + wChartSvg(ex) + '</div></div>' +
       '<p class="status" id="wTip" style="text-align:center">' + (wPick ? "已選「" + esc(WBY[wPick].t) + "」，點座標圖上要放的位置" : "拖曳卡片或圓點都可以；圓點拖出圖外＝拿回來") + '</p>' +
       wResultHtml(ex) +
       '<div class="submitbox">' + (PV ? '<button class="btn" id="wSend">✅ 送出</button><p class="small">學生會看到可以按的送出鈕；預覽模式不會交出，只顯示判分。</p>'
@@ -1708,7 +1710,7 @@ async function renderScreen(){
 
 /* ===== 啟動 ===== */
 /* 自動更新：發現 GitHub 上有新版就重新載入（避免瀏覽器一直用舊的暫存） */
-const BUILD = 23;
+const BUILD = 24;
 fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
   const v = parseInt(t, 10); const cur = new URLSearchParams(location.search).get("v");
   if (v > BUILD && String(v) !== cur) location.replace(location.pathname + "?v=" + v + location.hash);
