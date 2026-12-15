@@ -19,10 +19,7 @@ const ANSWER_KEY = {
 };
 /* 活動三微電影：只蒐集學生作品（分類、特色、視角、動靜、聲音、特效、片名、旁白、結尾），不評分 */
 const F_KEY = {};  /* 微電影不評分，不需要答案 */
-/* 課文探究①W 型人生曲線：每張事件卡的正確階段（1～5）與建議分數 */
-const W_KEY = {
-  /* 老師拿到的完整版已含；GitHub 上留空 */
-};
+const W_KEY = {};  /* W 心情不評分，不需要答案 */
 /* ============================================================== */
 
 const SH_DATA = "資料（程式用）", SH_LOG = "作答紀錄（老師看）", SH_DRAFT = "雲端草稿", SH_SET = "設定";
@@ -97,7 +94,7 @@ function safe_(s) { s = String(s == null ? "" : s); return /^[=+\-@]/.test(s) ? 
 function unsafe_(s) { return String(s == null ? "" : s).replace(/^'/, ""); }
 function clip_(s, n) { return String(s == null ? "" : s).slice(0, n); }
 function fmt_(d) { return Utilities.formatDate(d, "Asia/Taipei", "yyyy/MM/dd HH:mm:ss"); }
-function keyReady_(act) { return act === "explore" ? Object.keys(W_KEY).length >= W_IDS.length : act === "film" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
+function keyReady_(act) { return act === "explore" ? true : act === "film" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
 
 function checkPw_(pw) {
   const c = CacheService.getScriptCache();
@@ -211,25 +208,14 @@ function cleanW_(raw) {
   ans.lever = (Array.isArray(raw.lever) ? raw.lever : []).filter(function (x) { return LV.indexOf(x) >= 0; }).slice(0, 6);
   return ans;
 }
-function gradeW_(ans) {
-  const ok = {}, hints = {}; let n = 0;
-  W_IDS.forEach(function (id) {
-    const k = W_KEY[id], a = ans[id]; let good = false, msg = "";
-    if (!a) msg = "這張卡還沒放上去。";
-    else if (k && a.slot !== k.slot) msg = "時間順序不對：想想這件事發生在「被燒書」之前還是之後？";
-    else if (k && Math.abs(a.y - k.y) > 25) msg = a.y < k.y ? "順序對了！這件事給他的感受應該再高一點（往上調）。" : "順序對了！這件事給他的感受應該再低一點（往下調）。";
-    else if (k) good = true;
-    ok[id] = good ? 1 : 0; if (good) n++; else hints[id] = { msg: msg, q: W_Q_[id] || "" };
-  });
-  return { ok: ok, correct: n, total: W_IDS.length, hints: hints };
-}
+/* W 心情只蒐集學生的想法、不評分 */
+function gradeW_(ans) { return { ok: {}, correct: 0, total: 0, hints: {} }; }
 function suspiciousW_(ans, sec, g) {
-  if (g.correct === g.total) return "";
   const why = []; if (sec < 20) why.push("用時 " + sec + " 秒");
   const blank = W_IDS.filter(function (id) { return !ans[id]; }).length; if (blank >= 3) why.push("空白 " + blank + " 張");
   return why.join("、");
 }
-function refsW_() { const o = {}; W_IDS.forEach(function (id) { if (W_KEY[id]) o[id] = "階段 " + W_KEY[id].slot + "，" + (W_KEY[id].y > 0 ? "+" : "") + W_KEY[id].y + " 分"; }); return o; }
+function refsW_() { return {}; }
 /* ---------- 活動三：富春江微電影 ---------- */
 const TAGS_ = ["舟行自在", "水之深", "水之清", "水之急", "樹之多", "樹之高", "山之高", "聲之和", "光影明暗"];
 const VIEWS_ = ["俯瞰", "平視", "仰視"], MOVES_ = ["動態", "靜態"], SNDS_ = ["wind", "bird", "water", "cicada", "ape"], FXS_ = ["light", "wind"];

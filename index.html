@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=21"></script>
+<script src="config.js?v=22"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -786,7 +786,7 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden) e
 
 function wChartSvg(ex, opts){
   opts = opts || {};
-  if (opts.fate == null) opts.fate = !!(ex.fb && ex.fb.items && WCARDS.every(function(c){ return ex.fb.items[c.id]; }));
+  if (opts.fate == null) opts.fate = !!(ex.fb && !ex.fb.code && WCARDS.every(function(c){ return ex.ans[c.id]; }));
   const fb = ex.fb && ex.fb.items ? ex.fb : null;
   /* 縱軸＝情緒（SEL）：0 以上正向、0 以下負向；離 0 越遠，情緒越強烈 */
   let g = '<rect x="110" y="40" width="750" height="210" fill="#eef7e8"/><rect x="110" y="250" width="750" height="210" fill="#fbeeee"/><rect x="110" y="40" width="750" height="420" fill="none" stroke="#d3cec3"/>';
@@ -819,7 +819,7 @@ function wChartSvg(ex, opts){
     g += '<text x="' + (WX(1) - 40) + '" y="' + (WY(-40) + 40) + '" font-size="18" font-weight="900" fill="#d9662f">心情線</text>';
   }
   placed.forEach(function(c){ const a = ex.ans[c.id]; const x = WX(a.slot), y = WY(a.y);
-    const col = fb ? (fb.items[c.id] ? "#2e7d4f" : "#b23b2e") : (wPick === c.id ? "#d9662f" : "#1f2f4a");
+    const col = wPick === c.id ? "#d9662f" : "#1f2f4a";
     g += '<g class="wdot" data-wd="' + c.id + '" style="cursor:grab"><circle cx="' + x + '" cy="' + y + '" r="22" fill="#fff" stroke="' + col + '" stroke-width="4"/>' +
       '<text x="' + x + '" y="' + (y + 8) + '" text-anchor="middle" font-size="22">' + c.ic + '</text>' +
       '<text x="' + x + '" y="' + (y + (a.y > 60 ? 46 : -30)) + '" text-anchor="middle" font-size="17" font-weight="700" fill="' + col + '">' + esc(c.t) + '（' + (a.y > 0 ? "+" : "") + a.y + '）</text></g>'; });
@@ -839,9 +839,9 @@ function renderExplore(){
       '<p class="small">（每張卡片上的 ⏳ 是時間線索：吳均生於 469 年，520 年過世）</p></div>' +
       '<div class="how">① 把下面的事件卡<b>拖到座標圖</b>上（也可以先點卡片，再點圖上的位置）　② 左右決定<b>時間先後</b>，上下決定吳均當時的<b>情緒</b>：0 以上是<b>正向情緒</b>、0 以下是<b>負向情緒</b>，<b>離 0 越遠越強烈</b>（右邊有情緒說明）　③ 五張都放好，線會自己連起來，再按「✅ 送出」</div>' +
       '<div class="wgrid"><div class="wtray">' + W_SHOW.map(function(id){ const c = WBY[id]; const on = ex.ans[id];
-        let st = ""; if (ex.fb && ex.fb.items) st = ex.fb.items[id] ? " good" : " bad";
+        const st = "";
         return '<div class="wcard' + (on ? " used" : "") + (wPick === id ? " pick" : "") + st + '" data-wc="' + id + '"><div class="wt">' + c.ic + ' ' + esc(c.t) + (on ? ' <span class="small">（已放：階段' + NUMS[on.slot - 1] + '）</span>' : "") + '</div><div class="wtm">⏳ ' + esc(c.tm) + '</div><div class="wd">' + esc(c.d) + '</div>' +
-          (ex.fb && ex.fb.hints && ex.fb.hints[id] ? '<div class="hint"><b>🔍 ' + esc(ex.fb.hints[id].msg) + '</b><br><b>想一想：</b>' + esc(ex.fb.hints[id].q) + '</div>' : (ex.fb && ex.fb.items && ex.fb.items[id] ? '<span class="badge good">✓ 對了</span>' : "")) + '</div>'; }).join("") + '</div>' +
+          '</div>'; }).join("") + '</div>' +
       '<div><div class="card" style="padding:10px;margin-top:10px;position:sticky;top:76px">' + wChartSvg(ex) + '</div></div></div>' +
       '<p class="status" id="wTip" style="text-align:center">' + (wPick ? "已選「" + esc(WBY[wPick].t) + "」，點座標圖上要放的位置" : "拖曳卡片或圓點都可以；圓點拖出圖外＝拿回來") + '</p>' +
       wResultHtml(ex) +
@@ -857,18 +857,16 @@ function renderExplore(){
 }
 function wResultHtml(ex){
   const fb = ex.fb; if (!fb) return "";
-  if (fb.local) return '<div class="card"><p class="ok">🎉 已存在這台電腦（' + esc(fb.t) + '）</p><p class="small">本機試用模式不計分。</p></div>';
+  if (fb.local) return '<div class="card"><p class="ok">🎉 已存在這台電腦（' + esc(fb.t) + '）</p><p class="small">本機試用模式。</p></div>';
   if (fb.code) return '<div class="card"><p class="err">送出失敗，請再按一次「送出」。</p><p>一直送不出去，請複製「成績碼」傳給老師：</p><textarea readonly style="min-height:80px;font-size:16px">' + esc(fb.code) + '</textarea></div>';
-  const all = fb.correct === fb.total;
-  return '<div class="card"><p class="ok" style="font-size:26px">' + (PV ? "👩‍🏫 預覽判分（不會交出）" : "🎉 已送出！老師收到了（" + esc(String(fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p>' +
-    '<p style="font-size:26px">放對 <b>' + fb.correct + '</b> / ' + fb.total + ' 張事件卡</p>' +
-    (all ? '<p>⛵ 吳均的 W 心情完成了！圖上多了一條灰色的<b>境遇線</b>：他的處境（有沒有官做、順不順利）。比一比橘色的心情線和灰色的境遇線，特別看「富春江之旅」那一段。</p>' +
+  return '<div class="card"><p class="ok" style="font-size:26px">' + (PV ? "👩‍🏫 預覽模式（不會交出）" : "🎉 已送出！老師收到了（" + esc(String(fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p>' +
+    '<p>⛵ 這是你畫出的吳均 W 心情。圖上多了一條灰色的<b>境遇線</b>：他的處境（有沒有官做、順不順利）。比一比你畫的橘色心情線和灰色的境遇線，特別看「富春江之旅」那一段。想調整的話，改完再送出一次就好。</p>' +
       '<div class="card" style="background:#fbfaf6"><h3 style="margin-top:0">⚖️ 挫折與情緒之間的槓桿</h3><p class="small">焚書罷官這個挫折沒有變輕，可是吳均的情緒卻撐起來了。是什麼當了他的「支點」？選一選，看看槓桿怎麼動（可以多選）。</p>' +
       '<div id="lvBox">' + leverSvg(ex.lever) + '</div><div class="moods" style="justify-content:center;margin-top:6px">' + LEVERS.map(function(l){ return '<button class="mood' + ((ex.lever || []).indexOf(l.id) >= 0 ? " on" : "") + '" data-lv="' + l.id + '">' + l.t + '</button>'; }).join("") + '</div></div>' +
       '<div class="q"><p class="stem">📝 總結：看完 W 曲線、境遇線和槓桿，寫一小段話說說你的觀察——挫折和情緒之間是什麼關係？吳均是怎麼讓情緒撐起來的？</p>' +
       '<textarea id="wRefl" maxlength="400" rows="4" placeholder="這題沒有標準答案，寫下你的想法">' + esc(ex.refl || "") + '</textarea><p class="small" id="wReflN">' + (ex.refl || "").length + ' 字（至少 30 字）</p>' +
-      '<div class="btns" style="justify-content:center"><button class="btn" id="wReflBtn">✅ 送出我的觀察</button></div><p class="status" id="wReflMsg">' + (ex.reflT ? "🎉 已送出！老師收到了（" + esc(String(ex.reflT).slice(-8, -3)) + "）" : (PV ? "預覽模式不會交出" : "寫完記得按「送出我的觀察」")) + '</p></div>'
-      : '<p>紅色的卡片要再調整，卡片下方有提示。' + (PV ? "" : '已交 ' + fb.tries + ' 次，最多可交 ' + fb.maxTries + ' 次。') + '</p>') + '</div>';
+      '<div class="btns" style="justify-content:center"><button class="btn" id="wReflBtn">✅ 送出我的觀察</button></div><p class="status" id="wReflMsg">' + (ex.reflT ? "🎉 已送出！老師收到了（" + esc(String(ex.reflT).slice(-8, -3)) + "）" : (PV ? "預覽模式不會交出" : "寫完記得按「送出我的觀察」")) + '</p></div>' +
+      '<p>👉 接著到「活動三 富春江微電影」，跟著他的船從富陽划到桐廬。</p></div>';
 }
 /* 挫折與情緒之間的槓桿：選吳均的「支點」，看情緒怎麼被撐起來（不評分） */
 const LEVERS = [{id:"nature", t:"⛰️ 走進山水", g:1}, {id:"friend", t:"✉️ 寫信給好友宋元思", g:1}, {id:"view", t:"🔭 換個角度看事情", g:1}, {id:"let", t:"🍃 放下名利的心", g:1},
@@ -1298,7 +1296,7 @@ function viewStudent(all, cls, seat, name){
   PV = Object.assign(blankDraft(), {step:s1 ? 0 : s2 ? "x" : "f", view:cls + " 班 " + seat + " 號 " + name, whoObj:{cls:cls, seat:seat, name:name}});
   if (s1) { PV.ans = JSON.parse(JSON.stringify(s1.a.ans || {})); PV.fb = {items:s1.a.ok || {}, hints:{}, correct:s1.a.score, total:TOTAL, tries:s1.s.tries, maxTries:"—", t:s1.a.t, sec:s1.a.sec, focus:s1.a.focus}; }
   PV.ex = blankEx();
-  if (s2) { PV.ex.ans = JSON.parse(JSON.stringify(s2.a.ans || {})); PV.ex.refl = PV.ex.ans.refl || ""; PV.ex.lever = PV.ex.ans.lever || []; PV.ex.reflT = s2.a.reflT || ""; delete PV.ex.ans.refl; delete PV.ex.ans.lever; WCARDS.forEach(function(c){ if (!PV.ex.ans[c.id]) delete PV.ex.ans[c.id]; }); PV.ex.fb = {items:s2.a.ok || {}, correct:s2.a.score, total:WTOTAL, tries:s2.s.tries, maxTries:"—", t:s2.a.t}; PV.ex.done = true; }
+  if (s2) { PV.ex.ans = JSON.parse(JSON.stringify(s2.a.ans || {})); PV.ex.refl = PV.ex.ans.refl || ""; PV.ex.lever = PV.ex.ans.lever || []; PV.ex.reflT = s2.a.reflT || ""; delete PV.ex.ans.refl; delete PV.ex.ans.lever; WCARDS.forEach(function(c){ if (!PV.ex.ans[c.id]) delete PV.ex.ans[c.id]; }); PV.ex.fb = {items:{}, correct:0, total:0, tries:s2.s.tries, maxTries:"—", t:s2.a.t}; PV.ex.done = true; }
   if (s3) { const an = JSON.parse(JSON.stringify(s3.a.ans || {})); if (!an.mood) an.mood = [];
     PV.ex.film = {ans:an, fb:{items:s3.a.ok || {}, correct:s3.a.score, total:FTOTAL, t:s3.a.t}, done:true, sec:0, step:0}; }
   $("#modal").innerHTML = ""; location.hash = "#preview";
@@ -1323,28 +1321,28 @@ async function renderWall(){
       if (WL.act === "explore") body = wMini(a) + (a.ans && a.ans.refl ? '<p class="narr" style="font-size:20px">📝 ' + esc(a.ans.refl) + '</p>' : "");
       else if (WL.act === "film") body = '<div class="tn" style="font-size:22px;color:#9a4a1c">《' + esc(a.ans.title || "未命名") + '》</div>' + filmStrip(a.ans, 40) + '<p class="narr" style="font-size:20px">🎞️ ' + esc(a.ans.end || "") + '</p>';
       else body = '<div class="sq">' + ITEMS.map(function(it){ return '<i class="' + (WL.showScore ? (a.ok[it.id] ? "g" : "r") : "n") + '"></i>'; }).join("") + '</div><p class="small">已送出 ' + s.tries + ' 次</p>';
-      return '<div class="tile" data-ti="' + i + '"><div class="tn">' + nm(s) + (WL.showScore && WL.act !== "film" ? ' <span class="small">' + s.best + ' / ' + TN2(WL.act) + '</span>' : "") + '</div>' + body + '</div>';
+      return '<div class="tile" data-ti="' + i + '"><div class="tn">' + nm(s) + (WL.showScore && WL.act === "song" ? ' <span class="small">' + s.best + ' / ' + TN2(WL.act) + '</span>' : "") + '</div>' + body + '</div>';
     }).join("");
     $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1 style="font-size:44px">🧱 作品牆・' + title + '</h1><div class="btns">' +
       [["song", "活動一"], ["explore", "活動二"], ["film", "活動三"]].map(function(x){ return '<button class="btn ' + (WL.act === x[0] ? "" : "sec") + '" data-wa="' + x[0] + '">' + x[1] + '</button>'; }).join("") +
       CLASSES.map(function(c){ return '<button class="btn ' + (c === T.cls ? "" : "sec") + '" data-wc2="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") +
-      '<label class="small"><input type="checkbox" id="wlS"' + (WL.showScore ? " checked" : "") + '> 顯示對錯</label><label class="small"><input type="checkbox" id="wlN"' + (WL.seatOnly ? " checked" : "") + '> 只顯示座號</label>' +
+      (WL.act === "song" ? '<label class="small"><input type="checkbox" id="wlS"' + (WL.showScore ? " checked" : "") + '> 顯示對錯</label>' : "") + '<label class="small"><input type="checkbox" id="wlN"' + (WL.seatOnly ? " checked" : "") + '> 只顯示座號</label>' +
       '<button class="btn sec" id="wlX">✕</button></div></div>' +
       '<p class="lbl">' + studs.length + ' 件作品・點一下放大' + (WL.act === "film" ? "／首映" : "") + '・每 20 秒自動更新</p><div class="wall">' + (tiles || '<div class="card">還沒有作品</div>') + '</div></div>';
     $$("[data-wa]").forEach(function(b){ b.onclick = function(){ WL.act = b.dataset.wa; draw(); }; });
     $$("[data-wc2]").forEach(function(b){ b.onclick = function(){ T.cls = b.dataset.wc2; draw(); }; });
-    $("#wlS").onchange = function(){ WL.showScore = this.checked; draw(); };
+    const wls = $("#wlS"); if (wls) wls.onchange = function(){ WL.showScore = this.checked; draw(); };
     $("#wlN").onchange = function(){ WL.seatOnly = this.checked; draw(); };
     $("#wlX").onclick = function(){ location.hash = "#scores"; };
     $$("[data-ti]").forEach(function(t){ t.onclick = function(){ const s = studs[Number(t.dataset.ti)], a = s.attempts[s.attempts.length - 1];
       if (WL.act === "film") { premiere(a.ans, (WL.seatOnly ? s.seat + " 號" : s.cls + " 班 " + s.seat + " 號 " + s.name)); return; }
-      if (WL.act === "explore") { $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns"><h2 style="flex:1;margin:0">' + nm(s) + ' 的 W 心情</h2><button class="btn sec" id="wzX">✕ 關閉</button></div>' + wChartSvg({ans:a.ans || {}, fb:WL.showScore ? {items:a.ok} : null}) + '</div></div>'; $("#wzX").onclick = function(){ cancelAnimationFrame(wAnim); $("#modal").innerHTML = ""; }; startBoat(); } }; });
+      if (WL.act === "explore") { $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns"><h2 style="flex:1;margin:0">' + nm(s) + ' 的 W 心情</h2><button class="btn sec" id="wzX">✕ 關閉</button></div>' + wChartSvg({ans:a.ans || {}, fb:{items:{}}}) + '</div></div>'; $("#wzX").onclick = function(){ cancelAnimationFrame(wAnim); $("#modal").innerHTML = ""; }; startBoat(); } }; });
   };
   await draw(); WL.timer = setInterval(function(){ if (!$("#modal").innerHTML) draw(); }, 20000);
 }
 function TN2(act){ return act === "explore" ? WTOTAL : act === "film" ? FTOTAL : TOTAL; }
 function wMini(a){
-  let svg = wChartSvg({ans:a.ans || {}, fb:WL.showScore ? {items:a.ok || {}} : null}, {mini:true});
+  let svg = wChartSvg({ans:a.ans || {}, fb:null}, {mini:true});
   svg = svg.replace(/ id="w(Svg|Path|Boat)"/g, "").replace(/ data-wd="[^"]*"/g, "");
   return svg;
 }
@@ -1419,6 +1417,7 @@ async function renderReportPage(){
 
 /* ===== 成績頁（老師） ===== */
 let T = {pw:ssGet("song_pw"), data:null, cls:"", thr:null, seatF:"", onlyFlag:false, act:"song"};
+function graded(act){ return (act || T.act) === "song"; }
 function TI(){ return T.act === "explore" ? WCARDS : T.act === "film" ? FITEMS : ITEMS; }
 function TN(){ return T.act === "explore" ? WTOTAL : T.act === "film" ? FTOTAL : TOTAL; }
 function tLabel(it){ return T.act === "explore" ? it.ic + it.t : T.act === "film" ? (it.no + 1) + "." + it.word.slice(0, 6) : CIRC[it.no] + it.word; }
@@ -1468,7 +1467,7 @@ function drawScores(){
   h += '<div class="card noprint"><div class="btns"><b>活動：</b><button class="btn ' + (T.act === "song" ? "" : "sec") + '" data-act2="song">活動一 文白對照</button><button class="btn ' + (T.act === "explore" ? "" : "sec") + '" data-act2="explore">活動二 W 心情</button><button class="btn ' + (T.act === "film" ? "" : "sec") + '" data-act2="film">活動三 富春江微電影</button></div></div>';
   h += '<div class="card"><div class="btns"><b>班級：</b>' + CLASSES.map(function(c){ return '<button class="btn ' + (c === T.cls ? "" : "sec") + '" data-cls="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") + '</div>';
   h += '<h2>排行榜（每人取最高分）</h2><div class="scroll"><table><tr><th>名次</th><th>座號</th><th>姓名</th><th>最高答對</th>' + (teacher ? '<th>交卷次數</th><th>最後作答時間</th><th>疑似亂答</th><th>疑似分心</th>' : "") + '</tr>' +
-    board.map(function(b, i){ return '<tr><td>' + (i + 1) + '</td><td>' + b.seat + '</td><td>' + esc(b.name) + '</td><td>' + (T.act === "film" ? "✅ 已送出" : b.best + ' / ' + b.total) + '</td>' +
+    board.map(function(b, i){ return '<tr><td>' + (i + 1) + '</td><td>' + b.seat + '</td><td>' + esc(b.name) + '</td><td>' + (!graded() ? "✅ 已送出" : b.best + ' / ' + b.total) + '</td>' +
       (teacher ? '<td>' + b.tries + '</td><td>' + esc(b.last) + '</td><td>' + (b.flags ? '⚠️ ' + b.flags : "") + '</td><td>' + (b.distract ? '😵 ' + b.distract : "") + '</td>' : "") + '</tr>'; }).join("") +
     (board.length ? "" : '<tr><td colspan="7">還沒有人交卷</td></tr>') + '</table></div></div>';
   if (teacher) {
@@ -1483,11 +1482,19 @@ function drawScores(){
       '<button class="btn sec" id="cpy">📋 複製到 Excel</button></div>' +
       '<p class="small">疑似亂答＝用時少於門檻、空白一半以上、或同一個答案寫很多次（且沒有全對）。專注＝專注指數（離開頁面、發呆、貼上扣分），低於 60 標「😵 疑似分心」。都只是提醒，請老師確認。</p>' +
       '<div class="scroll"><table><tr><th>完成時間</th><th>座號</th><th>姓名</th><th>第幾次</th><th>答對</th><th>用時</th><th>專注</th><th>提醒</th><th></th></tr>' +
-      rows.map(function(x){ const f = isFlag(x.a); return '<tr class="' + (f ? "flag" : "") + '"><td>' + esc(x.a.t) + '</td><td>' + x.s.seat + '</td><td>' + esc(x.s.name) + '</td><td>' + x.a.n + '</td><td>' + (T.act === "film" ? "—" : x.a.score + ' / ' + TN()) + '</td><td>' + mmss(x.a.sec) + '</td><td>' + focusCell(x.a.focus) + '</td><td>' + (f ? "⚠️ " + esc(x.a.flag || "用時短") : "") + '</td>' +
+      rows.map(function(x){ const f = isFlag(x.a); return '<tr class="' + (f ? "flag" : "") + '"><td>' + esc(x.a.t) + '</td><td>' + x.s.seat + '</td><td>' + esc(x.s.name) + '</td><td>' + x.a.n + '</td><td>' + (!graded() ? "—" : x.a.score + ' / ' + TN()) + '</td><td>' + mmss(x.a.sec) + '</td><td>' + focusCell(x.a.focus) + '</td><td>' + (f ? "⚠️ " + esc(x.a.flag || "用時短") : "") + '</td>' +
         '<td><button class="btn sec" style="font-size:18px;padding:2px 10px" data-view="' + esc(x.s.cls + "|" + x.s.seat + "|" + x.a.n + "|" + x.a.t) + '">查看</button> <button class="btn red" style="font-size:18px;padding:2px 10px" data-del="' + esc(x.s.cls + "|" + x.s.seat + "|" + x.a.n + "|" + x.a.t) + '">刪除</button></td></tr>'; }).join("") +
       (rows.length ? "" : '<tr><td colspan="9">沒有資料</td></tr>') + '</table></div></div>';
     /* 各題分析 */
-    if (T.act === "film") {
+    if (T.act === "explore") {
+      const lat = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).map(function(s){ return s.attempts[s.attempts.length - 1].ans || {}; });
+      h += '<div class="card"><h2>📈 全班怎麼排吳均的人生（' + esc(T.cls) + ' 班，' + lat.length + ' 人，不評分）</h2><div class="scroll"><table><tr><th>事件卡</th>' + [1, 2, 3, 4, 5].map(function(k){ return '<th>階段' + NUMS[k - 1] + '</th>'; }).join("") + '<th>平均情緒</th><th>最低～最高</th></tr>' +
+        WCARDS.map(function(c){ const ys = lat.map(function(a){ return a[c.id]; }).filter(Boolean);
+          const avg = ys.length ? Math.round(ys.reduce(function(m, v){ return m + v.y; }, 0) / ys.length) : null;
+          return '<tr><td>' + c.ic + esc(c.t) + '</td>' + [1, 2, 3, 4, 5].map(function(k){ const n = ys.filter(function(v){ return v.slot === k; }).length; return '<td>' + (n || "") + '</td>'; }).join("") +
+            '<td>' + (avg == null ? "—" : (avg > 0 ? "+" : "") + avg) + '</td><td>' + (ys.length ? Math.min.apply(null, ys.map(function(v){ return v.y; })) + " ～ " + Math.max.apply(null, ys.map(function(v){ return v.y; })) : "—") + '</td></tr>'; }).join("") + '</table></div>' +
+        '<p class="small">「最低～最高」差很多的事件，正好可以請學生說說為什麼這樣放。</p></div>';
+    } else if (T.act === "film") {
       const lat = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).map(function(s){ return s.attempts[s.attempts.length - 1].ans || {}; });
       const cnt = function(key, val){ return lat.filter(function(a){ return a[key] === val; }).length; };
       h += '<div class="card"><h2>🗂️ 全班怎麼分類、看到什麼特色（' + esc(T.cls) + ' 班，' + lat.length + ' 人，不評分）</h2><div class="scroll"><table><tr><th>畫面</th>' + GROUPS.map(function(g){ return '<th>' + g.t + '</th>'; }).join("") + '<th>最多人選的特色</th><th>視角</th></tr>' +
@@ -1598,10 +1605,10 @@ function showReportModal(s, a){
     $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; $("#rmPlay").onclick = function(){ premiere(an, s.cls + " 班 " + s.seat + " 號 " + s.name); }; return;
   }
   if (T.act === "explore") {
-    const ex = {ans:a.ans || {}, fb:{items:a.ok || {}}};
+    const ex = {ans:a.ans || {}, fb:{items:{}}};
     $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns noprint"><button class="btn sec" id="rmX">✕ 關閉</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
-      '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜W 型人生曲線（第 ' + a.n + ' 次，放對 ' + a.score + ' / ' + WTOTAL + '）</h2>' + wChartSvg(ex) +
-      '<table><tr><th>事件卡</th><th>學生放的位置</th><th></th><th>建議</th></tr>' + WCARDS.map(function(c){ return '<tr><td>' + c.ic + esc(c.t) + '</td><td>' + esc(tAns(a.ans[c.id])) + '</td><td>' + (a.ok[c.id] ? "✓" : "✗") + '</td><td>' + esc((T.data.refs || {})[c.id] || "") + '</td></tr>'; }).join("") + '</table>' +
+      '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜W 心情（第 ' + a.n + ' 次送出）</h2>' + wChartSvg(ex) +
+      '<table><tr><th>事件卡</th><th>學生放的位置</th></tr>' + WCARDS.map(function(c){ return '<tr><td>' + c.ic + esc(c.t) + '</td><td>' + esc(tAns(a.ans[c.id])) + '</td></tr>'; }).join("") + '</table>' +
       '<h3>⚖️ 選的支點</h3><p>' + esc(((a.ans || {}).lever || []).map(function(id){ return LEVERS.filter(function(l){ return l.id === id; })[0].t; }).join("、") || "—") + '</p>' + leverSvg((a.ans || {}).lever) +
       '<h3>📝 挫折與情緒的觀察</h3><p>' + esc((a.ans || {}).refl || "（還沒寫）") + '</p></div></div>';
     $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; startBoat(); return;
@@ -1645,10 +1652,7 @@ async function renderCheck(){
   $("#app").innerHTML = h;
   api({action:"list", act:"explore", password:T.pw}).then(function(r){
     const WK = r && r.key || {}; const box = $("#ckW"); if (!box) return;
-    box.innerHTML = '<h2>活動二 W 心情</h2><p class="small">判分：階段（時間順序）要對，分數和建議差 25 分以內就算對。學生看到的卡片順序是打散的。</p>' +
-      (Object.keys(WK).length < WTOTAL ? '<p class="err">⚠️ W_KEY 還沒貼完整。</p>' : "") +
-      '<table><tr><th>事件卡</th><th>內容</th><th>正確階段</th><th>建議分數</th></tr>' + WCARDS.map(function(c){ const k = WK[c.id] || {};
-        return '<tr><td>' + c.ic + ' <b>' + esc(c.t) + '</b></td><td>' + esc(c.d) + '</td><td>' + (k.slot ? "階段" + NUMS[k.slot - 1] : "（缺）") + '</td><td>' + (k.y != null ? (k.y > 0 ? "+" : "") + k.y : "") + '</td></tr>'; }).join("") + '</table>';
+    box.innerHTML = '<h2>活動二 W 心情</h2><p>這個活動<b>只蒐集學生的想法、不評分</b>：5 張事件卡放在哪個階段、情緒多少分，槓桿選的支點，以及「挫折與情緒」的觀察。送出後學生會看到灰色的境遇線（寒門小吏 -40、入朝受賞識 +70、焚書罷官 -100、富春江之旅 -70、奉詔修史 +80）來對照自己的心情線。</p>';
   }).catch(function(){});
   api({action:"list", act:"film", password:T.pw}).then(function(r){
     const FK = r && r.key || {}; const box = $("#ckF"); if (!box) return;
@@ -1674,15 +1678,15 @@ async function renderScreen(){
     const board = (d.board || []).filter(function(b){ return b.cls === cls; }).sort(function(a, b){ return b.best - a.best || a.seat - b.seat; });
     const avg = board.length ? Math.round(board.reduce(function(m, b){ return m + b.best; }, 0) / board.length / TN() * 100) : 0;
     const isEx = T.act !== "song"; const XI = TI();
-    if (T.act === "film") {
+    if (T.act !== "song") {
       const fs = (d.board || []).filter(function(b){ return b.cls === cls; });
       $("#app").style.maxWidth = "none";
-      $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1>⛵ 吳均的富春江漫遊・富春江微電影・全班進度</h1><div class="btns">' + CLASSES.map(function(c){ return '<button class="btn ' + (c === cls ? "" : "sec") + '" data-c="' + esc(c) + '" style="font-size:26px">' + esc(c) + '</button>'; }).join("") +
+      $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1>⛵ 吳均的富春江漫遊・' + (T.act === "film" ? "富春江微電影" : "W 心情") + '・全班進度</h1><div class="btns">' + CLASSES.map(function(c){ return '<button class="btn ' + (c === cls ? "" : "sec") + '" data-c="' + esc(c) + '" style="font-size:26px">' + esc(c) + '</button>'; }).join("") +
         '<button class="btn sec" id="scrA" style="font-size:22px">切換活動</button><button class="btn sec" id="scrX" style="font-size:22px">✕</button></div></div>' +
-        '<div class="row3"><div class="card"><div class="lbl">已送出作品</div><div class="big">' + fs.length + '</div></div><div class="card" style="grid-column:span 2"><div class="lbl">🎬 已完成的導演</div><p style="font-size:30px">' + (fs.map(function(b){ return b.seat + " 號"; }).join("　") || "等待第一部作品…") + '</p></div></div>' +
+        '<div class="row3"><div class="card"><div class="lbl">已送出作品</div><div class="big">' + fs.length + '</div></div><div class="card" style="grid-column:span 2"><div class="lbl">' + (T.act === "film" ? "🎬 已完成的導演" : "📈 已送出的同學") + '</div><p style="font-size:30px">' + (fs.map(function(b){ return b.seat + " 號"; }).join("　") || "等待第一部作品…") + '</p></div></div>' +
         '<p class="lbl" style="text-align:center">作品內容請開「🧱 作品牆」・每 15 秒自動更新・' + hhmm() + '</p></div>';
       $$("[data-c]").forEach(function(b){ b.onclick = function(){ T.cls = b.dataset.c; draw(); }; });
-      $("#scrA").onclick = function(){ T.act = "song"; draw(); }; $("#scrX").onclick = function(){ location.hash = "#scores"; };
+      $("#scrA").onclick = function(){ T.act = T.act === "explore" ? "film" : "song"; draw(); }; $("#scrX").onclick = function(){ location.hash = "#scores"; };
       return;
     }
     const secR = isEx ? [] : SECS.map(function(s, i){ const its = ITEMS.filter(function(x){ return x.sec === i; }); const v = its.map(function(x){ return rate[x.id] || 0; }); return Math.round(v.reduce(function(a, b){ return a + b; }, 0) / its.length); });
