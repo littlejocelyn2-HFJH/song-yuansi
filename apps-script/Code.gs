@@ -47,7 +47,7 @@ const LOG_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "答對",
 const W_IDS = ["wA", "wB", "wC", "wD", "wE"];
 const SH_LOG2 = "探究紀錄（老師看）";
 const LOG2_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾張", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
-  .concat(W_IDS.map(function (id) { return "事件" + id.charAt(1); })).concat(["境遇與心情的發現"]);
+  .concat(W_IDS.map(function (id) { return "事件" + id.charAt(1); })).concat(["挫折與情緒的槓桿：觀察"]);
 const F_FR = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
 const F_IDS = F_FR.map(function (x) { return "g" + x; }).concat(F_FR.map(function (x) { return "t" + x; }));
 const SH_LOG3 = "微電影紀錄（老師看）";
@@ -206,7 +206,9 @@ function cleanW_(raw) {
     if (v && typeof v === "object" && Number(v.slot) >= 1 && Number(v.slot) <= 5) ans[id] = { slot: Math.round(Number(v.slot)), y: Math.max(-100, Math.min(100, Math.round(Number(v.y) || 0))) };
     else ans[id] = null;
   });
-  ans.refl = clip_(String(raw.refl || "").trim(), 300);
+  ans.refl = clip_(String(raw.refl || "").trim(), 400);
+  const LV = ["nature", "friend", "view", "let", "angry", "blame"];
+  ans.lever = (Array.isArray(raw.lever) ? raw.lever : []).filter(function (x) { return LV.indexOf(x) >= 0; }).slice(0, 6);
   return ans;
 }
 function gradeW_(ans) {
@@ -317,9 +319,9 @@ function save_(req) {
     const last = r.attempts[r.attempts.length - 1]; const a2 = cleanW_(req.answers);
     const same = W_IDS.every(function (id) { return JSON.stringify(last.ans[id] || null) === JSON.stringify(a2[id] || null); });
     if (same) {
-      last.ans.refl = a2.refl; last.reflT = fmt_(new Date()); writeRow_(r);
+      last.ans.refl = a2.refl; last.ans.lever = a2.lever; last.reflT = fmt_(new Date()); writeRow_(r);
       sheet_(SH_LOG2, LOG2_HEAD).appendRow([last.reflT, w.cls, w.seat, safe_(w.name), "心得", last.score, W_IDS.length, "", "", "", "", "", "", ""]
-        .concat(W_IDS.map(function () { return ""; })).concat([safe_(a2.refl)]));
+        .concat(W_IDS.map(function () { return ""; })).concat([safe_("【支點】" + a2.lever.join("、") + "　" + a2.refl)]));
       const g0 = gradeW_(last.ans);
       return { ok: true, reflOnly: true, correct: g0.correct, total: g0.total, items: g0.ok, hints: g0.hints, tries: r.tries, maxTries: maxTries, best: r.best, t: last.t, reflT: last.reflT };
     }
