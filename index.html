@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=17"></script>
+<script src="config.js?v=18"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -1000,29 +1000,30 @@ function renderFilm(){
     '<div class="tabs noprint">' + FSTEPS.map(function(t, i){ return '<button data-fs="' + i + '" class="' + (st === i ? "on" : "") + '">' + t + '</button>'; }).join("") + '</div><div class="fpanel">';
   if (st === 0) {
     const bank = FR.filter(function(x){ return !slotOf(a, x); });
-    h += '<div class="how">🎬 讀一讀每句原文，想像吳均坐在船上看到的畫面，把<b>畫面</b>放到對應的<b>原文</b>旁邊（點畫面再點句子，或直接拖曳）。點已放好的畫面可以拿回來。</div>' +
+    h += '<div class="how">🎬 吳均從富陽坐船到桐廬，一路上看到的景色依序是什麼？照<b>課文的順序</b>，把 9 個畫面排進鏡頭 1～9（點畫面再點鏡頭，或直接拖曳）。點已放好的畫面可以拿回來。</div>' +
+      '<details class="card" style="padding:8px 16px;margin:8px 0"><summary style="cursor:pointer;font-family:var(--sans);font-weight:900;color:var(--navy)">📖 打開課文全文</summary><p style="font-size:22px;line-height:2">' + esc(SECS.map(function(x){ return x.yuan.replace(/[\[\]]/g, ""); }).join("")) + '</p></details>' +
       '<div class="fbank">' + (bank.length ? bank.map(function(x){ return '<div class="fthumb' + (fPick === x ? " pick" : "") + '" data-fr="' + x + '"><img src="' + frImg(x) + '" alt="畫面' + x + '" draggable="false"><span>畫面' + x + '</span></div>'; }).join("") : '<span class="small">✅ 九個畫面都放好了，可以到「② 導演筆記」</span>') + '</div>' +
       '<div class="fslots">' + FLINES.map(function(l, i){ const n = i + 1, x = a["s" + n];
-        return '<div class="fslot" data-sl="' + n + '"><div class="fn">鏡頭 ' + n + okMark("s" + n) + '</div><div class="fl">' + esc(l) + '</div><div class="fdrop">' +
+        return '<div class="fslot" data-sl="' + n + '"><div class="fn">鏡頭 ' + n + okMark("s" + n) + '</div>' + (fb ? '<div class="fl">' + esc(l) + '</div>' : "") + '<div class="fdrop">' +
           (x ? '<div class="fthumb in" data-back="' + n + '"><img src="' + frImg(x) + '" alt="畫面' + x + '" draggable="false"><span>畫面' + x + ' ✕</span></div>' : '<span class="ph">放畫面</span>') + '</div>' + hintOf("s" + n) + '</div>'; }).join("") + '</div>';
   } else if (st === 1) {
     h += '<div class="how">📝 當導演前先做筆記：每個鏡頭拍出了水或山的什麼特色？鏡頭往哪裡看？畫面是動的還是靜的？<br><span class="small">例如：「水皆縹碧，千丈見底」→ 往下看得到很深的水底 → <b>水之深・俯瞰・靜態</b></span></div>';
     for (let n = 1; n <= 9; n++) { const x = a["s" + n];
-      h += '<div class="fnote"><div class="fnl">' + (x ? '<img src="' + frImg(x) + '" alt="畫面' + x + '">' : '<div class="ph" style="padding:30px 10px">先到①放畫面</div>') + '</div><div class="fnr"><div class="fn">鏡頭 ' + n + '・' + esc(FLINES[n - 1]) + '</div>' +
+      h += '<div class="fnote"><div class="fnl">' + (x ? '<img src="' + frImg(x) + '" alt="畫面' + x + '">' : '<div class="ph" style="padding:30px 10px">先到①放畫面</div>') + '</div><div class="fnr"><div class="fn">鏡頭 ' + n + (x ? '・畫面' + x : "") + (fb ? '・' + esc(FLINES[n - 1]) : "") + '</div>' +
         (x ? '<div class="frow"><b>特色</b>' + TAGS.map(function(t){ return chip("data-tag", x + "|" + t[0], a["t" + x] === t[0], t[1] + t[0], true); }).join("") + okMark("t" + x) + '</div>' + hintOf("t" + x) +
           '<div class="frow"><b>鏡頭</b>' + VIEWS.map(function(v){ return chip("data-view", x + "|" + v, a["v" + x] === v, v, true); }).join("") + '　<b>畫面</b>' + MOVES.map(function(v){ return chip("data-move", x + "|" + v, a["m" + x] === v, v, true); }).join("") + '</div>' : "") + '</div></div>'; }
     /* 自動整理表 */
     const rows = function(list){ return list.map(function(t){ const xs = FR.filter(function(x){ return a["t" + x] === t; });
-      return '<tr><td><b>' + t + '</b></td><td>' + (xs.length ? xs.map(function(x){ const n = slotOf(a, x); return n ? esc(FLINES[n - 1]) : "畫面" + x; }).join("<br>") : '<span class="small">—</span>') + '</td><td>' + xs.map(function(x){ return a["v" + x] || "—"; }).join("<br>") + '</td><td>' + xs.map(function(x){ return a["m" + x] || "—"; }).join("<br>") + '</td></tr>'; }).join(""); };
+      return '<tr><td><b>' + t + '</b></td><td>' + (xs.length ? xs.map(function(x){ const n = slotOf(a, x); return fb && n ? esc(FLINES[n - 1]) : '<img src="' + frImg(x) + '" style="width:70px;border-radius:4px;vertical-align:middle"> 畫面' + x; }).join("<br>") : '<span class="small">—</span>') + '</td><td>' + xs.map(function(x){ return a["v" + x] || "—"; }).join("<br>") + '</td><td>' + xs.map(function(x){ return a["m" + x] || "—"; }).join("<br>") + '</td></tr>'; }).join(""); };
     h += '<div class="card"><h3>📋 我的整理表（自動產生）</h3><div class="grid2"><div><b>🌊 異水之美</b><table><tr><th>特色</th><th>文本文句</th><th>視角</th><th>動靜</th></tr>' + rows(["水之深", "水之清", "水之急"]) + '</table></div>' +
       '<div><b>⛰️ 奇山之美</b><table><tr><th>特色</th><th>文本文句</th><th>視角</th><th>動靜</th></tr>' + rows(["樹之多", "樹之高", "山之高"]) + '</table></div></div>' +
-      '<p class="small">💡 發現：寫水時，鏡頭大多往哪裡看？寫山和樹時呢？為什麼？</p></div>';
+      '<p class="small">💡 發現：寫水時，鏡頭大多往哪裡看？寫山和樹時呢？為什麼？' + (fb ? "" : "（送出後，表格會換成對應的課文文句）") + '</p></div>';
   } else if (st === 2) {
     h += '<div class="how">🎧 幫每個鏡頭配上聲音和特效（聲音可以多選，最多 3 種）。原文寫到聲音的鏡頭，記得配上對應的聲音；想一想哪個鏡頭需要「光影」或「風吹」？</div>' +
       '<div class="card"><b>聲音庫（點一下試聽 3 秒）</b><div class="moods" style="margin-top:6px">' + SOUNDS.map(function(sd){ return '<button class="mood" data-try="' + sd.id + '">▶ ' + sd.ic + ' ' + sd.t + '</button>'; }).join("") + '</div>' +
       '<b style="display:block;margin-top:8px">特效庫</b><p class="small" style="margin:0">✨ 光影：陽光從縫隙灑下、忽明忽暗　🍃 風吹：畫面輕輕搖動、葉子飄落</p></div>';
     for (let n = 1; n <= 9; n++) { const x = a["s" + n], snd = a["snd" + n] || [];
-      h += '<div class="fnote"><div class="fnl">' + (x ? '<div class="fxbox fx-' + (a["fx" + n] || "none") + '"><img src="' + frImg(x) + '" alt="畫面' + x + '"><i></i></div>' : '<div class="ph" style="padding:30px 10px">先到①放畫面</div>') + '</div><div class="fnr"><div class="fn">鏡頭 ' + n + '・' + esc(FLINES[n - 1]) + '</div>' +
+      h += '<div class="fnote"><div class="fnl">' + (x ? '<div class="fxbox fx-' + (a["fx" + n] || "none") + '"><img src="' + frImg(x) + '" alt="畫面' + x + '"><i></i></div>' : '<div class="ph" style="padding:30px 10px">先到①放畫面</div>') + '</div><div class="fnr"><div class="fn">鏡頭 ' + n + (x ? '・畫面' + x : "") + (fb ? '・' + esc(FLINES[n - 1]) : "") + '</div>' +
         '<div class="frow"><b>聲音</b>' + SOUNDS.map(function(sd){ return chip("data-snd", n + "|" + sd.id, snd.indexOf(sd.id) >= 0, sd.ic + sd.t, true); }).join("") + '</div>' +
         '<div class="frow"><b>特效</b>' + FXS.map(function(fx){ return chip("data-fx", n + "|" + fx.id, (a["fx" + n] || "") === fx.id, fx.t, true); }).join("") + '</div>' +
         '<div class="frow"><b>這一幕的字幕（可不寫）</b><input type="text" data-line="' + n + '" maxlength="80" value="' + esc(a["line" + n] || "") + '" placeholder="例：水清得可以看見小魚游來游去"></div></div></div>'; }
