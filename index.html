@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=26"></script>
+<script src="config.js?v=27"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -153,6 +153,14 @@ h3{font-family:var(--sans);font-size:26px;margin:.6em 0 .2em;color:var(--main)}
 .fx-wind img{animation:sway 2.6s ease-in-out infinite alternate;transform-origin:50% 100%}
 .fx-wind i::before,.fx-wind i::after{content:"🍃";position:absolute;font-size:26px;top:-30px;animation:leaf 3.5s linear infinite}
 .fx-wind i::before{left:20%}.fx-wind i::after{left:65%;animation-delay:1.6s}
+.fx-mist i{background:radial-gradient(ellipse at 30% 40%,#ffffffb0,transparent 45%),radial-gradient(ellipse at 75% 60%,#ffffff90,transparent 40%);background-size:200% 100%;animation:mist 7s linear infinite alternate}
+@keyframes mist{from{background-position:0 0}to{background-position:100% 0}}
+.fx-ripple i{background:repeating-linear-gradient(0deg,transparent 0 7px,#ffffff38 7px 9px);-webkit-mask:linear-gradient(transparent 50%,#000 65%);mask:linear-gradient(transparent 50%,#000 65%);animation:rip 1.4s linear infinite}
+@keyframes rip{from{background-position:0 0}to{background-position:0 18px}}
+.vrow{display:grid;grid-template-columns:200px 1fr;gap:6px 14px;background:#fff;border:1px solid #e2dccb;border-radius:10px;padding:10px 14px;margin:8px 0;align-items:center}
+.vrow .vl{display:flex;align-items:center;gap:8px;font-size:19px}.vrow .vl img{width:84px;border-radius:6px}.vrow .vt{font-size:20px;line-height:1.6}
+.vrow .vb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vrow .vb .btn{font-size:19px;padding:6px 16px}
+@media (max-width:760px){.vrow{grid-template-columns:1fr}}
 @keyframes sway{from{transform:scale(1.04) rotate(-.6deg) translateX(-4px)}to{transform:scale(1.04) rotate(.6deg) translateX(4px)}}
 @keyframes leaf{from{transform:translate(0,0) rotate(0)}to{transform:translate(60px,360px) rotate(300deg)}}
 .cinbox .fxbox img{max-height:520px;object-fit:cover}
@@ -1045,9 +1053,9 @@ const FLINES = ["從流飄蕩，任意東西。", "水皆縹碧，千丈見底�
 const TAGS = [["舟行自在", "⛵"], ["水之深", "💧"], ["水之清", "💧"], ["水之急", "💧"], ["樹之多", "🌲"], ["樹之高", "🌲"], ["山之高", "⛰️"], ["聲之和", "🎵"], ["光影明暗", "☀️"]];
 const VIEWS = ["俯瞰", "平視", "仰視"], MOVES = ["動態", "靜態"];
 const SOUNDS = [{id:"wind", t:"風聲", ic:"🌬️"}, {id:"bird", t:"鳥鳴", ic:"🐦"}, {id:"water", t:"流水聲", ic:"💧"}, {id:"cicada", t:"蟬鳴", ic:"🦗"}, {id:"ape", t:"猿叫", ic:"🐒"}];
-const FXS = [{id:"", t:"無"}, {id:"light", t:"光影 ✨"}, {id:"wind", t:"風吹 🍃"}];
+const FXS = [{id:"", t:"無"}, {id:"light", t:"光影 ✨"}, {id:"wind", t:"風吹 🍃"}, {id:"mist", t:"雲霧 🌫️"}, {id:"ripple", t:"水波 🌊"}];
 const MOODS = ["平靜", "放下", "釋懷", "自在", "憤怒", "不甘", "得意", "焦慮"];
-const FSTEPS = ["① 分類鏡頭", "② 導演筆記", "③ 配音與特效", "④ 片名・旁白・結尾", "⑤ 送出與首映"];
+const FSTEPS = ["① 分類鏡頭", "② 導演筆記", "③ 音效與特效", "④ 片名・旁白・結尾", "⑤ 旁白配音", "⑥ 送出與首映"];
 const GROUPS = [{id:"boat", t:"⛵ 舟行", d:"小船、旅程"}, {id:"water", t:"🌊 異水", d:"水"}, {id:"mount", t:"⛰️ 奇山", d:"山與樹"}, {id:"sound", t:"🎵 聲音", d:"聽到的"}, {id:"light", t:"☀️ 光影", d:"明與暗"}];
 const MUST = ["水之深", "水之清", "水之急", "樹之多", "樹之高", "山之高", "聲之和", "光影明暗"];
 const FR_LINE = {H:"從流飄蕩，任意東西。", E:"水皆縹碧，千丈見底。", B:"游魚細石，直視無礙。", A:"急湍甚箭，猛浪若奔。", D:"夾岸高山，皆生寒樹。", I:"負勢競上，互相軒邈。", F:"爭高直指，千百成峰。",
@@ -1103,9 +1111,9 @@ function renderFilm(){
       '<div><b>⛰️ 奇山之美</b><table><tr><th>特色</th><th>鏡頭</th><th>視角</th><th>動靜</th></tr>' + rows(["樹之多", "樹之高", "山之高"]) + '</table></div></div>' +
       '<p class="small">💡 發現：寫水時，鏡頭大多往哪裡看？寫山和樹時呢？為什麼？' + (fb ? "" : "（送出後，表格會加上對應的課文文句）") + '</p></div>';
   } else if (st === 2) {
-    h += '<div class="how">🎧 幫每個鏡頭配上聲音和特效（聲音可以多選，最多 3 種）。拍到聲音的鏡頭，記得配上對應的聲音；想一想哪個鏡頭需要「光影」或「風吹」？</div>' +
+    h += '<div class="how">🎧 幫每個鏡頭配上音效和特效（音效可以多選，最多 3 種）。拍到聲音的鏡頭，記得配上對應的聲音；想一想哪個鏡頭需要「光影」「風吹」「雲霧」或「水波」？首映時，鏡頭還會依你在②選的視角（俯瞰、平視、仰視）和動靜自動移動。</div>' +
       '<div class="card"><b>聲音庫（點一下試聽 3 秒）</b><div class="moods" style="margin-top:6px">' + SOUNDS.map(function(sd){ return '<button class="mood" data-try="' + sd.id + '">▶ ' + sd.ic + ' ' + sd.t + '</button>'; }).join("") + '</div>' +
-      '<b style="display:block;margin-top:8px">特效庫</b><p class="small" style="margin:0">✨ 光影：陽光從縫隙灑下、忽明忽暗　🍃 風吹：畫面輕輕搖動、葉子飄落</p></div>';
+      '<b style="display:block;margin-top:8px">特效庫</b><p class="small" style="margin:0">✨ 光影：陽光從縫隙灑下、忽明忽暗　🍃 風吹：畫面輕輕搖動、葉子飄落　🌫️ 雲霧：煙霧慢慢飄過　🌊 水波：水面跟著波紋晃動</p></div>';
     const ord2 = filmOrder(a); if (!ord2.length) h += '<div class="card"><p>先到「① 分類鏡頭」把畫面放進分類框。</p></div>';
     for (let k = 0; k < ord2.length; k++) { const x = ord2[k], n = k + 1, snd = a["snd" + x] || [];
       h += '<div class="fnote"><div class="fnl">' + (x ? '<div class="fxbox fx-' + (a["fx" + x] || "none") + '"><img src="' + frImg(x) + '" alt="畫面' + x + '"><i></i></div>' : '<div class="ph" style="padding:30px 10px">先到①放畫面</div>') + '</div><div class="fnr"><div class="fn">鏡頭 ' + n + '・畫面' + x + '</div>' +
@@ -1119,11 +1127,13 @@ function renderFilm(){
       '<p class="yq" style="font-size:20px">「鳶飛戾天者，望峰息心；經綸世務者，窺谷忘返。橫柯上蔽，在晝猶昏；疏條交映，有時見日。」</p>' +
       '<p class="small">想一想：一個剛被燒書、罷官的人，坐在船上看完這一路的山水，會想對自己、對好友宋元思說什麼？用「我」來寫。</p>' +
       '<textarea id="fEnd" maxlength="400" rows="5" placeholder="例：我本是被燒了書、丟了官的人。可是坐在這葉小舟上，看著清得見底的江水……（用「我」，以吳均的口吻寫，至少 30 字）">' + esc(a.end || "") + '</textarea><p class="small" id="fEndN">' + (a.end || "").length + ' 字（至少 30 字）</p></div>';
+  } else if (st === 4) {
+    h += renderVoiceStep(a);
   } else {
     const miss = [];
     FR.forEach(function(x){ if (!a["g" + x]) miss.push("畫面" + x + " 的分類"); else if (!a["t" + x]) miss.push("畫面" + x + " 的特色"); });
     if ((a.title || "").trim().length < 2) miss.push("片名"); if ((a.narr || "").trim().length < 15) miss.push("開場旁白"); if ((a.end || "").trim().length < 30) miss.push("結尾（吳均口吻）");
-    h += '<div class="q"><p>' + (miss.length ? '還差：' + miss.join("、") : "全部完成了！🎉") + '</p><p class="small">步驟：① 按「✅ 送出」② 看到「🎉 已送出」才算完成 ③ 按「🎬 首映」看你的微電影 ④ 按「🎞️ 生成微電影」做成影片檔，可以下載、分享到 Padlet。</p></div>';
+    h += '<div class="q"><p>' + (miss.length ? '還差：' + miss.join("、") : "全部完成了！🎉") + '</p><p class="small">步驟：① 按「✅ 送出」② 看到「🎉 已送出」才算完成 ③ 按「🎬 首映」連續播放你的微電影（有鏡頭移動、轉場、特效、音效和旁白）④ 按「🎞️ 生成微電影」做成影片檔，可以下載、分享到 Padlet。</p></div>';
     if (f.fb) {
       if (f.fb.local) h += '<div class="card"><p class="ok">🎉 已存在這台電腦（' + esc(f.fb.t) + '）</p><p class="small">本機試用模式不計分。</p></div>';
       else if (f.fb.code) h += '<div class="card"><p class="err">送出失敗，請再按一次「送出」。</p><textarea readonly style="min-height:80px;font-size:16px">' + esc(f.fb.code) + '</textarea></div>';
@@ -1132,7 +1142,7 @@ function renderFilm(){
     h += '<div class="submitbox"><div class="btns" style="justify-content:center"><button class="btn" id="fSend">' + (f.done ? "✅ 修改好了，再送出一次" : "✅ 送出") + '</button><button class="btn amber" id="fPlay">🎬 首映</button><button class="btn amber" id="fMake">🎞️ 生成微電影</button></div><div id="fMovie"></div><p class="status" id="fMsg">' + (PV ? "預覽模式不會交出" : "") + '</p></div>';
   }
   h += '</div><div class="btns" style="justify-content:space-between;margin-top:14px">' + (st > 0 ? '<button class="btn sec" data-fs="' + (st - 1) + '">← 上一步</button>' : "<span></span>") +
-    (st < 4 ? '<button class="btn" data-fs="' + (st + 1) + '">下一步 →</button>' : "<span></span>") + '</div>';
+    (st < 5 ? '<button class="btn" data-fs="' + (st + 1) + '">下一步 →</button>' : "<span></span>") + '</div>';
   return h;
 }
 function filmStrip(a, w){ const o = filmOrder(a); let h = '<div class="strip">'; for (let n = 0; n < 9; n++) { const x = o[n]; h += x ? '<img src="' + frImg(x) + '" alt="" style="width:' + (w || 60) + 'px">' : '<span class="sb" style="width:' + (w || 60) + 'px"></span>'; } return h + '</div>'; }
@@ -1169,6 +1179,7 @@ function bindFilm(){
   $$("[data-link]").forEach(function(s){ s.onchange = function(){ a[s.dataset.link] = s.value || null; redraw(); }; });
   const bindTxt = function(id, key, cnt, min){ const t = $(id); if (!t) return; t.oninput = function(){ a[key] = t.value; if (cnt) $(cnt).textContent = t.value.length + " 字（至少 " + min + " 字）"; touchEx(); }; };
   bindTxt("#fTitle", "title"); bindTxt("#fNarr", "narr", "#fNarrN", 15); bindTxt("#fEnd", "end", "#fEndN", 30);
+  if (f.step === 4) bindVoiceStep(f);
   const s = $("#fSend"); if (s) s.onclick = fSubmit; const pl = $("#fPlay"); if (pl) pl.onclick = function(){ premiere(); };
   const mk = $("#fMake"); if (mk) mk.onclick = function(){ makeMovie(a, null, $("#fMovie")); };
   const p = $("#fRoute"), boat = $("#fRBoat");
@@ -1410,9 +1421,9 @@ let AC = null, actives = [];
 function ac(){ if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended") AC.resume(); return AC; }
 function noise(c){ const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = c.createBufferSource(); s.buffer = b; s.loop = true; return s; }
 function stopAllSound(){ actives.forEach(function(f){ try { f(); } catch(e){} }); actives = []; }
-function playSound(id, dur, dest){
-  const c = ac(); if (!c) return; const t0 = c.currentTime, t1 = t0 + dur; const out = c.createGain(); out.gain.value = 0.0001; out.connect(c.destination); if (dest) out.connect(dest);
-  out.gain.exponentialRampToValueAtTime(0.5, t0 + 0.4); out.gain.setValueAtTime(0.5, t1 - 0.5); out.gain.exponentialRampToValueAtTime(0.0001, t1);
+function playSound(id, dur, dest, vol){
+  const c = ac(); if (!c) return; const t0 = c.currentTime, t1 = t0 + dur, V = vol || 0.5; const out = c.createGain(); out.gain.value = 0.0001; out.connect(c.destination); if (dest) out.connect(dest);
+  out.gain.exponentialRampToValueAtTime(V, t0 + 0.4); out.gain.setValueAtTime(V, t1 - 0.5); out.gain.exponentialRampToValueAtTime(0.0001, t1);
   const nodes = [];
   if (id === "wind") { const n = noise(c), bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.8; bp.frequency.value = 500; const g = c.createGain(); g.gain.value = 0.6;
     for (let t = t0; t < t1; t += 0.7) { bp.frequency.linearRampToValueAtTime(300 + Math.random() * 600, t + 0.7); g.gain.linearRampToValueAtTime(0.3 + Math.random() * 0.6, t + 0.7); }
@@ -1438,51 +1449,193 @@ function playSound(id, dur, dest){
   const stop = function(){ try { out.gain.cancelScheduledValues(c.currentTime); out.gain.setValueAtTime(0.0001, c.currentTime); } catch(e){} nodes.forEach(function(n){ try { n.stop(); } catch(e){} }); setTimeout(function(){ try { out.disconnect(); } catch(e){} }, 100); };
   actives.push(stop); return stop;
 }
-/* 🎞️ 生成微電影：把首映畫面、特效、字幕和聲音錄成影片檔（瀏覽器內完成，不上傳） */
-async function makeMovie(a, dir0, box){
+/* ===================== 微電影播放引擎：連續播放、鏡頭運動、轉場、特效、旁白 ===================== */
+const VOICE_IDS = ["open"].concat(FR).concat(["end"]);
+const VOICE_MAX = {open:45, end:45};          /* 每段錄音最長秒數（其他 30 秒） */
+let VREC = {}, VREC_OWNER = "";               /* 錄音：{id:{blob, url, dur, buf}} */
+function voiceOf(a){ const v = a.voice || {}; return {mode:v.mode || "none", vn:v.vn || "", rate:Number(v.rate) || 1}; }
+function voiceText(a, id){ return id === "open" ? (a.narr || "") : id === "end" ? (a.end || "") : (a["line" + id] || FR_LINE[id] || ""); }
+function voiceLabel(a, id){ if (id === "open") return "開場旁白"; if (id === "end") return "結尾・吳均"; const k = filmOrder(a).indexOf(id); return "鏡頭 " + (k + 1) + "・畫面" + id; }
+function b64ToBlob(b64, mime){ const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], {type:mime}); }
+function blobToB64(blob){ return new Promise(function(res, rej){ const r = new FileReader(); r.onload = function(){ res(String(r.result).split(",")[1] || ""); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+/* 載入某位學生的旁白錄音（學生：自己的；老師：用密碼讀任何人的） */
+async function loadVoices(owner){
+  if (!owner || !API) return;
+  const key = owner.cls + "|" + owner.seat; if (VREC_OWNER === key) return;
+  VREC = {}; VREC_OWNER = key;
+  try {
+    const req = owner.teacher ? {action:"voiceLoad", password:T.pw || ssGet("song_pw"), cls:owner.cls, seat:owner.seat} : {action:"voiceLoad", act:"film", cls:owner.cls, seat:owner.seat, name:owner.name};
+    const r = await api(req); if (!r || !r.ok || !r.clips) return;
+    Object.keys(r.clips).forEach(function(id){ const c = r.clips[id]; if (!c.data) return; const blob = b64ToBlob(c.data, c.mime || "audio/webm"); VREC[id] = {blob:blob, url:URL.createObjectURL(blob), dur:0}; });
+  } catch(e){ VREC_OWNER = ""; }
+}
+async function decodeClip(id){
+  const v = VREC[id]; if (!v) return null; if (v.buf) return v.buf; const c = ac(); if (!c) return null;
+  try { const ab = await v.blob.arrayBuffer(); v.buf = await new Promise(function(res, rej){ const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); v.dur = v.buf.duration; return v.buf; } catch(e){ return null; }
+}
+function voiceOwnerNow(){
+  if (PV && PV.view && PV.whoObj) return {cls:PV.whoObj.cls, seat:PV.whoObj.seat, name:PV.whoObj.name, teacher:true};
+  if (PV) return null; return who ? {cls:who.cls, seat:who.seat, name:who.name} : null;
+}
+/* 電腦配音：挑中文聲音 */
+function zhVoices(){ try { return (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(function(v){ return /^zh|cmn|yue/i.test(v.lang); }).sort(function(a, b){ return (/TW/i.test(b.lang) ? 1 : 0) - (/TW/i.test(a.lang) ? 1 : 0); }); } catch(e){ return []; } }
+function speak(text, vo, onend){
+  if (!window.speechSynthesis || !text) { if (onend) setTimeout(onend, 300); return; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/[「」《》]/g, ""));
+  const vs = zhVoices(), v = vs.filter(function(x){ return x.name === vo.vn; })[0] || vs[0]; if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "zh-TW";
+  u.rate = vo.rate || 1; let done = false; const fin = function(){ if (!done) { done = true; if (onend) onend(); } };
+  u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); return fin;
+}
+/* 鏡頭清單：片名 → 開場旁白 → 九個鏡頭 → 結尾 */
+function filmCards(a, director){
+  const cards = [{img:"H", fx:"mist", snd:["water"], cap:"《" + (a.title || "未命名的微電影") + "》", sub:"導演：" + director + "　｜　富陽 → 桐廬・一百許里", big:true, title:true, view:"平視", move:"靜態"},
+    {img:"H", fx:"", snd:["water", "wind"], cap:"開場旁白", sub:a.narr || "（還沒寫開場旁白）", id:"open", view:"俯瞰", move:"動態"}];
+  filmOrder(a).forEach(function(x, k){ const g = GROUPS.filter(function(z){ return z.id === a["g" + x]; })[0];
+    cards.push({img:x, fx:a["fx" + x] || "", snd:a["snd" + x] || [], cap:"鏡頭 " + (k + 1) + "・" + (g ? g.t : "") + (a["t" + x] ? "・" + a["t" + x] : ""), sub:FR_LINE[x] + (a["line" + x] ? "\n" + a["line" + x] : ""), id:x, view:a["v" + x] || "平視", move:a["m" + x] || "靜態"}); });
+  cards.push({img:"G", fx:"light", snd:["bird", "wind"], cap:"結尾・吳均", sub:(a.end || "（還沒寫結尾）") + "\n—— 全劇終 ——", big:true, id:"end", view:"仰視", move:"靜態"});
+  return cards;
+}
+function cardDur(c, vo){
+  let d = c.title ? 4.5 : (c.id === "open" || c.id === "end") ? Math.min(16, Math.max(7, c.sub.length / 5)) : 6;
+  if (vo.mode === "rec" && c.id && VREC[c.id] && VREC[c.id].dur) d = Math.max(4.5, VREC[c.id].dur + 1.4);
+  return d;
+}
+function directorOf(dir0){ return dir0 || (PV && PV.view ? PV.view : who && !PV ? who.cls + " 班 " + who.seat + " 號 " + who.name : "預覽導演"); }
+function loadFrames(){ const imgs = {}; return Promise.all(FR.map(function(x){ return new Promise(function(res){ const im = new Image(); im.onload = function(){ imgs[x] = im; res(); }; im.onerror = res; im.src = frImg(x); }); })).then(function(){ return imgs; }); }
+/* 畫一幕：鏡頭運動（依視角、動靜）＋特效＋字幕 */
+function drawCard(g, imgs, c, t, dur, alpha){
+  const W = 1280, H = 720, p = Math.max(0, Math.min(1, t / dur)), dyn = c.move === "動態" ? 1.7 : 1;
+  g.save(); g.globalAlpha = alpha;
+  const im = imgs[c.img];
+  if (im) {
+    let s = 1.06, ox = 0, oy = 0, rot = 0;
+    if (c.view === "俯瞰") { s = 1.06 + 0.12 * p * dyn; oy = -0.03 + 0.06 * p; }               /* 往下看、慢慢推近 */
+    else if (c.view === "仰視") { s = 1.16; oy = 0.06 - 0.12 * p * Math.min(dyn, 1.3); }         /* 鏡頭往上搖 */
+    else { s = 1.12; ox = (-0.05 + 0.10 * p) * Math.min(dyn, 1.4); }                              /* 平視：左右橫搖 */
+    if (c.move === "動態") { ox += Math.sin(t * 1.9) * 0.006; oy += Math.cos(t * 1.4) * 0.005; }
+    if (c.fx === "wind") { ox += Math.sin(t * 2.4) * 0.008; rot = Math.sin(t * 2.4) * 0.006; }
+    const sc = Math.max(W / im.width, H / im.height) * s, iw = im.width * sc, ih = im.height * sc;
+    const mx = (iw - W) / 2 / W, my = (ih - H) / 2 / H; ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy));
+    g.translate(W / 2 + ox * W, H / 2 + oy * H); g.rotate(rot);
+    if (c.fx === "ripple") {                                                                       /* 水波：下半部像水面一樣晃動 */
+      const top = Math.floor(ih * 0.45), y0 = -ih / 2;
+      g.drawImage(im, 0, 0, im.width, top / sc, -iw / 2, y0, iw, top);
+      for (let y = top; y < ih; y += 4) { const dx = Math.sin(y / 18 + t * 3.2) * (3 + (y - top) / ih * 10); g.drawImage(im, 0, y / sc, im.width, 4 / sc, -iw / 2 + dx, y0 + y, iw, 4.5); }
+    } else g.drawImage(im, -iw / 2, -ih / 2, iw, ih);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  } else { g.fillStyle = "#222"; g.fillRect(0, 0, W, H); }
+  if (c.fx === "light") { g.globalAlpha = alpha * (0.16 + 0.14 * Math.sin(t * 2.6)); g.fillStyle = "#fff6c8";
+    for (let k = -2; k < 8; k++) { g.beginPath(); const x = k * 190 + t * 14; g.moveTo(x, 0); g.lineTo(x + 70, 0); g.lineTo(x - 160, H); g.lineTo(x - 260, H); g.fill(); }
+    g.globalAlpha = alpha; for (let k = 0; k < 14; k++) { const sx = (k * 97 + t * 30) % W, sy = (k * 53) % 420 + 40, r = 2 + 2 * Math.abs(Math.sin(t * 3 + k)); g.fillStyle = "rgba(255,250,210," + (0.5 * Math.abs(Math.sin(t * 2 + k))) + ")"; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.fill(); } }
+  if (c.fx === "mist") { for (let k = 0; k < 5; k++) { const cx = ((k * 330 + t * 40 * (k % 2 ? 1 : -1)) % (W + 600) + W + 600) % (W + 600) - 300, cy = 160 + k * 90;
+    const gr = g.createRadialGradient(cx, cy, 10, cx, cy, 320); gr.addColorStop(0, "rgba(255,255,255,.42)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(cx - 320, cy - 320, 640, 640); } }
+  if (c.fx === "wind") { g.font = "40px sans-serif"; for (let k = 0; k < 4; k++) { const q = ((t / 3.2) + k / 4) % 1; g.save(); g.translate(150 + k * 300 + q * 160, q * 780 - 40); g.rotate(q * 6); g.fillText("🍃", -20, 14); g.restore(); } }
+  if (c.fx === "ripple") { g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 2; for (let k = 0; k < 6; k++) { const y = 470 + k * 40, x = (k * 211 + t * 60) % W; g.beginPath(); g.moveTo(x - 80, y); g.quadraticCurveTo(x, y - 6, x + 80, y); g.stroke(); } }
+  /* 字幕 */
+  const ca = Math.min(1, Math.max(0, (t - 0.5) / 0.6));
+  if (c.title) {
+    g.fillStyle = "rgba(0,0,0," + (0.45 * alpha) + ")"; g.fillRect(0, 0, W, H); g.globalAlpha = alpha * ca; g.fillStyle = "#fff"; g.textAlign = "center";
+    g.font = "bold 76px 'Noto Serif TC',serif"; g.fillText(c.cap, W / 2, 340); g.font = "30px 'Noto Serif TC',serif"; g.fillText(c.sub, W / 2, 420); g.textAlign = "left";
+  } else {
+    const grd = g.createLinearGradient(0, 400, 0, 720); grd.addColorStop(0, "rgba(0,0,0,0)"); grd.addColorStop(1, "rgba(0,0,0,.85)"); g.fillStyle = grd; g.fillRect(0, 380, W, 340);
+    g.globalAlpha = alpha * ca; g.fillStyle = "#fff";
+    const f1 = c.big ? "bold 46px 'Noto Serif TC',serif" : "bold 34px 'Noto Serif TC',serif", f2 = "30px 'Noto Serif TC',serif";
+    const lines = []; g.font = f2; String(c.sub).split("\n").forEach(function(par){ let line = ""; for (const ch of par) { if (g.measureText(line + ch).width > 1180) { lines.push(line); line = ch; } else line += ch; } lines.push(line); });
+    const l2 = lines.slice(0, 6); const y = 700 - l2.length * 42;
+    g.font = f1; g.fillText(c.cap, 50, y - 16); g.font = f2; l2.forEach(function(l, k){ g.fillText(l, 50, y + 30 + k * 42); });
+  }
+  g.restore();
+}
+/* 播放：live = 首映（可暫停、上一幕、下一幕）；dest = 錄影時把聲音也送進影片 */
+async function runFilm(a, opts){
+  const vo = voiceOf(a), cards = filmCards(a, opts.director), imgs = await loadFrames(), c0 = ac();
+  if (vo.mode === "rec") { await loadVoices(opts.owner); for (const c of cards) if (c.id && VREC[c.id]) await decodeClip(c.id); }
+  const useTts = vo.mode === "tts" && !opts.dest && window.speechSynthesis;
+  const durs = cards.map(function(c){ return cardDur(c, vo); });
+  const total = durs.reduce(function(s, d){ return s + d; }, 0);
+  const g = opts.canvas.getContext("2d"), TR = 0.9;
+  let i = 0, start = performance.now(), paused = false, prev = null, spoken = true, stopped = false, extra = 0, narrStop = null;
+  const stopAudio = function(){ stopAllSound(); if (narrStop) { try { narrStop(); } catch(e){} narrStop = null; } if (window.speechSynthesis) speechSynthesis.cancel(); };
+  const startAudio = function(k){
+    stopAudio(); const c = cards[k], hasNarr = (vo.mode === "rec" && c.id && VREC[c.id] && VREC[c.id].buf) || (useTts && c.id);
+    c.snd.forEach(function(id){ playSound(id, durs[k] + 8, opts.dest, hasNarr ? 0.22 : 0.5); });
+    spoken = true;
+    if (vo.mode === "rec" && c.id && VREC[c.id] && VREC[c.id].buf && c0) {
+      const src = c0.createBufferSource(), gn = c0.createGain(); src.buffer = VREC[c.id].buf; gn.gain.value = 1.0; src.connect(gn); gn.connect(c0.destination); if (opts.dest) gn.connect(opts.dest);
+      src.start(c0.currentTime + 0.5); narrStop = function(){ try { src.stop(); } catch(e){} try { gn.disconnect(); } catch(e){} };
+    } else if (useTts && c.id) { spoken = false; setTimeout(function(){ if (!stopped && i === k && !paused) speak(voiceText(a, c.id), vo, function(){ spoken = true; }); }, 500); }
+  };
+  const go = function(k){ if (k < 0 || k >= cards.length) return; prev = {k:i, t:(performance.now() - start) / 1000}; i = k; start = performance.now(); extra = 0; startAudio(k); if (opts.onScene) opts.onScene(k, cards.length, cards[k]); };
+  const ctrl = {cards:cards, total:total,
+    pause:function(){ paused = true; stopAudio(); }, resume:function(){ paused = false; start = performance.now(); prev = null; startAudio(i); },
+    next:function(){ go(i + 1); }, prev:function(){ go(i - 1); }, stop:function(){ stopped = true; stopAudio(); }, isPaused:function(){ return paused; }};
+  if (opts.onReady) opts.onReady(ctrl);
+  startAudio(0); if (opts.onScene) opts.onScene(0, cards.length, cards[0]);
+  await new Promise(function(done){
+    ctrl.done = done;
+    const frame = function(){
+      if (stopped) { done(); return; }
+      if (!document.body.contains(opts.canvas)) { stopped = true; stopAudio(); done(); return; }
+      const now = performance.now(); let t = paused ? 0.01 : (now - start) / 1000;
+      if (!paused && t >= durs[i] + extra) {
+        if (!spoken && extra < 25) extra += 0.25;                                     /* 電腦配音還沒唸完，等一下 */
+        else if (i < cards.length - 1) { go(i + 1); t = 0; }
+        else { if (!opts.live) { stopAudio(); done(); return; } paused = true; stopAudio(); if (opts.onEnd) opts.onEnd(); }
+      }
+      const d = durs[i] + extra;
+      if (prev && t < TR && !paused) { drawCard(g, imgs, cards[prev.k], prev.t + t, durs[prev.k], 1); drawCard(g, imgs, cards[i], t, d, t / TR); }
+      else { prev = null; drawCard(g, imgs, cards[i], Math.min(t, d), d, 1); }
+      if (opts.onTime) { let el = 0; for (let k = 0; k < i; k++) el += durs[k]; opts.onTime(Math.min(1, (el + Math.min(t, durs[i])) / total)); }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  return ctrl;
+}
+/* 🎬 首映：連續播放 */
+function premiere(a0, dir0, owner0){
+  const a = a0 || FL().ans; const owner = owner0 || voiceOwnerNow(); const vo = voiceOf(a);
+  $("#modal").innerHTML = '<div class="modal cinema"><div class="in wide" style="background:#111;color:#fff;max-width:1100px">' +
+    '<canvas id="cinCv" width="1280" height="720" style="width:100%;max-height:calc(100vh - 210px);object-fit:contain;border-radius:8px;background:#000;display:block"></canvas>' +
+    '<div class="bar" style="margin-top:8px;background:#333"><i id="cinBar" style="width:0%"></i></div>' +
+    '<p class="small" id="cinInfo" style="color:#bbb;text-align:center;margin:6px 0">載入中…</p>' +
+    '<div class="btns" style="justify-content:center;margin-top:6px"><button class="btn sec" id="cinPrev">◀ 上一幕</button><button class="btn sec" id="cinPause">⏸ 暫停</button><button class="btn sec" id="cinNext">下一幕 ▶</button><button class="btn" id="cinX">✕ 離開</button></div></div></div>';
+  let F = null;
+  runFilm(a, {canvas:$("#cinCv"), live:true, director:directorOf(dir0), owner:owner, onReady:function(c){ F = c; },
+    onScene:function(k, n, c){ const el = $("#cinInfo"); if (el) el.textContent = (k + 1) + " / " + n + "　" + c.cap + (c.snd.length ? "　🔊 " + c.snd.map(function(id){ return SOUNDS.filter(function(s){ return s.id === id; })[0].t; }).join("＋") : "") + (vo.mode === "tts" && c.id ? "　🗣️ 電腦配音" : vo.mode === "rec" && c.id && VREC[c.id] ? "　🎙️ 旁白" : "");
+      const b = $("#cinPause"); if (b && b.textContent.indexOf("從頭") >= 0) b.textContent = "⏸ 暫停"; },
+    onTime:function(q){ const b = $("#cinBar"); if (b) b.style.width = Math.round(q * 100) + "%"; },
+    onEnd:function(){ const b = $("#cinPause"); if (b) b.textContent = "↻ 從頭再看"; }});
+  $("#cinPrev").onclick = function(){ if (F) F.prev(); };
+  $("#cinNext").onclick = function(){ if (F) F.next(); };
+  $("#cinPause").onclick = function(){ const f = F; if (!f) return;
+    if (this.textContent.indexOf("從頭") >= 0) { f.stop(); premiere(a0, dir0, owner0); return; }
+    if (f.isPaused()) { f.resume(); this.textContent = "⏸ 暫停"; } else { f.pause(); this.textContent = "▶ 繼續"; } };
+  $("#cinX").onclick = function(){ if (F) F.stop(); stopAllSound(); if (window.speechSynthesis) speechSynthesis.cancel(); $("#modal").innerHTML = ""; };
+}
+/* 🎞️ 生成微電影：用同一個播放引擎，把畫面、鏡頭運動、特效、字幕、音效和錄音旁白錄成影片檔（瀏覽器內完成） */
+async function makeMovie(a, dir0, box, owner0){
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { alert("這台裝置的瀏覽器不支援錄製影片，請改用電腦的 Chrome 或 Edge。"); return; }
   const c = ac(); if (!c) { alert("這台裝置不支援聲音合成。"); return; }
-  const cards = filmCards(a, directorOf(dir0)); const SEC = 4.5;
-  const imgs = {}; await Promise.all(FR.map(function(x){ return new Promise(function(res){ const im = new Image(); im.onload = function(){ imgs[x] = im; res(); }; im.onerror = res; im.src = frImg(x); }); }));
-  const cv = document.createElement("canvas"); cv.width = 1280; cv.height = 720; const g = cv.getContext("2d");
+  const vo = voiceOf(a);
+  const cv = document.createElement("canvas"); cv.width = 1280; cv.height = 720;
   const dest = c.createMediaStreamDestination();
   const stream = new MediaStream(cv.captureStream(30).getVideoTracks().concat(dest.stream.getAudioTracks()));
   const types = ["video/mp4;codecs=avc1,mp4a", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
   const mime = types.filter(function(t){ return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0] || "";
   const rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:1500000} : undefined); const chunks = [];
   rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
-  box.innerHTML = '<div class="card"><p>🎞️ 正在生成微電影，請不要切換分頁（約 ' + Math.round(cards.length * SEC) + ' 秒）…</p><div class="bar"><i id="mvBar" style="width:0%"></i></div><canvas id="mvPrev" width="640" height="360" style="width:100%;max-width:640px;border-radius:8px;margin-top:8px;background:#000"></canvas></div>';
-  const prev = $("#mvPrev").getContext("2d");
-  const wrap = function(text, maxW, font){ g.font = font; const lines = []; String(text).split("\n").forEach(function(par){ let line = ""; for (const ch of par) { if (g.measureText(line + ch).width > maxW) { lines.push(line); line = ch; } else line += ch; } lines.push(line); }); return lines; };
-  const draw = function(card, t){
-    g.fillStyle = "#000"; g.fillRect(0, 0, 1280, 720);
-    const im = imgs[card.img]; if (im) { const sc = Math.max(1280 / im.width, 720 / im.height) * (1.02 + 0.04 * t / SEC); let dx = 0, rot = 0;
-      if (card.fx === "wind") { dx = Math.sin(t * 2.4) * 10; rot = Math.sin(t * 2.4) * 0.006; }
-      g.save(); g.translate(640 + dx, 360); g.rotate(rot); g.drawImage(im, -im.width * sc / 2, -im.height * sc / 2, im.width * sc, im.height * sc); g.restore(); }
-    if (card.fx === "light") { g.save(); g.globalAlpha = 0.18 + 0.14 * Math.sin(t * 2.6); g.fillStyle = "#fff6c8"; for (let k = -2; k < 8; k++) { g.beginPath(); const x = k * 190 + t * 12; g.moveTo(x, 0); g.lineTo(x + 70, 0); g.lineTo(x - 160, 720); g.lineTo(x - 260, 720); g.fill(); } g.restore(); }
-    if (card.fx === "wind") { g.font = "40px sans-serif"; for (let k = 0; k < 3; k++) { const p = ((t / 3.5) + k / 3) % 1; g.fillText("🍃", 200 + k * 380 + p * 120, p * 760 - 40); } }
-    const grd = g.createLinearGradient(0, 420, 0, 720); grd.addColorStop(0, "rgba(0,0,0,0)"); grd.addColorStop(1, "rgba(0,0,0,.85)"); g.fillStyle = grd; g.fillRect(0, 400, 1280, 320);
-    g.fillStyle = "#fff"; g.textBaseline = "alphabetic";
-    const f1 = card.big ? "bold 52px 'Noto Serif TC',serif" : "bold 36px 'Noto Serif TC',serif", f2 = "30px 'Noto Serif TC',serif";
-    const l2 = wrap(card.sub, 1180, f2).slice(0, 5); let y = 700 - l2.length * 42;
-    g.font = f1; g.fillText(card.cap, 50, y - 16); g.font = f2; l2.forEach(function(l, k){ g.fillText(l, 50, y + 30 + k * 42); });
-    g.globalAlpha = Math.min(1, t / 0.6, (SEC - t) / 0.6); if (g.globalAlpha < 1) { g.fillStyle = "rgba(0,0,0," + (1 - g.globalAlpha) + ")"; g.globalAlpha = 1; g.fillRect(0, 0, 1280, 720); }
-    g.globalAlpha = 1; prev.drawImage(cv, 0, 0, 640, 360);
-  };
-  stopAllSound(); rec.start(500);
-  const t0 = performance.now(); let shown = -1;
-  await new Promise(function(done){
-    const step = function(){
-      const el = (performance.now() - t0) / 1000, i = Math.floor(el / SEC);
-      if (i >= cards.length) { done(); return; }
-      if (i !== shown) { shown = i; stopAllSound(); cards[i].snd.forEach(function(id){ playSound(id, SEC + 0.3, dest); }); }
-      draw(cards[i], el - i * SEC); const b = $("#mvBar"); if (b) b.style.width = Math.round(el / (cards.length * SEC) * 100) + "%";
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
+  box.innerHTML = '<div class="card"><p id="mvTip">🎞️ 正在生成微電影，請不要切換分頁或關掉這一頁…</p><div class="bar"><i id="mvBar" style="width:0%"></i></div>' +
+    (vo.mode === "tts" ? '<p class="small">提醒：電腦配音只能在「首映」播放，錄不進影片檔；影片裡會有字幕和音效。想讓影片有聲音旁白，請到「⑤ 旁白配音」選「自己錄音」。</p>' : "") + '<div id="mvPrevBox"></div></div>';
+  cv.style.cssText = "width:100%;max-width:640px;border-radius:8px;margin-top:8px;background:#000;display:block"; $("#mvPrevBox").appendChild(cv);
+  stopAllSound(); let started = false;
+  await runFilm(a, {canvas:cv, live:false, dest:dest, director:directorOf(dir0), owner:owner0 || voiceOwnerNow(),
+    onScene:function(k){ if (!started) { started = true; rec.start(500); } },
+    onTime:function(q){ const b = $("#mvBar"); if (b) b.style.width = Math.round(q * 100) + "%"; }});
   stopAllSound();
+  if (!started) return;
   await new Promise(function(res){ rec.onstop = res; rec.stop(); });
+  if (!document.body.contains(box)) return;
   const type = (mime || "video/webm").split(";")[0]; const blob = new Blob(chunks, {type:type});
   const url = URL.createObjectURL(blob), ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
   const fname = (who ? who.cls + "-" + who.seat + "-" + who.name + "-" : "") + (a.title || "富春江微電影") + "." + ext;
@@ -1496,37 +1649,88 @@ async function makeMovie(a, dir0, box){
     $("#mvSteps").innerHTML = '<div class="how">📌 已幫你下載影片並打開 Padlet：① 到 Padlet 按右下角「＋」② 上傳剛剛下載的影片 ③ 標題寫「座號＋姓名＋片名」④ 按「發布」。' + (w ? "" : '<br>Padlet 分頁被擋住了，請點：<a href="' + esc(pad) + '" target="_blank">打開 Padlet</a>') + '</div>';
   };
 }
-/* 🎬 首映：片名 → 開場旁白 → 九個鏡頭（配聲音、特效、字幕）→ 心境 → 結尾 */
-function filmCards(a, director){
-  const cards = [{img:"H", fx:"", snd:["water"], cap:"《" + (a.title || "未命名的微電影") + "》", sub:"導演：" + director + "　｜　富陽 → 桐廬・一百許里", big:true},
-    {img:"H", fx:"", snd:["water", "wind"], cap:"開場旁白", sub:a.narr || "（還沒寫開場旁白）"}];
-  filmOrder(a).forEach(function(x, k){ const g = GROUPS.filter(function(z){ return z.id === a["g" + x]; })[0];
-    cards.push({img:x, fx:a["fx" + x] || "", snd:a["snd" + x] || [], cap:"鏡頭 " + (k + 1) + "・" + (g ? g.t : "") + (a["t" + x] ? "・" + a["t" + x] : ""), sub:FR_LINE[x] + (a["line" + x] ? "\n" + a["line" + x] : "")}); });
-  cards.push({img:"G", fx:"light", snd:["bird", "wind"], cap:"結尾・吳均", sub:(a.end || "（還沒寫結尾）") + "\n—— 全劇終 ——", big:true});
-  return cards;
+/* ===== ⑤ 旁白配音 ===== */
+function renderVoiceStep(a){
+  const vo = voiceOf(a), ids = ["open"].concat(filmOrder(a)).concat(["end"]);
+  let h = '<div class="how">🎙️ 幫你的微電影加上<b>旁白</b>（說話的聲音）。選一種方式：<br>' +
+    '🗣️ <b>電腦配音</b>：選一個聲音，電腦會幫你唸開場旁白、每一幕的字幕和結尾。<br>' +
+    '🎙️ <b>自己錄音</b>：用麥克風一段一段錄，錄好的聲音會放進「生成微電影」的影片檔裡。</div>' +
+    '<div class="moods" style="margin:10px 0">' + [["none", "🔇 不加旁白"], ["tts", "🗣️ 電腦配音"], ["rec", "🎙️ 自己錄音"]].map(function(m){ return chip("data-vmode", m[0], vo.mode === m[0], m[1]); }).join("") + '</div>';
+  if (vo.mode === "tts") {
+    h += '<div class="card"><p><b>選聲音</b>　<select id="vVoice" style="font-size:20px;max-width:100%"><option value="">（載入中…）</option></select></p>' +
+      '<p><b>速度</b>　<input type="range" id="vRate" min="0.6" max="1.4" step="0.1" value="' + vo.rate + '" style="width:220px;vertical-align:middle"> <span id="vRateN">' + vo.rate.toFixed(1) + '</span> 倍</p>' +
+      '<div class="btns"><button class="btn amber" id="vTry">▶ 試聽開場旁白</button><button class="btn sec" id="vStop">⏹ 停止</button></div>' +
+      '<p class="small">電腦配音會在「🎬 首映」時唸出來。因為瀏覽器的限制，<b>電腦配音錄不進下載的影片檔</b>（影片裡仍有字幕和音效）；想讓影片裡有聲音旁白，請選「🎙️ 自己錄音」。</p>' +
+      '<p class="small">每一幕唸的內容：開場旁白 → 每一幕你寫的字幕（沒寫就唸課文原句）→ 結尾。想改唸的內容，回「③ 音效與特效」改字幕、「④ 片名・旁白・結尾」改旁白。</p></div>';
+  } else if (vo.mode === "rec") {
+    h += '<div class="card" style="padding:10px 16px"><p class="small" style="margin:4px 0">① 按「⏺ 錄音」（第一次會問能不能用麥克風，請按「允許」）② 對著麥克風唸 ③ 按「⏹ 停止」④ 按「▶ 聽聽看」，不滿意就再錄一次。不一定每一幕都要錄；沒錄的那一幕只有字幕和音效。</p>' +
+      '<p class="small" id="vLoadMsg" style="margin:4px 0"></p></div>' +
+      ids.map(function(id){ const has = VREC[id] || (a.rec && a.rec[id]); const max = VOICE_MAX[id] || 30;
+        return '<div class="vrow" data-vrow="' + id + '"><div class="vl">' + (id === "open" || id === "end" ? "" : '<img src="' + frImg(id) + '" alt="">') + '<b>' + esc(voiceLabel(a, id)) + '</b></div>' +
+          '<div class="vt">' + esc(voiceText(a, id) || "（還沒寫內容，可以自由說）") + '</div>' +
+          '<div class="vb"><button class="btn" data-vrec="' + id + '">⏺ 錄音</button><button class="btn sec" data-vplay="' + id + '"' + (has ? "" : " disabled") + '>▶ 聽聽看</button><button class="btn sec" data-vdel="' + id + '"' + (has ? "" : " disabled") + '>🗑️</button>' +
+          '<span class="small" data-vst="' + id + '">' + (has ? "✅ 已錄 " + (a.rec && a.rec[id] ? a.rec[id] + " 秒" : "") : "還沒錄（最長 " + max + " 秒）") + '</span></div></div>'; }).join("");
+  }
+  return h;
 }
-function directorOf(dir0){ return dir0 || (PV && PV.view ? PV.view : who && !PV ? who.cls + " 班 " + who.seat + " 號 " + who.name : "預覽導演"); }
-function premiere(a0, dir0){
-  const a = a0 || FL().ans; if (!a.mood) a.mood = [];
-  const director = directorOf(dir0);
-  const cards = filmCards(a, director);
-  let i = 0, timer = null, playing = true;
-  $("#modal").innerHTML = '<div class="modal cinema"><div class="in wide" style="background:#111;color:#fff;max-width:1000px"><div id="cinStage"></div>' +
-    '<div class="btns" style="justify-content:center;margin-top:12px"><button class="btn sec" id="cinPrev">◀ 上一幕</button><button class="btn sec" id="cinPause">⏸ 暫停</button><button class="btn sec" id="cinNext">下一幕 ▶</button><button class="btn" id="cinX">✕ 離開</button></div></div></div>';
-  const show = function(){
-    stopAllSound(); const c = cards[i];
-    $("#cinStage").innerHTML = '<div class="cinbox"><div class="fxbox fx-' + (c.fx || "none") + ' play">' + (c.img ? '<img src="' + frImg(c.img) + '" alt="">' : '<div style="height:400px;background:#222"></div>') + '<i></i></div>' +
-      '<div class="cap' + (c.big ? " big" : "") + '"><b>' + esc(c.cap) + '</b><br>' + esc(c.sub).replace(/\n/g, "<br>") + '</div></div>' +
-      '<p class="small" style="color:#bbb;text-align:center">' + (i + 1) + ' / ' + cards.length + (c.snd.length ? '　🔊 ' + c.snd.map(function(id){ return SOUNDS.filter(function(s){ return s.id === id; })[0].t; }).join("＋") : "") + '</p>';
-    if (playing) c.snd.forEach(function(id){ playSound(id, 6); });
-  };
-  const next = function(){ if (i < cards.length - 1) { i++; show(); } else { clearInterval(timer); playing = false; stopAllSound(); } };
-  timer = setInterval(function(){ if (!$("#cinStage")) { clearInterval(timer); stopAllSound(); return; } if (playing) next(); }, 6000);
-  $("#cinPrev").onclick = function(){ if (i > 0) { i--; show(); } };
-  $("#cinNext").onclick = function(){ if (i < cards.length - 1) { i++; show(); } };
-  $("#cinPause").onclick = function(){ playing = !playing; this.textContent = playing ? "⏸ 暫停" : "▶ 繼續"; if (!playing) stopAllSound(); else show(); };
-  $("#cinX").onclick = function(){ clearInterval(timer); stopAllSound(); $("#modal").innerHTML = ""; };
-  show();
+let vRecNow = null;
+function bindVoiceStep(f){
+  const a = f.ans; if (!a.voice) a.voice = {mode:"none", vn:"", rate:1}; if (!a.rec) a.rec = {};
+  $$("[data-vmode]").forEach(function(b){ b.onclick = function(){ a.voice.mode = b.dataset.vmode; if (window.speechSynthesis) speechSynthesis.cancel(); touchEx(); renderExplore(); }; });
+  const sel = $("#vVoice");
+  if (sel) {
+    const fill = function(){ const vs = zhVoices();
+      sel.innerHTML = vs.length ? vs.map(function(v){ return '<option value="' + esc(v.name) + '"' + (v.name === a.voice.vn ? " selected" : "") + '>' + esc(v.name.replace(/Microsoft |Google |Online \(Natural\)/g, "").trim()) + '（' + esc(v.lang) + '）</option>'; }).join("") : '<option value="">這台裝置找不到中文聲音</option>';
+      if (vs.length && !vs.some(function(v){ return v.name === a.voice.vn; })) { a.voice.vn = vs[0].name; touchEx(); } };
+    fill(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = fill;
+    sel.onchange = function(){ a.voice.vn = sel.value; touchEx(); };
+    $("#vRate").oninput = function(){ a.voice.rate = Number(this.value); $("#vRateN").textContent = a.voice.rate.toFixed(1); touchEx(); };
+    $("#vTry").onclick = function(){ speak(voiceText(a, "open") || "剛離開朝廷，我坐上小船，順著富春江漂流。", voiceOf(a)); };
+    $("#vStop").onclick = function(){ if (window.speechSynthesis) speechSynthesis.cancel(); };
+  }
+  if (a.voice.mode !== "rec") return;
+  const owner = voiceOwnerNow();
+  const st = function(id, txt){ const el = $('[data-vst="' + id + '"]'); if (el) el.textContent = txt; };
+  const refresh = function(id){ const has = !!VREC[id]; const p = $('[data-vplay="' + id + '"]'), d = $('[data-vdel="' + id + '"]'); if (p) p.disabled = !has; if (d) d.disabled = !has; };
+  if (owner && API && Object.keys(a.rec).length && VREC_OWNER !== owner.cls + "|" + owner.seat) {
+    $("#vLoadMsg").textContent = "☁️ 正在從雲端載入你錄過的旁白…";
+    loadVoices(owner).then(function(){ $("#vLoadMsg").textContent = Object.keys(VREC).length ? "☁️ 已載入 " + Object.keys(VREC).length + " 段錄音" : ""; Object.keys(VREC).forEach(refresh); });
+  }
+  $$("[data-vplay]").forEach(function(b){ b.onclick = function(){ const v = VREC[b.dataset.vplay]; if (!v) return; stopAllSound(); const au = new Audio(v.url); au.play(); }; });
+  $$("[data-vdel]").forEach(function(b){ b.onclick = async function(){ const id = b.dataset.vdel; if (!confirm("刪掉「" + voiceLabel(a, id) + "」的錄音？")) return;
+    if (VREC[id]) { try { URL.revokeObjectURL(VREC[id].url); } catch(e){} } delete VREC[id]; delete a.rec[id]; touchEx(); refresh(id); st(id, "還沒錄（最長 " + (VOICE_MAX[id] || 30) + " 秒）");
+    if (owner && API && !PV) { try { await api({action:"voiceSave", act:"film", cls:owner.cls, seat:owner.seat, name:owner.name, id:id, data:""}); } catch(e){} } }; });
+  $$("[data-vrec]").forEach(function(b){ b.onclick = async function(){
+    const id = b.dataset.vrec;
+    if (PV && PV.view) { toast("檢視模式不能錄音"); return; }
+    if (vRecNow) { if (vRecNow.id === id) vRecNow.stop(); else toast("先停止正在錄的那一段"); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { alert("這台裝置的瀏覽器不能錄音，請改用電腦的 Chrome 或 Edge，或改選「電腦配音」。"); return; }
+    let ms;
+    try { ms = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); }
+    catch(e){ alert("沒辦法使用麥克風。請確認電腦有麥克風，並在網址列左邊的圖示裡「允許」麥克風。"); return; }
+    const am = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"].filter(function(t){ return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0] || "";
+    const mr = new MediaRecorder(ms, am ? {mimeType:am, audioBitsPerSecond:32000} : undefined), parts = [], t0 = Date.now(), max = VOICE_MAX[id] || 30;
+    mr.ondataavailable = function(e){ if (e.data && e.data.size) parts.push(e.data); };
+    const tick = setInterval(function(){ const s = (Date.now() - t0) / 1000; st(id, "🔴 錄音中 " + s.toFixed(0) + " / " + max + " 秒"); if (s >= max) vRecNow && vRecNow.stop(); }, 250);
+    vRecNow = {id:id, stop:function(){ try { mr.stop(); } catch(e){} }};
+    b.textContent = "⏹ 停止"; b.classList.add("amber");
+    mr.onstop = async function(){
+      clearInterval(tick); ms.getTracks().forEach(function(t){ t.stop(); }); vRecNow = null; b.textContent = "⏺ 重錄"; b.classList.remove("amber");
+      const blob = new Blob(parts, {type:(am || "audio/webm").split(";")[0]});
+      if (blob.size < 500) { st(id, "沒有錄到聲音，請再試一次"); return; }
+      if (VREC[id]) { try { URL.revokeObjectURL(VREC[id].url); } catch(e){} }
+      VREC[id] = {blob:blob, url:URL.createObjectURL(blob), dur:(Date.now() - t0) / 1000};
+      if (owner) VREC_OWNER = owner.cls + "|" + owner.seat;
+      const buf = await decodeClip(id); const dur = Math.round((buf ? buf.duration : VREC[id].dur) * 10) / 10;
+      a.rec[id] = dur; touchEx(); refresh(id);
+      if (!owner || !API || PV) { st(id, "✅ 已錄 " + dur + " 秒" + (PV ? "（預覽不存檔）" : "")); return; }
+      st(id, "✅ 已錄 " + dur + " 秒・☁️ 上傳中…");
+      try { const r = await api({action:"voiceSave", act:"film", cls:owner.cls, seat:owner.seat, name:owner.name, id:id, data:await blobToB64(blob), mime:blob.type});
+        st(id, "✅ 已錄 " + dur + " 秒・" + (r.ok ? "☁️ 已存到雲端" : "⚠️ 沒存到雲端：" + (r.error || ""))); exCloudSave(); }
+      catch(e){ st(id, "✅ 已錄 " + dur + " 秒・⚠️ 暫時存不到雲端，這台電腦仍可播放"); }
+    };
+    mr.start(500);
+  }; });
 }
 
 /* ===================== 老師：看學生頁面（唯讀）＋ 作品牆 ===================== */
@@ -1596,7 +1800,7 @@ async function renderWall(){
     $("#wlX").onclick = function(){ location.hash = "#scores"; };
     $$("[data-ti]").forEach(function(t){ t.onclick = function(){ const s = studs[Number(t.dataset.ti)], a = s.attempts[s.attempts.length - 1];
       if (WL.act === "poets") { $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns"><h2 style="flex:1;margin:0">' + nm(s) + ' 的江上知音</h2><button class="btn sec" id="wzX">✕ 關閉</button></div>' + pDetailHtml(a.ans) + '</div></div>'; $("#wzX").onclick = function(){ $("#modal").innerHTML = ""; }; return; }
-      if (WL.act === "film") { premiere(a.ans, (WL.seatOnly ? s.seat + " 號" : s.cls + " 班 " + s.seat + " 號 " + s.name)); return; }
+      if (WL.act === "film") { premiere(a.ans, (WL.seatOnly ? s.seat + " 號" : s.cls + " 班 " + s.seat + " 號 " + s.name), {cls:s.cls, seat:s.seat, teacher:true}); return; }
       if (WL.act === "explore") { $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns"><h2 style="flex:1;margin:0">' + nm(s) + ' 的 W 心情</h2><button class="btn sec" id="wzX">✕ 關閉</button></div>' + wChartSvg({ans:a.ans || {}, fb:{items:{}}}) + '</div></div>'; $("#wzX").onclick = function(){ cancelAnimationFrame(wAnim); $("#modal").innerHTML = ""; }; startBoat(); } }; });
   };
   await draw(); WL.timer = setInterval(function(){ if (!$("#modal").innerHTML) draw(); }, 20000);
@@ -1877,8 +2081,8 @@ function showReportModal(s, a){
       '<table><tr><th>鏡頭</th><th>畫面</th><th>分類</th><th>特色</th><th>視角／動靜</th><th>聲音／特效</th></tr>' + filmOrder(an).map(function(x, k){
         return '<tr><td>' + (k + 1) + '</td><td><img src="' + frImg(x) + '" style="width:90px;border-radius:4px"><br>畫面' + x + '</td><td>' + esc(tAns(an["g" + x])) + '</td><td>' + esc(an["t" + x] || "—") + '</td><td>' + esc((an["v" + x] || "—") + "／" + (an["m" + x] || "—")) + '</td><td>' +
           esc((an["snd" + x] || []).map(function(id){ return SOUNDS.filter(function(z){ return z.id === id; })[0].t; }).join("、") || "—") + '／' + esc(({light:"光影", wind:"風吹"})[an["fx" + x]] || "—") + '</td></tr>'; }).join("") + '</table>' +
-      '<h3>開場旁白</h3><p>' + esc(an.narr || "") + '</p><h3>結尾（吳均口吻）</h3><p>' + esc(an.end || "") + '</p></div></div>';
-    $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; $("#rmPlay").onclick = function(){ premiere(an, s.cls + " 班 " + s.seat + " 號 " + s.name); }; return;
+      '<p>🎙️ 旁白方式：' + ({none:"不加旁白", tts:"電腦配音", rec:"自己錄音（" + Object.keys(an.rec || {}).length + " 段，按「🎬 首映」可以聽）"})[voiceOf(an).mode] + '</p><h3>開場旁白</h3><p>' + esc(an.narr || "") + '</p><h3>結尾（吳均口吻）</h3><p>' + esc(an.end || "") + '</p></div></div>';
+    $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; $("#rmPlay").onclick = function(){ premiere(an, s.cls + " 班 " + s.seat + " 號 " + s.name, {cls:s.cls, seat:s.seat, teacher:true}); }; return;
   }
   if (T.act === "explore") {
     const ex = {ans:a.ans || {}, fb:{items:{}}};
@@ -1984,7 +2188,7 @@ async function renderScreen(){
 
 /* ===== 啟動 ===== */
 /* 自動更新：發現 GitHub 上有新版就重新載入（避免瀏覽器一直用舊的暫存） */
-const BUILD = 26;
+const BUILD = 27;
 fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
   const v = parseInt(t, 10); const cur = new URLSearchParams(location.search).get("v");
   if (v > BUILD && String(v) !== cur) location.replace(location.pathname + "?v=" + v + location.hash);

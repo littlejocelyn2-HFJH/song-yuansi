@@ -62,7 +62,7 @@ function doPost(e) {
   let req = {};
   try { req = JSON.parse(e.postData.contents || "{}"); } catch (err) { return out_({ ok: false, error: "bad json" }); }
   const a = req.action;
-  const readOnly = { info: 1, login: 1, list: 1, me: 1, check: 1, draftLoad: 1 };
+  const readOnly = { info: 1, login: 1, list: 1, me: 1, check: 1, draftLoad: 1, voiceLoad: 1 };
   const lock = LockService.getScriptLock();
   if (!readOnly[a]) { if (!lock.tryLock(20000)) return out_({ ok: false, error: "系統忙碌，請再按一次" }); }
   try {
@@ -79,6 +79,8 @@ function doPost(e) {
       case "clearClass": return out_(clearClass_(req));
       case "draftSave": return out_(draftSave_(req));
       case "draftLoad": return out_(draftLoad_(req));
+      case "voiceSave": return out_(voiceSave_(req));
+      case "voiceLoad": return out_(voiceLoad_(req));
       default: return out_({ ok: false, error: "unknown action" });
     }
   } catch (err) {
@@ -223,7 +225,7 @@ function suspiciousW_(ans, sec, g) {
 function refsW_() { return {}; }
 /* ---------- 活動三：富春江微電影 ---------- */
 const TAGS_ = ["舟行自在", "水之深", "水之清", "水之急", "樹之多", "樹之高", "山之高", "聲之和", "光影明暗"];
-const VIEWS_ = ["俯瞰", "平視", "仰視"], MOVES_ = ["動態", "靜態"], SNDS_ = ["wind", "bird", "water", "cicada", "ape"], FXS_ = ["light", "wind"];
+const VIEWS_ = ["俯瞰", "平視", "仰視"], MOVES_ = ["動態", "靜態"], SNDS_ = ["wind", "bird", "water", "cicada", "ape"], FXS_ = ["light", "wind", "mist", "ripple"];
 const GROUPS_ = ["boat", "water", "mount", "sound", "light"];
 function cleanF_(raw) {
   raw = raw || {}; const ans = {};
@@ -240,6 +242,11 @@ function cleanF_(raw) {
   ans.title = clip_(String(raw.title || "").trim(), 30);
   ans.narr = clip_(String(raw.narr || "").trim(), 200);
   ans.end = clip_(String(raw.end || "").trim(), 400);
+  /* 旁白：none 不要、tts 電腦配音、rec 自己錄音（錄音檔另存在「旁白錄音」工作表） */
+  const v = raw.voice || {};
+  ans.voice = { mode: ["none", "tts", "rec"].indexOf(v.mode) >= 0 ? v.mode : "none", vn: clip_(String(v.vn || ""), 80), rate: Math.max(0.6, Math.min(1.4, Number(v.rate) || 1)) };
+  ans.rec = {}; const r0 = raw.rec || {};
+  VOICE_IDS_.forEach(function (id) { const d = Number(r0[id]); if (d > 0) ans.rec[id] = Math.min(60, Math.round(d * 10) / 10); });
   return ans;
 }
 /* 微電影只蒐集作品、不評分 */
@@ -428,11 +435,48 @@ function clearClass_(req) {
   const cls = String(req.cls); const sh = sheet_(SH_DATA, DATA_HEAD);
   rows_().filter(function (x) { return x.cls === cls; }).reverse().forEach(function (x) { sh.deleteRow(x.row); });
   delDraft_(function (k) { return k.indexOf(cls + "|") === 0; });
+  const vs = sheet_(SH_VOICE, VOICE_HEAD); const vv = vs.getDataRange().getValues();
+  for (let i = vv.length - 1; i >= 1; i--) if (String(vv[i][0]).indexOf(cls + "|") === 0) vs.deleteRow(i + 1);
   return { ok: true };
 }
 function delDraft_(test) {
   const d = sheet_(SH_DRAFT, ["key", "姓名", "upd"]); const v = d.getDataRange().getValues();
   for (let i = v.length - 1; i >= 1; i--) if (test(String(v[i][0]))) d.deleteRow(i + 1);
+}
+
+/* ---------- 微電影旁白錄音（每段一列，base64 切段存） ---------- */
+const SH_VOICE = "旁白錄音", VOICE_HEAD = ["key", "姓名", "upd", "格式"];
+const VOICE_IDS_ = ["open"].concat(F_FR).concat(["end"]);
+function voiceSave_(req) {
+  const w = who_(req); const id = String(req.id || "");
+  if (VOICE_IDS_.indexOf(id) < 0) return { ok: false, error: "錄音段落不正確" };
+  const owner = nameOwner_(w.cls, w.seat); if (owner && owner !== w.name) return { ok: false, error: "姓名不符" };
+  const data = String(req.data || ""); if (data.length > 10 * 45000) return { ok: false, error: "錄音太長了，請錄短一點" };
+  if (data && !/^[A-Za-z0-9+\/=]+$/.test(data)) return { ok: false, error: "錄音格式不正確" };
+  const mime = /^audio\/[a-z0-9.;=, -]+$/i.test(String(req.mime || "")) ? clip_(String(req.mime), 60) : "audio/webm";
+  const sh = sheet_(SH_VOICE, VOICE_HEAD); const key = w.cls + "|" + w.seat + "|" + id;
+  const v = sh.getDataRange().getValues(); let row = -1;
+  for (let i = 1; i < v.length; i++) if (v[i][0] === key) { row = i + 1; break; }
+  if (!data) { if (row > 0) sh.deleteRow(row); return { ok: true, deleted: true }; }
+  const chunks = []; for (let i = 0; i < data.length; i += 45000) chunks.push("~" + data.slice(i, i + 45000));
+  if (row > 0) sh.getRange(row, 1, 1, sh.getLastColumn()).clearContent(); else row = sh.getLastRow() + 1;
+  if (sh.getMaxColumns() < 4 + chunks.length) sh.insertColumnsAfter(sh.getMaxColumns(), 4 + chunks.length - sh.getMaxColumns());
+  sh.getRange(row, 1, 1, 4 + chunks.length).setValues([[key, safe_(w.name), Date.now(), mime].concat(chunks)]);
+  return { ok: true };
+}
+function voiceLoad_(req) {
+  const teacher = req.password && checkPw_(req.password);
+  let cls, seat, name = null;
+  if (teacher) { cls = String(req.cls || ""); seat = Number(req.seat); }
+  else { const w = who_(req); cls = w.cls; seat = w.seat; name = w.name; }
+  const sh = sheet_(SH_VOICE, VOICE_HEAD); const v = sh.getDataRange().getValues(); const clips = {};
+  for (let i = 1; i < v.length; i++) {
+    const k = String(v[i][0]); if (k.indexOf(cls + "|" + seat + "|") !== 0) continue;
+    if (name !== null && unsafe_(v[i][1]) !== name) continue;
+    let s = ""; for (let j = 4; j < v[i].length; j++) { if (!v[i][j]) break; s += String(v[i][j]).replace(/^~/, ""); }
+    clips[k.split("|")[2]] = { mime: String(v[i][3] || "audio/webm"), data: s };
+  }
+  return { ok: true, clips: clips };
 }
 
 /* ---------- 雲端草稿 ---------- */
