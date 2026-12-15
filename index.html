@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=24"></script>
+<script src="config.js?v=25"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -113,6 +113,9 @@ h3{font-family:var(--sans);font-size:26px;margin:.6em 0 .2em;color:var(--main)}
 .moods{display:flex;flex-wrap:wrap;gap:8px}
 .mood{background:var(--gray);border:1px solid var(--bd);border-radius:4px;padding:4px 14px;font-size:20px}
 .mood.on{background:var(--main);color:#fff;border-color:var(--main)}
+.lvIn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lvIn input{flex:1 1 260px;min-width:0;font:inherit;font-size:22px;padding:10px 12px;background:#f4f2ed;border:1px solid #d3cec3;border-radius:4px}.lvIn input:focus{background:#fff;border-color:var(--main);outline:none}
+.lvChip{display:inline-flex;align-items:center;gap:6px;border-radius:4px;padding:4px 6px 4px 12px;font-size:20px;color:#fff}.lvChip.up{background:#2f6b4f}.lvChip.dn{background:#8a4a3a}
+.lvChip button{background:rgba(255,255,255,.25);border:0;color:#fff;border-radius:4px;font-size:16px;padding:2px 8px;cursor:pointer}
 .cinbox{position:relative}.cinbox svg{width:100%;height:auto;border-radius:10px;display:block}
 .cinbox .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000c);color:#fff;padding:30px 20px 14px;font-size:24px;line-height:1.6;border-radius:0 0 10px 10px}
 .fboat{animation:sail 5s linear forwards}
@@ -863,41 +866,66 @@ function wResultHtml(ex){
   if (fb.code) return '<div class="card"><p class="err">送出失敗，請再按一次「送出」。</p><p>一直送不出去，請複製「成績碼」傳給老師：</p><textarea readonly style="min-height:80px;font-size:16px">' + esc(fb.code) + '</textarea></div>';
   return '<div class="card"><p class="ok" style="font-size:26px">' + (PV ? "👩‍🏫 預覽模式（不會交出）" : "🎉 已送出！老師收到了（" + esc(String(fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p>' +
     '<p>⛵ 這是你畫出的吳均 W 心情。圖上多了一條灰色的<b>境遇線</b>：他的處境（有沒有官做、順不順利）。比一比你畫的橘色心情線和灰色的境遇線，特別看「富春江之旅」那一段。想調整的話，改完再送出一次就好。</p>' +
-      '<div class="card" style="background:#fbfaf6"><h3 style="margin-top:0">⚖️ 挫折與情緒之間的槓桿</h3><p class="small">焚書罷官這個挫折沒有變輕，可是吳均的情緒卻撐起來了。是什麼當了他的「支點」？選一選，看看槓桿怎麼動（可以多選）。</p>' +
-      '<div id="lvBox">' + leverSvg(ex.lever) + '</div><div class="moods" style="justify-content:center;margin-top:6px">' + LEVERS.map(function(l){ return '<button class="mood' + ((ex.lever || []).indexOf(l.id) >= 0 ? " on" : "") + '" data-lv="' + l.id + '">' + l.t + '</button>'; }).join("") + '</div></div>' +
+      '<div class="card" style="background:#fbfaf6"><h3 style="margin-top:0">⚖️ 挫折與情緒之間的槓桿</h3>' +
+      '<p>「焚書罷官」這個挫折很重，壓在槓桿的左邊，讓吳均的心情沉到谷底。<b>你覺得，是什麼力量讓吳均挫敗的心情慢慢被撐起來？</b>也想一想：有沒有什麼力量，反而會讓心情更沉重？</p>' +
+      '<p class="small">① 在格子裡寫下一個力量（可以是一件事、一個人、一個想法）　② 按「⬆ 讓心情提升」或「⬇ 讓心情更沉重」，把它放上槓桿　③ 看槓桿怎麼動。可以放好幾個，按 ✕ 拿掉。這裡沒有對錯，寫你自己的想法。</p>' +
+      '<div class="lvIn"><input id="lvTxt" maxlength="30" placeholder="寫下一個力量">' +
+      '<button class="btn" id="lvUp" style="background:#2f6b4f">⬆ 讓心情提升</button><button class="btn" id="lvDn" style="background:#8a4a3a">⬇ 讓心情更沉重</button></div>' +
+      '<p class="status" id="lvMsg"></p><div class="moods" id="lvList" style="margin:6px 0"></div>' +
+      '<div id="lvBox">' + leverSvg(ex.lever) + '</div></div>' +
       '<div class="q"><p class="stem">📝 總結：看完 W 曲線、境遇線和槓桿，寫一小段話說說你的觀察——挫折和情緒之間是什麼關係？吳均是怎麼讓情緒撐起來的？</p>' +
       '<textarea id="wRefl" maxlength="400" rows="4" placeholder="這題沒有標準答案，寫下你的想法">' + esc(ex.refl || "") + '</textarea><p class="small" id="wReflN">' + (ex.refl || "").length + ' 字（至少 30 字）</p>' +
       '<div class="btns" style="justify-content:center"><button class="btn" id="wReflBtn">✅ 送出我的觀察</button></div><p class="status" id="wReflMsg">' + (ex.reflT ? "🎉 已送出！老師收到了（" + esc(String(ex.reflT).slice(-8, -3)) + "）" : (PV ? "預覽模式不會交出" : "寫完記得按「送出我的觀察」")) + '</p></div>' +
       '<p>👉 接著到「活動三 富春江微電影」，跟著他的船從富陽划到桐廬。</p></div>';
 }
-/* 挫折與情緒之間的槓桿：選吳均的「支點」，看情緒怎麼被撐起來（不評分） */
-const LEVERS = [{id:"nature", t:"⛰️ 走進山水", g:1}, {id:"friend", t:"✉️ 寫信給好友宋元思", g:1}, {id:"view", t:"🔭 換個角度看事情", g:1}, {id:"let", t:"🍃 放下名利的心", g:1},
-  {id:"angry", t:"😠 一直生皇帝的氣", g:-1}, {id:"blame", t:"😞 一直怪自己", g:-1}];
-function leverSvg(sel){
-  sel = sel || []; const good = LEVERS.filter(function(l){ return l.g > 0 && sel.indexOf(l.id) >= 0; }).length, bad = LEVERS.filter(function(l){ return l.g < 0 && sel.indexOf(l.id) >= 0; }).length;
-  const emo = Math.max(-100, Math.min(60, -100 + good * 40 - bad * 20));            /* 情緒值 */
-  const fx = 330 - good * 38 + bad * 30;                                             /* 支點位置：越靠近挫折，越省力 */
-  const ang = -emo / 100 * 16;                                                       /* 右邊（情緒）越高，橫桿越往右上翹 */
-  const L = fx - 90, R = 640 - fx, word = emo >= 40 ? "中等正向" : emo >= 10 ? "微弱正向" : emo > -10 ? "平淡" : emo > -40 ? "微弱負向" : emo > -70 ? "中等負向" : "強烈負向";
-  return '<svg viewBox="0 0 700 300" style="width:100%;max-width:700px;display:block;margin:0 auto">' +
+/* 挫折與情緒之間的槓桿：學生自己寫「力量」，提升的讓支點靠近挫折、加重的壓在挫折上（不評分） */
+const LEVERS_OLD = {nature:"走進山水", friend:"寫信給好友宋元思", view:"換個角度看事情", let:"放下名利的心", angry:"一直生皇帝的氣", blame:"一直怪自己"};
+function lvNorm(arr){
+  return (arr || []).map(function(x){ if (typeof x === "string") return LEVERS_OLD[x] ? {t:LEVERS_OLD[x], d:(x === "angry" || x === "blame") ? -1 : 1} : null;
+    return x && x.t ? {t:String(x.t), d:x.d < 0 ? -1 : 1} : null; }).filter(Boolean);
+}
+function lvText(arr){ const l = lvNorm(arr); return l.length ? l.map(function(x){ return (x.d > 0 ? "⬆" : "⬇") + x.t; }).join("、") : "—"; }
+function leverSvg(list){
+  list = lvNorm(list); const up = list.filter(function(x){ return x.d > 0; }), dn = list.filter(function(x){ return x.d < 0; });
+  const good = up.length, bad = dn.length;
+  const emo = Math.max(-100, Math.min(80, -60 + good * 30 - bad * 20));              /* 情緒值 */
+  const fx = Math.max(230, Math.min(430, 330 - good * 30 + bad * 25));               /* 支點：提升的力量讓它靠近挫折 */
+  const ang = -emo / 100 * 16;
+  const L = fx - 90, R = 640 - fx, word = emo >= 70 ? "強烈正向" : emo >= 40 ? "中等正向" : emo >= 10 ? "微弱正向" : emo > -10 ? "平淡" : emo > -40 ? "微弱負向" : emo > -70 ? "中等負向" : "強烈負向";
+  const bx = fx - L - 10, bh = 60 + Math.min(bad, 4) * 8;                           /* 加重的力量越多，挫折越大塊 */
+  let wts = ""; dn.slice(0, 4).forEach(function(x, i){ const yy = 164 - bh - 28 * (i + 1); wts += '<rect x="' + (bx + 4) + '" y="' + yy + '" width="112" height="26" rx="5" fill="#8a4a3a"/><text x="' + (bx + 60) + '" y="' + (yy + 18) + '" text-anchor="middle" font-size="13" fill="#fff">⬇ ' + esc(x.t.slice(0, 7)) + '</text>'; });
+  return '<svg viewBox="0 -40 700 360" style="width:100%;max-width:700px;display:block;margin:0 auto">' +
     '<rect x="0" y="250" width="700" height="10" fill="#d3cec3"/>' +
-    '<path d="M' + fx + ' 175 L' + (fx - 34) + ' 250 L' + (fx + 34) + ' 250Z" fill="#2f6b4f"/><text x="' + fx + '" y="280" text-anchor="middle" font-size="16" font-weight="900" fill="#2f6b4f">支點：' + (good ? good + " 個力量" : "還沒找到") + '</text>' +
+    '<path d="M' + fx + ' 175 L' + (fx - 34) + ' 250 L' + (fx + 34) + ' 250Z" fill="#2f6b4f"/>' +
     '<g style="transition:transform .6s" transform="rotate(' + ang + ' ' + fx + ' 170)">' +
-      '<rect x="' + (fx - L) + '" y="164" width="' + (L + R) + '" height="12" rx="6" fill="#8a5632"/>' +
-      '<rect x="' + (fx - L - 10) + '" y="104" width="120" height="60" rx="8" fill="#5a5247"/><text x="' + (fx - L + 50) + '" y="132" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">挫折</text><text x="' + (fx - L + 50) + '" y="154" text-anchor="middle" font-size="14" fill="#fff">焚書罷官</text>' +
+      '<rect x="' + (fx - L) + '" y="164" width="' + (L + R) + '" height="12" rx="6" fill="#8a5632"/>' + wts +
+      '<rect x="' + bx + '" y="' + (164 - bh) + '" width="120" height="' + bh + '" rx="8" fill="#5a5247"/><text x="' + (bx + 60) + '" y="' + (164 - bh / 2 - 4) + '" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">挫折</text><text x="' + (bx + 60) + '" y="' + (164 - bh / 2 + 18) + '" text-anchor="middle" font-size="14" fill="#fff">焚書罷官</text>' +
       '<circle cx="' + (fx + R - 30) + '" cy="140" r="26" fill="' + (emo >= 0 ? "#4f9a5f" : "#b23b2e") + '"/><text x="' + (fx + R - 30) + '" y="147" text-anchor="middle" font-size="20" fill="#fff">' + (emo >= 0 ? "😊" : "😣") + '</text>' +
     '</g>' +
-    '<text x="690" y="30" text-anchor="end" font-size="20" font-weight="900" fill="' + (emo >= 0 ? "#2f6b4f" : "#b23b2e") + '">情緒：' + (emo > 0 ? "+" : "") + emo + '（' + word + '）</text>' +
-    '<text x="10" y="30" font-size="15" fill="#66625a">挫折一樣重；支點越靠近挫折，情緒那一端就越容易被撐起來</text></svg>';
+    '<text x="' + Math.max(170, fx) + '" y="285" text-anchor="middle" font-size="16" font-weight="900" fill="#2f6b4f">支點：' + (good ? good + " 個提升的力量" : "還沒有提升的力量") + (bad ? "；" + bad + " 個加重的力量" : "") + '</text>' +
+    '<text x="690" y="-12" text-anchor="end" font-size="20" font-weight="900" fill="' + (emo >= 0 ? "#2f6b4f" : "#b23b2e") + '">情緒：' + (emo > 0 ? "+" : "") + emo + '（' + word + '）</text>' +
+    '<text x="10" y="-12" font-size="15" fill="#66625a">提升的力量讓支點靠近挫折；加重的力量壓在挫折上</text></svg>';
 }
 function bindRefl(ex){
   const t = $("#wRefl"); if (!t) return;
   t.oninput = function(){ ex.refl = t.value.slice(0, 400); $("#wReflN").textContent = ex.refl.length + " 字（至少 30 字）"; touchEx(); };
-  $$("[data-lv]").forEach(function(b){ b.onclick = function(){ const id = b.dataset.lv; ex.lever = ex.lever || []; const i = ex.lever.indexOf(id);
-    if (i >= 0) ex.lever.splice(i, 1); else ex.lever.push(id); b.classList.toggle("on"); $("#lvBox").innerHTML = leverSvg(ex.lever); touchEx(); }; });
+  ex.lever = lvNorm(ex.lever);
+  function lvDraw(){
+    $("#lvList").innerHTML = ex.lever.map(function(x, i){ return '<span class="lvChip ' + (x.d > 0 ? "up" : "dn") + '">' + (x.d > 0 ? "⬆ " : "⬇ ") + esc(x.t) + ' <button data-lvx="' + i + '" aria-label="拿掉">✕</button></span>'; }).join("");
+    $("#lvBox").innerHTML = leverSvg(ex.lever);
+    $$("[data-lvx]").forEach(function(b){ b.onclick = function(){ ex.lever.splice(Number(b.dataset.lvx), 1); lvDraw(); touchEx(); }; });
+  }
+  function lvAdd(d){
+    const inp = $("#lvTxt"), v = inp.value.trim().slice(0, 30);
+    if (!v) { $("#lvMsg").innerHTML = '<span class="err">請先在格子裡寫下一個力量，再按按鈕。</span>'; inp.focus(); return; }
+    if (ex.lever.length >= 8) { $("#lvMsg").innerHTML = '<span class="err">最多放 8 個，先按 ✕ 拿掉一個。</span>'; return; }
+    ex.lever.push({t:v, d:d}); inp.value = ""; $("#lvMsg").textContent = d > 0 ? "⬆ 放上去了，支點往挫折那邊移，心情被撐起來一點。" : "⬇ 放上去了，挫折那一端變得更重。"; lvDraw(); touchEx(); inp.focus();
+  }
+  $("#lvUp").onclick = function(){ lvAdd(1); }; $("#lvDn").onclick = function(){ lvAdd(-1); };
+  lvDraw();
   $("#wReflBtn").onclick = async function(){
     const msg = $("#wReflMsg"); const txt = (ex.refl || "").trim();
-    if (txt.length < 30) { msg.innerHTML = '<span class="err">再多寫一點（至少 30 字）：挫折變輕了嗎？是什麼當了吳均的支點？如果是你，你的支點會是什麼？</span>'; t.focus(); return; }
+    if (txt.length < 30) { msg.innerHTML = '<span class="err">再多寫一點（至少 30 字）：挫折變輕了嗎？是什麼力量讓吳均的心情撐起來？如果是你，你的力量會是什麼？</span>'; t.focus(); return; }
     if (PV) { msg.textContent = "預覽模式不會交出。"; return; }
     if (!API) { ex.reflT = stamp(); touchEx(); msg.textContent = "🎉 已存在這台電腦（本機模式）"; return; }
     const b = this; b.disabled = true; b.textContent = "送出中…";
@@ -1515,10 +1543,8 @@ function drawScores(){
     }
     if (T.act === "explore") {
       const ns = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
-      const lvCnt = {}; ns.forEach(function(s){ ((s.attempts[s.attempts.length - 1].ans || {}).lever || []).forEach(function(id){ lvCnt[id] = (lvCnt[id] || 0) + 1; }); });
-      h += '<div class="card"><h2>⚖️ 挫折與情緒的槓桿・觀察牆（' + esc(T.cls) + ' 班）</h2><p class="small">全對之後才會出現；上課可以挑幾句討論「挫折沒變輕，支點讓情緒撐起來」。</p>' +
-        '<p>全班選的支點：' + LEVERS.map(function(l){ return l.t + " " + (lvCnt[l.id] || 0); }).join("　") + '</p>' +
-        (ns.length ? ns.map(function(s){ const a = s.attempts[s.attempts.length - 1].ans || {}; return '<div class="q"><b>' + s.seat + ' ' + esc(s.name) + '</b>　<span class="small">支點：' + esc((a.lever || []).map(function(id){ return LEVERS.filter(function(l){ return l.id === id; })[0].t; }).join("、") || "—") + '</span><br>' + esc(a.refl || "（還沒寫）") + '</div>'; }).join("") : "還沒有資料") + '</div>';
+      h += '<div class="card"><h2>⚖️ 挫折與情緒的槓桿・觀察牆（' + esc(T.cls) + ' 班）</h2><p class="small">上課可以挑幾句討論：學生寫了哪些讓心情提升、哪些讓心情更沉重的力量。</p>' +
+        (ns.length ? ns.map(function(s){ const a = s.attempts[s.attempts.length - 1].ans || {}; return '<div class="q"><b>' + s.seat + ' ' + esc(s.name) + '</b>　<span class="small">力量：' + esc(lvText(a.lever)) + '</span><br>' + esc(a.refl || "（還沒寫）") + '</div>'; }).join("") : "還沒有資料") + '</div>';
     }
     if (T.act === "film") {
       const ns = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
@@ -1611,7 +1637,7 @@ function showReportModal(s, a){
     $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns noprint"><button class="btn sec" id="rmX">✕ 關閉</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
       '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜W 心情（第 ' + a.n + ' 次送出）</h2>' + wChartSvg(ex) +
       '<table><tr><th>事件卡</th><th>學生放的位置</th></tr>' + WCARDS.map(function(c){ return '<tr><td>' + c.ic + esc(c.t) + '</td><td>' + esc(tAns(a.ans[c.id])) + '</td></tr>'; }).join("") + '</table>' +
-      '<h3>⚖️ 選的支點</h3><p>' + esc(((a.ans || {}).lever || []).map(function(id){ return LEVERS.filter(function(l){ return l.id === id; })[0].t; }).join("、") || "—") + '</p>' + leverSvg((a.ans || {}).lever) +
+      '<h3>⚖️ 學生寫的力量</h3><p>' + esc(lvText((a.ans || {}).lever)) + '</p>' + leverSvg((a.ans || {}).lever) +
       '<h3>📝 挫折與情緒的觀察</h3><p>' + esc((a.ans || {}).refl || "（還沒寫）") + '</p></div></div>';
     $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; startBoat(); return;
   }
@@ -1710,7 +1736,7 @@ async function renderScreen(){
 
 /* ===== 啟動 ===== */
 /* 自動更新：發現 GitHub 上有新版就重新載入（避免瀏覽器一直用舊的暫存） */
-const BUILD = 24;
+const BUILD = 25;
 fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
   const v = parseInt(t, 10); const cur = new URLSearchParams(location.search).get("v");
   if (v > BUILD && String(v) !== cur) location.replace(location.pathname + "?v=" + v + location.hash);

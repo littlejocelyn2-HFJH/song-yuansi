@@ -204,8 +204,9 @@ function cleanW_(raw) {
     else ans[id] = null;
   });
   ans.refl = clip_(String(raw.refl || "").trim(), 400);
-  const LV = ["nature", "friend", "view", "let", "angry", "blame"];
-  ans.lever = (Array.isArray(raw.lever) ? raw.lever : []).filter(function (x) { return LV.indexOf(x) >= 0; }).slice(0, 6);
+  /* 槓桿：學生自己寫的力量，d = 1 提升、-1 加重 */
+  ans.lever = (Array.isArray(raw.lever) ? raw.lever : []).filter(function (x) { return x && typeof x === "object" && String(x.t || "").trim(); })
+    .slice(0, 8).map(function (x) { return { t: clip_(String(x.t).trim(), 30), d: Number(x.d) < 0 ? -1 : 1 }; });
   return ans;
 }
 /* W 心情只蒐集學生的想法、不評分 */
@@ -307,7 +308,7 @@ function save_(req) {
     if (same) {
       last.ans.refl = a2.refl; last.ans.lever = a2.lever; last.reflT = fmt_(new Date()); writeRow_(r);
       sheet_(SH_LOG2, LOG2_HEAD).appendRow([last.reflT, w.cls, w.seat, safe_(w.name), "心得", last.score, W_IDS.length, "", "", "", "", "", "", ""]
-        .concat(W_IDS.map(function () { return ""; })).concat([safe_("【支點】" + a2.lever.join("、") + "　" + a2.refl)]));
+        .concat(W_IDS.map(function () { return ""; })).concat([safe_("【力量】" + a2.lever.map(function (x) { return (x.d > 0 ? "⬆" : "⬇") + x.t; }).join("、") + "　" + a2.refl)]));
       const g0 = gradeW_(last.ans);
       return { ok: true, reflOnly: true, correct: g0.correct, total: g0.total, items: g0.ok, hints: g0.hints, tries: r.tries, maxTries: maxTries, best: r.best, t: last.t, reflT: last.reflT };
     }
