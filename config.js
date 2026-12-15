@@ -4,6 +4,6 @@ window.SONG_CONFIG = {
   sheetApi: "https://script.google.com/macros/s/AKfycbwrvmUbD-6gkf5C1EaUJV0AKfRSrQMYZ2WDBkniv3BdCsVw6ft5YD4cS_dTciiYX4eQzw/exec",
   /* 沒連上後端時，登記用的班級清單（以 Code.gs 的 CLASSES 為準） */
   classes: ["902"],
-  /* 本活動沒有圖片作品，不顯示 Padlet；留空即可 */
-  padlet: ""
+  /* 活動三「生成微電影」後的「分享到 Padlet」；留空就不顯示按鈕 */
+  padlet: "https://padlet.com/littlejocelyn2/breakout-room/YQjo4KknLXQ94DwL-Dl7yzEE7qywQznAm"
 };

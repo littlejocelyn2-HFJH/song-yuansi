@@ -17,10 +17,8 @@ const ACT = "song";              // 活動代號（不用改）：song＝文白�
 const ANSWER_KEY = {
   /* 請把老師拿到的「ANSWER_KEY 答案區」整段貼在這裡 */
 };
-/* 活動三微電影：gA～gI＝畫面的分類；tA～tI＝畫面的特色 */
-const F_KEY = {
-  /* 老師拿到的完整版已含；GitHub 上留空 */
-};
+/* 活動三微電影：只蒐集學生作品（分類、特色、視角、動靜、聲音、特效、片名、旁白、結尾），不評分 */
+const F_KEY = {};  /* 微電影不評分，不需要答案 */
 /* 課文探究①W 型人生曲線：每張事件卡的正確階段（1～5）與建議分數 */
 const W_KEY = {
   /* 老師拿到的完整版已含；GitHub 上留空 */
@@ -99,7 +97,7 @@ function safe_(s) { s = String(s == null ? "" : s); return /^[=+\-@]/.test(s) ? 
 function unsafe_(s) { return String(s == null ? "" : s).replace(/^'/, ""); }
 function clip_(s, n) { return String(s == null ? "" : s).slice(0, n); }
 function fmt_(d) { return Utilities.formatDate(d, "Asia/Taipei", "yyyy/MM/dd HH:mm:ss"); }
-function keyReady_(act) { return act === "explore" ? Object.keys(W_KEY).length >= W_IDS.length : act === "film" ? Object.keys(F_KEY).length >= F_IDS.length : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
+function keyReady_(act) { return act === "explore" ? Object.keys(W_KEY).length >= W_IDS.length : act === "film" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
 
 function checkPw_(pw) {
   const c = CacheService.getScriptCache();
@@ -251,19 +249,9 @@ function cleanF_(raw) {
   ans.end = clip_(String(raw.end || "").trim(), 400);
   return ans;
 }
-function fOk_(id, v) { const k = F_KEY[id]; if (k == null || v == null) return false; return Array.isArray(k) ? k.indexOf(v) >= 0 : k === v; }
-function gradeF_(ans) {
-  const ok = {}, hints = {}; let n = 0;
-  F_IDS.forEach(function (id) {
-    const good = fOk_(id, ans[id]); ok[id] = good ? 1 : 0; if (good) { n++; return; }
-    if (id.charAt(0) === "g") hints[id] = { msg: ans[id] ? "這個鏡頭的分類再想想。" : "這個鏡頭還沒分類。", q: "鏡頭最主要拍的是什麼？是舟行、水、山與樹、聲音，還是光影？" };
-    else hints[id] = { msg: ans[id] ? "這個畫面的特色再想想。" : "還沒選特色。", q: "鏡頭最想讓觀眾注意的是什麼？是水的深、清、急，還是樹、山、聲音、光影？" };
-  });
-  return { ok: ok, correct: n, total: F_IDS.length, hints: hints };
-}
-function refsF_() { const o = {}; F_IDS.forEach(function (id) { const v = F_KEY[id]; if (v == null) return;
-  const GN = { boat: "⛵ 舟行", water: "🌊 異水", mount: "⛰️ 奇山", sound: "🎵 聲音", light: "☀️ 光影" };
-  o[id] = Array.isArray(v) ? v.map(function (x) { return GN[x] || x; }).join(" 或 ") : (GN[v] || v); }); return o; }
+/* 微電影只蒐集作品、不評分 */
+function gradeF_(ans) { return { ok: {}, correct: 0, total: 0, hints: {} }; }
+function refsF_() { return {}; }
 function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : act === "film" ? gradeF_(ans) : grade_(ans); }
 function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : act === "film" ? cleanF_(raw) : cleanAns_(raw); }
 function refsAct_(act) { return act === "explore" ? refsW_() : act === "film" ? refsF_() : refs_(); }
@@ -339,7 +327,7 @@ function save_(req) {
   if (!teacher && r && r.tries >= maxTries) return { ok: false, error: "已經交了 " + r.tries + " 次（上限 " + maxTries + " 次），想再改請找老師" };
   const ans = cleanAct_(w.act, req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
   const g = gradeAct_(w.act, ans);
-  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : w.act === "film" ? (g.correct < g.total && sec < 30 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
+  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : w.act === "film" ? (sec < 60 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
   const fc = focus_(req.focus);
   const now = new Date();
   const t = clip_(req.time, 25) || fmt_(now);
@@ -354,7 +342,7 @@ function save_(req) {
   if (r.attempts.length > 20) r.attempts = r.attempts.slice(-20);
   writeRow_(r);
   if (w.act === "film") sheet_(SH_LOG3, LOG3_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
-    .concat(F_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] || "（空白）"); })).concat([safe_(ans.title), safe_(ans.narr), safe_(ans.end)]));
+    .concat(F_IDS.map(function (id) { return ans[id] || "（空白）"; })).concat([safe_(ans.title), safe_(ans.narr), safe_(ans.end)]));
   else if (w.act === "explore") sheet_(SH_LOG2, LOG2_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(W_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? "階段" + ans[id].slot + "／" + ans[id].y + "分" : "（空白）"); })).concat([safe_(ans.refl || "")]));
   else sheet_(SH_LOG, LOG_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
