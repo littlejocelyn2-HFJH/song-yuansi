@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=25"></script>
+<script src="config.js?v=26"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -112,7 +112,7 @@ h3{font-family:var(--sans);font-size:26px;margin:.6em 0 .2em;color:var(--main)}
 .yq{font-size:22px;color:var(--navy);font-weight:700}
 .moods{display:flex;flex-wrap:wrap;gap:8px}
 .mood{background:var(--gray);border:1px solid var(--bd);border-radius:4px;padding:4px 14px;font-size:20px}
-.mood.on{background:var(--main);color:#fff;border-color:var(--main)}
+.mood.on{background:var(--main);color:#fff;border-color:var(--main)}.mood.on .small{color:#e3efe7}
 .lvIn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lvIn input{flex:1 1 260px;min-width:0;font:inherit;font-size:22px;padding:10px 12px;background:#f4f2ed;border:1px solid #d3cec3;border-radius:4px}.lvIn input:focus{background:#fff;border-color:var(--main);outline:none}
 .lvChip{display:inline-flex;align-items:center;gap:6px;border-radius:4px;padding:4px 6px 4px 12px;font-size:20px;color:#fff}.lvChip.up{background:#2f6b4f}.lvChip.dn{background:#8a4a3a}
 .lvChip button{background:rgba(255,255,255,.25);border:0;color:#fff;border-radius:4px;font-size:16px;padding:2px 8px;cursor:pointer}
@@ -210,6 +210,29 @@ tr.flag td{background:#fff4ef}
 .bar > i{display:block;height:100%;background:var(--main2)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid3.g4{grid-template-columns:repeat(2,1fr)}
+.pmap{position:relative;margin:10px 0;border-radius:10px;overflow:hidden;border:1px solid #e2dccb}.pmap img{width:100%;display:block}
+.phot{position:absolute;top:24%;bottom:2%;background:transparent;border:4px solid transparent;border-radius:14px;cursor:pointer;padding:0}
+.phot:hover{border-color:#e9b38f;background:rgba(217,102,47,.06)}.phot.on{border-color:#d9662f;background:rgba(217,102,47,.10)}
+.pok{position:absolute;top:6px;right:6px;font-size:24px}
+.pnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.pnb{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #d3cec3;border-radius:999px;padding:3px 14px 3px 4px;font-size:19px;cursor:pointer;font-family:inherit}
+.pnb img{height:40px;width:40px;object-fit:cover;object-position:top;border-radius:50%}.pnb.on{background:var(--main);color:#fff;border-color:var(--main)}
+.ppanel{display:grid;grid-template-columns:170px 1fr;gap:18px;background:#fff;border:2px solid #d9662f;border-radius:14px;padding:16px;margin:14px 0;scroll-margin-top:80px}
+.pside img{width:100%;border-radius:10px}.pname{text-align:center;font-weight:900;font-size:22px;color:var(--navy);margin-top:6px}
+.psit{background:#fff8e6;border:1px solid #efd39d;border-radius:8px;padding:10px 14px}
+.phead{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-family:var(--sans);font-weight:900;color:#66625a;font-size:18px;border-bottom:2px solid #e2dccb;padding-bottom:4px}
+.pline{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 0;border-bottom:1px dashed #e2dccb;align-items:start}
+.porig{font-size:26px;letter-spacing:2px;line-height:1.9;touch-action:none;user-select:none;-webkit-user-select:none}.pbai{font-size:20px;color:#3d3a34;line-height:1.7}
+.pc{cursor:pointer;border-radius:4px;padding:0 1px;border-bottom:3px solid transparent}.pc:hover{background:#f1ede4}
+.pc.g{background:#d6e8fa;border-bottom-color:#2b6cb0}.pc.m{background:#fde2c8;border-bottom-color:#c05621}
+.pmode{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.pwords{line-height:2}.tg{display:inline-block;border-radius:4px;padding:0 8px;font-size:18px;font-family:var(--sans);font-weight:900}.tg.g{background:#d6e8fa;color:#1d4f86}.tg.m{background:#fde2c8;color:#8a3b12}
+.pspec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pcol{border-radius:10px;padding:8px;min-height:90px;text-align:center}
+.pcol.turn{background:#e7f4ea}.pcol.sad{background:#e6eef8}.pcol.grudge{background:#fbe7e2}.phd{font-weight:900;font-size:21px;margin-bottom:6px}
+.pface{display:inline-flex;flex-direction:column;align-items:center;margin:4px;font-size:16px}.pface img{height:70px;width:56px;object-fit:cover;object-position:top;border-radius:8px}
+.pspec.mini .pface img{height:44px;width:36px}.pspec.mini .phd{font-size:16px}.pspec.mini .pface{font-size:13px;margin:2px}.pspec.mini .pcol{min-height:60px;padding:4px}
+@media (max-width:760px){.ppanel{grid-template-columns:1fr}.pside{display:flex;gap:10px;align-items:center}.pside img{width:80px}.pline{grid-template-columns:1fr}.phead{display:none}.pbai{color:#66625a;font-size:18px}}
 .grid3 .card{margin:0}
 @media (max-width:900px){.grid3{grid-template-columns:1fr}}
 /* 報告書 */
@@ -404,8 +427,8 @@ setInterval(cloudSave, 15000);
 document.addEventListener("visibilitychange", function(){ if (document.hidden) cloudSave(); });
 /* 專注紀錄：離開頁面、發呆（超過 60 秒沒動作）、貼上 */
 let lastAct = Date.now(), leaveAt = 0;
-function onQuiz(){ return !PV && who && (route() === "#quiz" || route() === "#w" || route() === "#film"); }
-function curDraft(){ return route() === "#film" ? FL() : route() === "#w" ? DE : D; }
+function onQuiz(){ return !PV && who && (route() === "#quiz" || route() === "#w" || route() === "#film" || route() === "#poets"); }
+function curDraft(){ return route() === "#film" ? FL() : route() === "#poets" ? PO() : route() === "#w" ? DE : D; }
 function F(){ const d = curDraft(); if (!d.focus) d.focus = {leaveN:0, leaveSec:0, idleSec:0, paste:0}; return d.focus; }
 ["keydown", "pointerdown", "scroll", "input", "touchstart"].forEach(function(ev){ window.addEventListener(ev, function(){ lastAct = Date.now(); }, {passive:true}); });
 document.addEventListener("visibilitychange", function(){
@@ -428,9 +451,9 @@ function renderTop(){
     const st = PV.step;
     h.innerHTML = '<span class="brand">' + (PV.view ? "👀 檢視：" + esc(PV.view) + "（唯讀）" : "👩‍🏫 老師預覽") + '</span><span class="jump">' +
       SECS.map(function(s, i){ return '<button data-j="' + i + '" class="' + (st === i ? "on" : "") + '">' + NUMS[i] + '</button>'; }).join(" ") +
-      ' <button data-j="6" class="' + (st === 6 ? "on" : "") + '">送出</button> <button data-j="r" class="' + (st === "r" ? "on" : "") + '">報告書</button> <button data-j="x" class="' + (st === "x" ? "on" : "") + '">W心情</button> <button data-j="f" class="' + (st === "f" ? "on" : "") + '">微電影</button></span>' +
+      ' <button data-j="6" class="' + (st === 6 ? "on" : "") + '">送出</button> <button data-j="r" class="' + (st === "r" ? "on" : "") + '">報告書</button> <button data-j="x" class="' + (st === "x" ? "on" : "") + '">W心情</button> <button data-j="f" class="' + (st === "f" ? "on" : "") + '">微電影</button> <button data-j="p" class="' + (st === "p" ? "on" : "") + '">江上知音</button></span>' +
       '<span class="who">' + (PV.view ? "" : '<button id="pvClear">清空預覽</button>') + '<button id="pvExit">' + (PV.view ? "回後台" : "離開預覽") + '</button></span>';
-    $$("[data-j]", h).forEach(function(b){ b.onclick = function(){ const j = b.dataset.j; PV.step = (j === "r" || j === "x" || j === "f") ? j : Number(j); render(); }; });
+    $$("[data-j]", h).forEach(function(b){ b.onclick = function(){ const j = b.dataset.j; PV.step = (j === "r" || j === "x" || j === "f" || j === "p") ? j : Number(j); render(); }; });
     const pc = $("#pvClear"); if (pc) pc.onclick = function(){ PV = Object.assign(blankDraft(), {step:0}); render(); };
     $("#pvExit").onclick = function(){ PV = null; location.hash = "#scores"; };
     return;
@@ -450,10 +473,10 @@ function render(){
   if (r !== "#preview") PV = null;
   renderTop();
   $("#modal").innerHTML = "";
-  if (r === "#preview") { if (PV.step === "r") renderReportPage(); else if (PV.step === "x" || PV.step === "f") { EX().stage = PV.step === "f" ? 1 : 0; renderExplore(); } else renderQuiz(); return; }
+  if (r === "#preview") { if (PV.step === "r") renderReportPage(); else if (PV.step === "x" || PV.step === "f" || PV.step === "p") { EX().stage = PV.step === "p" ? 2 : PV.step === "f" ? 1 : 0; renderExplore(); } else renderQuiz(); return; }
   if (r === "#quiz") { if (!who) { renderHome(); showRegister(); return; } renderQuiz(); return; }
   if (r === "#explore") { location.replace("#w"); return; }
-  if (r === "#w" || r === "#film") { if (!who) { renderHome(); showRegister(); return; } DE.stage = r === "#film" ? 1 : 0; renderExplore(); return; }
+  if (r === "#w" || r === "#film" || r === "#poets") { if (!who) { renderHome(); showRegister(); return; } DE.stage = r === "#poets" ? 2 : r === "#film" ? 1 : 0; renderExplore(); return; }
   if (r === "#wall") { renderWall(); return; }
   if (r === "#report") { renderReportPage(); return; }
   if (r === "#scores") { renderScores(); return; }
@@ -487,18 +510,19 @@ async function homeSync(){
 }
 function lastPlace(){
   const a = D.last && D.pos ? {at:D.last.at, time:D.last.time, route:"#quiz", label:"活動一 文白對照：" + posText(D.pos)} : null;
-  const b = DE.last ? {at:DE.last.at, time:DE.last.time, route:DE.last.route, label:DE.last.route === "#film" ? "活動三 富春江微電影" : "活動二 W 心情"} : null;
+  const b = DE.last ? {at:DE.last.at, time:DE.last.time, route:DE.last.route, label:DE.last.route === "#poets" ? "活動四 江上知音" : DE.last.route === "#film" ? "活動三 富春江微電影" : "活動二 W 心情"} : null;
   if (a && b) return a.at >= b.at ? a : b; return a || b;
 }
 function renderHome(){
   homeSync();
   const filled = ITEMS.filter(function(it){ return getSel(D, it.id); }).length;
-  const wN = Object.keys(DE.ans || {}).length, fN = DE.film && DE.film.ans ? FR.filter(function(x){ return DE.film.ans["g" + x]; }).length : 0;
+  const wN = Object.keys(DE.ans || {}).length, fN = DE.film && DE.film.ans ? FR.filter(function(x){ return DE.film.ans["g" + x]; }).length : 0,
+    pN = DE.poets && DE.poets.ans ? POETS.filter(function(x){ const q = DE.poets.ans[x.id]; return q && q.feel && q.feel.length; }).length : 0;
   const st = function(done, n, all){ return done ? "✅ 已送出" : n ? "進行中（" + n + "/" + all + "）" : "還沒開始"; };
   let welcome = "";
   if (who) {
     welcome = '<div class="resume">歡迎，<b>' + esc(who.cls + " 班 " + who.seat + " 號 " + who.name) + '</b>！' +
-      '<br>活動一：' + st(D.done, filled, TOTAL) + '　活動二：' + st(DE.done, wN, WTOTAL) + '　活動三：' + st(DE.film && DE.film.done, fN, 9) +
+      '<br>活動一：' + st(D.done, filled, TOTAL) + '　活動二：' + st(DE.done, wN, WTOTAL) + '　活動三：' + st(DE.film && DE.film.done, fN, 9) + '　活動四：' + st(DE.poets && DE.poets.done, pN, PTOTAL) +
       (lastPlace() ? '<br>📌 上次（' + esc(lastPlace().time || "") + '）做到：' + esc(lastPlace().label) + ' <button class="btn" id="goLast" style="font-size:20px;padding:4px 16px">👉 從上次的地方繼續</button>' : "") +
       '</div>';
   }
@@ -508,13 +532,14 @@ function renderHome(){
   $("#app").innerHTML =
     '<div class="hero"><div>' + heroArt() + '</div><div>' +
     '<p class="sub">吳均〈與宋元思書〉</p><div class="ttl"><h1 class="vt">吳均的富春江漫遊</h1>' +
-    '<ul class="pins"><li>搭上吳均的小船，從富陽漫遊到桐廬</li><li>活動一　文白對照</li><li>活動二　W 心情</li><li>活動三　富春江微電影</li><li>手機、平板、電腦皆可；換電腦也能接著做</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
+    '<ul class="pins"><li>搭上吳均的小船，從富陽漫遊到桐廬</li><li>活動一　文白對照</li><li>活動二　W 心情</li><li>活動三　富春江微電影</li><li>活動四　江上知音</li><li>手機、平板、電腦皆可；換電腦也能接著做</li>' + (API ? "" : '<li><b>本機試用模式・不計分</b></li>') + '</ul></div>' +
     welcome +
-    '<div class="btns" style="margin-top:16px"><button class="btn big" id="go1">🖍️ 活動一</button><button class="btn big" id="go2">📈 活動二</button><button class="btn big" id="go3">🎬 活動三</button><button class="btn big sec" id="goT">老師入口</button></div></div></div>' +
-    '<div class="grid3">' +
+    '<div class="btns" style="margin-top:16px"><button class="btn big" id="go1">🖍️ 活動一</button><button class="btn big" id="go2">📈 活動二</button><button class="btn big" id="go3">🎬 活動三</button><button class="btn big" id="go4">🛶 活動四</button><button class="btn big sec" id="goT">老師入口</button></div></div></div>' +
+    '<div class="grid3 g4">' +
     card("活動一", "🖍️", "文白對照", ["六段原文、語譯並排", TOTAL + " 句原文，在語譯裡框出白話", "約 20～25 分鐘・取最高分"], "go1b", btn(D.done, filled), D.done ? '<button class="btn sec" id="goR">📄 報告書</button>' : "") +
     card("活動二", "📈", "W 心情", ["吳均被燒書罷官，怎麼走到富春江？", "把 5 張人生事件卡拖到座標圖", "連出他的 W 型人生曲線"], "go2b", btn(DE.done, wN)) +
     card("活動三", "🎬", "富春江微電影", ["跟著小船從富陽到桐廬", "把句子放進鏡頭：整理奇山、異水", "心境特寫＋導演旁白，最後首映"], "go3b", btn(DE.film && DE.film.done, fN)) +
+    card("活動四", "🛶", "江上知音", ["富春江歷代過客的心靈群像", "點一位文人：讀處境、讀作品（原文白話對照）", "圈出富春江線索和心境，看他們如何轉念、感傷或怨念"], "go4b", btn(DE.poets && DE.poets.done, pN)) +
     '</div>' +
     '<div class="card"><h2>活動一怎麼做</h2><ol class="steps-help">' +
     '<li>每一段都把<b>原文</b>和<b>語譯</b>並排放好，原文裡畫線、標號的句子就是題目。</li>' +
@@ -530,6 +555,7 @@ function renderHome(){
   $("#go1").onclick = $("#go1b").onclick = go1;
   $("#go2").onclick = $("#go2b").onclick = function(){ location.hash = "#w"; };
   $("#go3").onclick = $("#go3b").onclick = function(){ location.hash = "#film"; };
+  $("#go4").onclick = $("#go4b").onclick = function(){ location.hash = "#poets"; };
   $("#goT").onclick = function(){ location.hash = "#scores"; };
   const g = $("#goR"); if (g) g.onclick = function(){ location.hash = "#report"; };
   const gl = $("#goLast"); if (gl) gl.onclick = function(){ const lp = lastPlace(); if (lp.route === "#quiz") go1(); else location.hash = lp.route; };
@@ -772,7 +798,7 @@ let DE = blankEx();
 function loadEx(){ DE = (who && ls(eKey())) || blankEx(); if (!DE.ans) DE.ans = {}; exCloudReady = false; }
 let exCloudReady = false, exDirty = false, wPick = null, wAnim = 0;
 function EX(){ return PV ? (PV.ex || (PV.ex = blankEx())) : DE; }
-function touchEx(){ const e = EX(); e.upd = Date.now(); if (!PV) { DE.upd = Date.now(); DE.last = {at:Date.now(), time:nowLabel(), route:DE.stage === 1 ? "#film" : "#w"}; ls(eKey(), DE); exDirty = true; } }
+function touchEx(){ const e = EX(); e.upd = Date.now(); if (!PV) { DE.upd = Date.now(); DE.last = {at:Date.now(), time:nowLabel(), route:DE.stage === 2 ? "#poets" : DE.stage === 1 ? "#film" : "#w"}; ls(eKey(), DE); exDirty = true; } }
 async function exCloudSave(){
   if (PV || !API || !who || !exCloudReady || !exDirty) return; exDirty = false;
   try { const r = await api({action:"draftSave", act:"explore", cls:who.cls, seat:who.seat, name:who.name, upd:DE.upd || Date.now(), json:JSON.stringify(DE)});
@@ -835,6 +861,7 @@ function renderExplore(){
   const tabs = "";
   let body = "";
   if (stage === 1) body = renderFilm();
+  else if (stage === 2) body = renderPoets();
   else if (EX_STAGES[stage].soon) body = '<h2 class="sec">' + EX_STAGES[stage].t + '（' + EX_STAGES[stage].sub + '）</h2><div class="card"><p>🔒 老師還在準備這一關，先完成「① W 型人生曲線」吧！</p></div>';
   else {
     const placedAll = WCARDS.every(function(c){ return ex.ans[c.id]; });
@@ -854,10 +881,10 @@ function renderExplore(){
         : '<button class="btn" id="wSend"' + (placedAll ? "" : "") + '>' + (ex.done ? "✅ 修改好了，再送出一次" : "✅ 送出") + '</button><p class="status" id="wMsg">' + (placedAll ? "" : "五張卡都放上去才能送出") + '</p>') + '</div>';
   }
   $("#app").innerHTML = (PV ? '<p class="small">' + (PV.view ? "👀 正在看「" + esc(PV.view) + "」最近一次送出的作答（唯讀，改動不會存檔）。" : "👩‍🏫 這是學生看到的畫面；預覽不會交出、不會存檔。") + '</p>' : '<div class="btns noprint" style="margin-top:10px"><button class="btn sec" onclick="location.hash=\'#\'">🏠 回主畫面</button></div>') +
-    '<p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:8px 0 0">' + (stage === 1 ? "活動三" : "活動二") + '</p><h1 style="margin-top:0">' + (stage === 1 ? "🎬 富春江微電影" : "📈 W 心情") + '</h1>' + tabs + '<div class="paper" id="work">' + body + '</div>';
+    '<p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:8px 0 0">' + (stage === 2 ? "活動四" : stage === 1 ? "活動三" : "活動二") + '</p><h1 style="margin-top:0">' + (stage === 2 ? "🛶 江上知音" : stage === 1 ? "🎬 富春江微電影" : "📈 W 心情") + '</h1>' + tabs + '<div class="paper" id="work">' + body + '</div>';
   $$("[data-st]").forEach(function(b){ b.onclick = function(){ ex.stage = Number(b.dataset.st); touchEx(); renderExplore(); }; });
   const send = $("#wSend"); if (send) send.onclick = wSubmit;
-  if (stage === 1) bindFilm(); else { bindW(ex); startBoat(); bindRefl(ex); }
+  if (stage === 1) bindFilm(); else if (stage === 2) bindPoets(); else { bindW(ex); startBoat(); bindRefl(ex); }
   if (!PV && !exCloudReady) exCloudLoad();
 }
 function wResultHtml(ex){
@@ -1177,6 +1204,207 @@ async function fSubmit(){
     ls(eKey(), DE); renderExplore();
   }
 }
+/* ===================== 活動四：江上知音（富春江歷代過客心靈群像，不評分） ===================== */
+const POETS = [
+  {id:"wu", n:"吳均", dyn:"南朝梁", ttl:"〈與宋元思書〉（節選）", tag:"官場受挫・罷官",
+   sit:"吳均出身寒門，好不容易得到梁武帝賞識入朝。後來他私下撰寫史書《齊春秋》，觸怒了梁武帝，書被燒掉、官也被免了。之後，他乘船漫遊富春江，寫信給好友宋元思。",
+   place:"富陽、桐廬：富春江從富陽流到桐廬的這一段，就是吳均坐船漫遊的「一百許里」。",
+   lines:[["風煙俱淨，天山共色。", "沒有風，也沒有雲霧，天和山同一顏色。"],
+     ["從流飄蕩，任意東西。", "我坐在船裡，隨流水四處漂行，任憑小船東飄西蕩。"],
+     ["自富陽至桐廬一百許里，奇山異水，天下獨絕。", "從富陽到桐廬，約一百里左右，沿途奇異的山光水色，可以說是天下獨一無二的景觀。"],
+     ["鳶飛戾天者，望峰息心；", "一心追求飛黃騰達的人，看到這奇特的山峰，定會停止追求名利的欲望；"],
+     ["經綸世務者，窺谷忘返。", "平日忙於處理政事的人，看到這幽美的山谷，也會流連忘返。"]]},
+  {id:"meng", n:"孟浩然", dyn:"唐", ttl:"〈宿建德江〉", tag:"科舉落第・漫遊散心",
+   sit:"孟浩然四十歲才到長安考進士，卻落榜了。他失意地離開長安，到吳越一帶漫遊山水。這天傍晚，他獨自一人把船停在建德江邊過夜。",
+   place:"建德江：新安江流經建德的一段，往下游就接上富春江，一路流向桐廬、富陽。",
+   lines:[["移舟泊煙渚，", "把小船划到煙霧籠罩的小沙洲旁停泊，"],
+     ["日暮客愁新。", "天色漸晚，我這個異鄉的旅人又添了新的愁緒。"],
+     ["野曠天低樹，", "原野空曠遼闊，遠處的天空看起來比樹還低；"],
+     ["江清月近人。", "江水清澈，水中的月影好像靠近人、陪伴著我。"]]},
+  {id:"li", n:"李白", dyn:"唐", ttl:"〈古風〉（其十二）", tag:"懷才不遇・嚮往隱逸",
+   sit:"李白一心想輔佐君王、建功立業。他曾被唐玄宗召進長安，卻只被當成寫詩助興的文人，不到兩年就被排擠離開。他多次漫遊吳越山水，也常借古人說出自己的心事；這首詩寫的是在富春江邊隱居釣魚的嚴子陵。",
+   place:"嚴子陵、富春山：東漢的嚴子陵不肯做官，隱居在富春山，在桐廬的江邊釣魚，那裡至今還有「嚴子陵釣臺」。",
+   lines:[["松柏本孤直，難為桃李顏。", "松柏天生孤高挺直，做不出桃李那種討人喜歡的豔麗模樣。"],
+     ["昭昭嚴子陵，垂釣滄波間。", "光明磊落的嚴子陵，在青綠的江波間垂竿釣魚。"],
+     ["身將客星隱，心與浮雲閒。", "他像天上的客星一樣隱身而去，心像浮雲一樣悠閒自在。"],
+     ["長揖萬乘君，還歸富春山。", "他向皇帝作個揖就告辭，不肯做官，回到富春山隱居。"],
+     ["清風灑六合，邈然不可攀。", "他高潔的風範像清風吹遍天地，高遠得讓人難以趕上。"],
+     ["使我長歎息，冥棲巖石間。", "讓我深深地歎息，也想像他一樣隱居在山巖之間。"]]},
+  {id:"du", n:"杜牧", dyn:"唐", ttl:"〈睦州四韻〉", tag:"遭排擠外放・仕途失意",
+   sit:"杜牧是長安杜陵人。他受到朝中當權者排擠，被派到遠離京城的睦州當刺史（地方長官），在這裡待了大約兩年，心裡常常想念家鄉長安。",
+   place:"睦州、釣臺：睦州就在今天的建德、桐廬一帶；釣臺是嚴子陵釣魚的地方。",
+   lines:[["州在釣臺邊，溪山實可憐。", "睦州就在嚴子陵釣臺旁邊，這裡的溪水和山色實在惹人喜愛（可憐：可愛）。"],
+     ["有家皆掩映，無處不潺湲。", "每戶人家都掩映在山色綠樹之間，到處都聽得到潺潺的流水聲。"],
+     ["好樹鳴幽鳥，晴樓入野煙。", "美好的樹上有幽靜的鳥兒在鳴叫，晴天裡的樓閣隱沒在郊野的煙霧中。"],
+     ["殘春杜陵客，中酒落花前。", "在這春天將盡的時候，我這個來自杜陵（長安）的異鄉客，在落花前喝得醉醺醺的。"]]},
+  {id:"wei", n:"韋莊", dyn:"晚唐", ttl:"〈桐廬縣作〉", tag:"避亂南遊・客居江南",
+   sit:"唐朝末年發生黃巢之亂，長安被攻破，韋莊親眼看見戰亂的慘狀。他離開北方，到江南一帶避亂，漂泊了好多年，路過桐廬時寫下這首詩。",
+   place:"錢塘江、桐廬、嚴子瀨：富春江是錢塘江的一段；嚴子瀨是嚴子陵釣魚處附近的急灘。",
+   lines:[["錢塘江盡到桐廬，", "沿著錢塘江往上游走到盡頭，就來到了桐廬，"],
+     ["水碧山青畫不如。", "水色碧綠、山色青翠，連圖畫都比不上。"],
+     ["白羽鳥飛嚴子瀨，", "白色羽毛的鳥兒，飛過嚴子陵釣魚的急灘；"],
+     ["綠蓑人釣季鷹魚。", "披著綠蓑衣的漁人，釣著張季鷹（張翰）念念不忘的家鄉鱸魚。"],
+     ["潭心倒影時開合，", "深潭中山的倒影，隨著水波一會兒散開、一會兒聚合；"],
+     ["谷口閒雲自卷舒。", "山谷口的白雲悠閒自在地捲起又舒展。"],
+     ["此境只因詞客愛，", "這樣的美景，正是文人們所喜愛的；"],
+     ["投文空弔木玄虛。", "我寫下詩文，卻只能徒然憑弔古代的文人木玄虛（寫〈海賦〉的木華）。"]]},
+  {id:"su", n:"蘇軾", dyn:"北宋", ttl:"〈行香子・過七里瀨〉", tag:"外放杭州・宦遊山水",
+   sit:"蘇軾和主持變法的王安石意見不合，自己請求離開京城，到杭州當通判（協助知州處理政務的官）。他到各地巡視時，乘船經過桐廬的七里瀨。",
+   place:"七里瀨、嚴陵：七里瀨在桐廬，也叫嚴陵瀨，就在嚴子陵釣臺附近。",
+   lines:[["一葉舟輕，雙槳鴻驚。", "一葉小舟輕快地前進，雙槳划動，驚起了水邊的鴻雁。"],
+     ["水天清、影湛波平。", "水和天一樣清朗，倒影清澈，水波平靜。"],
+     ["魚翻藻鑑，鷺點煙汀。", "魚兒在像鏡子一樣清澈的水藻間翻游，白鷺點綴在煙霧籠罩的沙洲上。"],
+     ["過沙溪急，霜溪冷，月溪明。", "經過沙溪時水流湍急，霜溪水寒清冷，月下的溪水一片明亮。"],
+     ["重重似畫，曲曲如屏。", "兩岸的山一重又一重，像一幅幅畫；曲曲折折，像一扇扇屏風。"],
+     ["算當年、虛老嚴陵。", "想想當年，嚴子陵在這裡白白地老去。"],
+     ["君臣一夢，今古空名。", "不管是皇帝還是臣子，都像一場夢；從古到今的名聲，都是一場空。"],
+     ["但遠山長，雲山亂，曉山青。", "只有遠山綿延不斷，雲中的山層層疊疊，清晨的山一片青翠，永遠都在。"]]}
+];
+const PBY = {}; POETS.forEach(function(p, i){ p.no = i; PBY[p.id] = p; });
+const PTOTAL = POETS.length;
+/* 人物在群像圖上的位置（%） */
+const PHOT = {wu:[3, 18.5], meng:[18.5, 35], li:[35, 52], du:[52, 66], wei:[66, 81], su:[81, 98]};
+const PFEELS = [{id:"turn", ic:"🌱", t:"轉念", d:"放下、看開、找到平靜"}, {id:"sad", ic:"🌧️", t:"感傷", d:"愁、悲、思鄉、孤單"}, {id:"grudge", ic:"🔥", t:"怨念", d:"不平、不甘、心中有怨"}];
+const pImg = function(id){ return "frames/p_" + id + ".jpg?v=1"; };
+function PO(){
+  const e = EX(); if (!e.poets) e.poets = {ans:{}, refl:"", cur:"wu", mode:"geo", done:false, fb:null, sec:0, focus:null};
+  const p = e.poets; if (!p.ans) p.ans = {}; if (!p.cur) p.cur = "wu"; if (!p.mode) p.mode = "geo";
+  POETS.forEach(function(x){ const a = p.ans[x.id] || (p.ans[x.id] = {}); a.geo = a.geo || []; a.mood = a.mood || []; a.feel = a.feel || []; a.why = a.why || ""; });
+  return p;
+}
+function pText(p){ return p.lines.map(function(l){ return l[0]; }).join(""); }
+function pWords(p, idx){
+  const t = pText(p), s = (idx || []).slice().sort(function(a, b){ return a - b; }), out = []; let cur = "", last = -2;
+  s.forEach(function(i){ if (i !== last + 1 && cur) { out.push(cur); cur = ""; } cur += t.charAt(i) || ""; last = i; }); if (cur) out.push(cur); return out;
+}
+function pMissing(a){
+  const m = []; if (!a.geo.length) m.push("圈富春江線索"); if (!a.mood.length) m.push("圈心境字詞"); if (!a.feel.length) m.push("選心境");
+  if ((a.why || "").trim().length < 10) m.push("寫原因（至少 10 字）"); return m;
+}
+function pFeelTxt(a){ return (a && a.feel || []).map(function(f){ const x = PFEELS.filter(function(z){ return z.id === f; })[0]; return x ? x.ic + x.t : ""; }).join("、"); }
+function pSpec(ans, mini){
+  ans = ans || {};
+  const face = function(p){ return '<span class="pface' + (mini ? " mini" : "") + '"><img src="' + pImg(p.id) + '" alt="' + p.n + '"><b>' + p.n + '</b></span>'; };
+  const none = POETS.filter(function(p){ return !(ans[p.id] && ans[p.id].feel && ans[p.id].feel.length); });
+  return '<div class="pspec' + (mini ? " mini" : "") + '">' + PFEELS.map(function(f){
+    const ps = POETS.filter(function(p){ return ans[p.id] && (ans[p.id].feel || []).indexOf(f.id) >= 0; });
+    return '<div class="pcol ' + f.id + '"><div class="phd">' + f.ic + ' ' + f.t + (mini ? "" : '<br><span class="small">' + f.d + '</span>') + '</div>' + (ps.map(face).join("") || '<span class="small">—</span>') + '</div>'; }).join("") + '</div>' +
+    (none.length && !mini ? '<p class="small">還沒判斷：' + none.map(function(p){ return p.n; }).join("、") + '</p>' : "");
+}
+function pLineHtml(p, a){
+  let off = 0;
+  return p.lines.map(function(l){
+    const chars = Array.from(l[0]).map(function(ch){ const i = off++;
+      if (PUNCT.test(ch) || ch === "・") return '<span class="pp">' + ch + '</span>';
+      const cls = a.geo.indexOf(i) >= 0 ? " g" : a.mood.indexOf(i) >= 0 ? " m" : "";
+      return '<span class="pc' + cls + '" data-pc="' + i + '">' + ch + '</span>'; }).join("");
+    return '<div class="pline"><div class="porig">' + chars + '</div><div class="pbai">' + esc(l[1]) + '</div></div>'; }).join("");
+}
+function renderPoets(){
+  const po = PO(), p = PBY[po.cur] || POETS[0], a = po.ans[p.id];
+  const doneN = POETS.filter(function(x){ return !pMissing(po.ans[x.id]).length; }).length;
+  let h = '<h2 class="sec">富春江歷代過客的心靈群像</h2>' +
+    '<div class="how">同一條富春江，千百年來有好多文人經過。他們帶著不同的處境來到山水之間——<b>有人轉念、有人感傷、有人心中有怨</b>。<br>' +
+    '① <b>點圖上的一位文人</b>，讀他的處境和作品（原文、白話對照）　② 在原文裡<b>圈出看得出是在富春江的字詞</b>　③ 再<b>圈出透露心境的字詞</b>　④ 判斷他的心境、寫下原因。六位都完成，寫總結，按「✅ 送出」。</div>' +
+    '<div class="pmap"><img src="frames/poets.jpg?v=1" alt="富春江歷代過客心靈群像：吳均、孟浩然、李白、杜牧、韋莊、蘇軾">' +
+    POETS.map(function(x){ const r = PHOT[x.id], ok = !pMissing(po.ans[x.id]).length;
+      return '<button class="phot' + (x.id === p.id ? " on" : "") + '" data-pp="' + x.id + '" style="left:' + r[0] + '%;width:' + (r[1] - r[0]) + '%" aria-label="' + x.n + '">' + (ok ? '<span class="pok">✅</span>' : "") + '</button>'; }).join("") + '</div>' +
+    '<div class="pnav">' + POETS.map(function(x){ const ok = !pMissing(po.ans[x.id]).length;
+      return '<button class="pnb' + (x.id === p.id ? " on" : "") + '" data-pp="' + x.id + '"><img src="' + pImg(x.id) + '" alt="">' + x.dyn + '・' + x.n + (ok ? " ✅" : "") + '</button>'; }).join("") +
+    '<span class="small">已完成 ' + doneN + ' / ' + PTOTAL + ' 位</span></div>';
+  h += '<div class="ppanel" id="pPanel"><div class="pside"><img src="' + pImg(p.id) + '" alt="' + p.n + '"><div class="pname">' + p.dyn + '・' + p.n + '</div></div><div class="pmain">' +
+    '<div class="psit"><b>【' + esc(p.tag) + '】</b>' + esc(p.sit) + '</div>' +
+    '<h3 style="margin:14px 0 6px">📜 ' + esc(p.ttl) + '</h3><div class="phead"><span>原文（點字圈選）</span><span>白話翻譯</span></div>' +
+    '<div class="plines" id="pLines">' + pLineHtml(p, a) + '</div>' +
+    '<div class="pmode">' + [["geo", "🗺️ 圈富春江線索"], ["mood", "💭 圈心境字詞"], ["erase", "🧽 擦掉"]].map(function(m){ return '<button class="mood' + (po.mode === m[0] ? " on" : "") + '" data-pm="' + m[0] + '">' + m[1] + '</button>'; }).join("") +
+    '<span class="small">點一個字（或按住滑過去）就會圈起來；再點一次取消。</span></div>' +
+    '<p class="pwords"><span class="tg g">🗺️ 富春江線索</span> <span id="pGw">' + esc(pWords(p, a.geo).join("、") || "（還沒圈）") + '</span><br><span class="tg m">💭 心境字詞</span> <span id="pMw">' + esc(pWords(p, a.mood).join("、") || "（還沒圈）") + '</span></p>' +
+    '<div class="q"><p class="stem">④ ' + p.n + '在山水之間，心境是哪一種？（可以多選）</p><div class="moods">' +
+    PFEELS.map(function(f){ return '<button class="mood' + (a.feel.indexOf(f.id) >= 0 ? " on" : "") + '" data-pf="' + f.id + '">' + f.ic + ' ' + f.t + '<span class="small">（' + f.d + '）</span></button>'; }).join("") + '</div>' +
+    '<p class="stem" style="margin-top:12px">為什麼？可以用你圈的字詞，配合他的處境來說明。</p><textarea id="pWhy" maxlength="200" rows="3" placeholder="這題沒有標準答案，寫下你的想法">' + esc(a.why) + '</textarea>' +
+    '<p class="small" id="pWhyN">' + a.why.length + ' 字（至少 10 字）</p></div>' +
+    '<div class="btns" style="justify-content:center"><button class="btn" id="pNext">下一位文人 →</button></div><p class="status" id="pMiss" style="text-align:center"></p></div></div>';
+  h += '<div class="card" style="background:#fbfaf6"><h3 style="margin-top:0">🧭 我的心境光譜</h3><p class="small">你對六位文人的判斷，會自動排在這裡。比一比：同一條富春江，大家的心境一樣嗎？</p><div id="pSpecBox">' + pSpec(po.ans) + '</div></div>' +
+    '<div class="q"><p class="stem">📝 總結：同一條富春江，為什麼每個人看到的山水、心情都不一樣？哪一位文人最能在山水之間「轉念」？如果你遇到挫折，想借用誰的方法？</p>' +
+    '<textarea id="pRefl" maxlength="400" rows="4" placeholder="這題沒有標準答案，寫下你的想法">' + esc(po.refl || "") + '</textarea><p class="small" id="pReflN">' + (po.refl || "").length + ' 字（至少 30 字）</p></div>' +
+    pResultHtml(po) +
+    '<div class="submitbox"><button class="btn" id="pSend">' + (po.done ? "✅ 修改好了，再送出一次" : "✅ 送出") + '</button><p class="status" id="pMsg">' + (PV ? (PV.view ? "檢視模式，不會送出。" : "學生會看到可以按的送出鈕；預覽模式不會交出。") : "六位文人都完成、寫好總結，再按「送出」；看到「已送出」才算完成。") + '</p></div>';
+  return h;
+}
+function pResultHtml(po){
+  const fb = po.fb; if (!fb) return "";
+  if (fb.code) return '<div class="card"><p class="err">送出失敗，請再按一次「送出」。</p><p>一直送不出去，請複製「成績碼」傳給老師：</p><textarea readonly style="min-height:80px;font-size:16px">' + esc(fb.code) + '</textarea></div>';
+  return '<div class="card"><p class="ok" style="font-size:26px">' + (fb.local ? "🎉 已存在這台電腦（本機模式）" : "🎉 已送出！老師收到了（" + esc(String(fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p>' +
+    '<p>想再改的話，改完再送出一次就好。下面是這些作品裡的<b>富春江地名小百科</b>，對照看看你圈的線索：</p><ul class="pins">' +
+    POETS.map(function(p){ return '<li><b>' + p.n + '</b>：' + esc(p.place) + '</li>'; }).join("") + '</ul></div>';
+}
+let pPaint = null;
+const pStop = function(){ if (pPaint) { pPaint = null; touchEx(); } };
+window.addEventListener("pointerup", pStop); window.addEventListener("pointercancel", pStop);
+function bindPoets(){
+  const po = PO(); const p = PBY[po.cur] || POETS[0], a = po.ans[p.id];
+  $$("[data-pp]").forEach(function(b){ b.onclick = function(){ po.cur = b.dataset.pp; touchEx(); renderExplore(); const el = $("#pPanel"); if (el) el.scrollIntoView({behavior:"smooth", block:"start"}); }; });
+  $$("[data-pm]").forEach(function(b){ b.onclick = function(){ po.mode = b.dataset.pm; $$("[data-pm]").forEach(function(x){ x.classList.toggle("on", x === b); }); touchEx(); }; });
+  const words = function(){ $("#pGw").textContent = pWords(p, a.geo).join("、") || "（還沒圈）"; $("#pMw").textContent = pWords(p, a.mood).join("、") || "（還沒圈）"; };
+  const paint = function(el, add){
+    const i = Number(el.dataset.pc); a.geo = a.geo.filter(function(x){ return x !== i; }); a.mood = a.mood.filter(function(x){ return x !== i; });
+    if (add && po.mode !== "erase") a[po.mode].push(i);
+    el.className = "pc" + (a.geo.indexOf(i) >= 0 ? " g" : a.mood.indexOf(i) >= 0 ? " m" : "");
+  };
+  const box = $("#pLines");
+  box.addEventListener("pointerdown", function(e){ const el = e.target.closest("[data-pc]"); if (!el) return; e.preventDefault();
+    const i = Number(el.dataset.pc), has = po.mode !== "erase" && a[po.mode].indexOf(i) >= 0;
+    pPaint = {add:po.mode !== "erase" && !has}; paint(el, pPaint.add); words(); });
+  box.addEventListener("pointermove", function(e){ if (!pPaint) return; const el = document.elementFromPoint(e.clientX, e.clientY); const c = el && el.closest && el.closest("[data-pc]");
+    if (c && box.contains(c)) { paint(c, pPaint.add); words(); } });
+  $$("[data-pf]").forEach(function(b){ b.onclick = function(){ const f = b.dataset.pf, k = a.feel.indexOf(f); if (k >= 0) a.feel.splice(k, 1); else a.feel.push(f);
+    b.classList.toggle("on"); $("#pSpecBox").innerHTML = pSpec(po.ans); touchEx(); }; });
+  $("#pWhy").oninput = function(){ a.why = this.value.slice(0, 200); $("#pWhyN").textContent = a.why.length + " 字（至少 10 字）"; touchEx(); };
+  $("#pRefl").oninput = function(){ po.refl = this.value.slice(0, 400); $("#pReflN").textContent = po.refl.length + " 字（至少 30 字）"; touchEx(); };
+  $("#pNext").onclick = function(){
+    const miss = pMissing(a);
+    if (miss.length && !PV) { $("#pMiss").innerHTML = '<span class="err">' + p.n + '還差：' + miss.join("、") + '</span>'; if (miss[0].indexOf("原因") >= 0) $("#pWhy").focus(); return; }
+    const k = p.no; const nx = POETS.slice(k + 1).concat(POETS.slice(0, k)).filter(function(x){ return pMissing(po.ans[x.id]).length; })[0] || POETS[(k + 1) % PTOTAL];
+    po.cur = nx.id; touchEx(); renderExplore(); const el = $("#pPanel"); if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  };
+  $("#pSend").onclick = pSubmit;
+}
+function pPayload(po){
+  const out = {refl:(po.refl || "").trim()};
+  POETS.forEach(function(p){ const a = po.ans[p.id]; out[p.id] = {geo:a.geo.slice(), mood:a.mood.slice(), gw:pWords(p, a.geo).join("、"), mw:pWords(p, a.mood).join("、"), feel:a.feel.slice(), why:(a.why || "").trim()}; });
+  return out;
+}
+async function pSubmit(){
+  const po = PO(), msg = $("#pMsg");
+  if (PV) { msg.textContent = PV.view ? "檢視模式，不會送出。" : "預覽模式不會交出。"; return; }
+  for (let i = 0; i < POETS.length; i++) { const p = POETS[i], miss = pMissing(po.ans[p.id]);
+    if (miss.length) { alert(p.n + "還差：" + miss.join("、")); po.cur = p.id; touchEx(); renderExplore(); const el = $("#pPanel"); if (el) el.scrollIntoView({block:"start"}); return; } }
+  if ((po.refl || "").trim().length < 30) { msg.innerHTML = '<span class="err">總結再多寫一點（至少 30 字）。</span>'; $("#pRefl").focus(); return; }
+  const btn = $("#pSend"); btn.disabled = true; btn.textContent = "送出中…";
+  const t = stamp(), answers = pPayload(po);
+  if (!API) { po.fb = {local:true, t:t}; po.done = true; touchEx(); renderExplore(); return; }
+  try {
+    const r = await api({action:"save", act:"poets", cls:who.cls, seat:who.seat, name:who.name, answers:answers, sec:po.sec || 0, time:t, focus:F()});
+    if (!r.ok) { btn.disabled = false; btn.textContent = "✅ 送出"; msg.innerHTML = '<span class="err">' + esc(r.error || "送出失敗，請再按一次「送出」") + '</span>'; return; }
+    po.fb = {t:r.t || t, tries:r.tries}; po.done = true; po.focus = {leaveN:0, leaveSec:0, idleSec:0, paste:0}; touchEx(); exCloudSave(); renderExplore();
+    const rb = $(".submitbox"); if (rb) rb.previousElementSibling.scrollIntoView({behavior:"smooth", block:"center"});
+  } catch(e){
+    po.fb = {code:"SONG:" + btoa(unescape(encodeURIComponent(JSON.stringify({act:"poets", cls:who.cls, seat:who.seat, name:who.name, answers:answers, sec:po.sec || 0, time:t}))))};
+    ls(eKey(), DE); renderExplore();
+  }
+}
+/* 老師端：把送出的資料還原成學生畫面用的狀態 */
+function pFromAns(ans){
+  const po = {ans:{}, refl:(ans || {}).refl || "", cur:"wu", mode:"geo", done:true, fb:null, sec:0};
+  POETS.forEach(function(p){ const x = (ans || {})[p.id] || {}; po.ans[p.id] = {geo:(x.geo || []).slice(), mood:(x.mood || []).slice(), feel:(x.feel || []).slice(), why:x.why || ""}; });
+  return po;
+}
+function pDetailHtml(ans){
+  ans = ans || {};
+  return pSpec(ans) + '<table><tr><th>文人</th><th>心境</th><th>富春江線索</th><th>心境字詞</th><th>原因</th></tr>' + POETS.map(function(p){ const x = ans[p.id] || {};
+    return '<tr><td><img src="' + pImg(p.id) + '" style="height:60px;vertical-align:middle"> ' + p.n + '</td><td>' + esc(pFeelTxt(x) || "—") + '</td><td>' + esc(x.gw || "—") + '</td><td>' + esc(x.mw || "—") + '</td><td>' + esc(x.why || "—") + '</td></tr>'; }).join("") + '</table>' +
+    '<h3>📝 總結</h3><p>' + esc(ans.refl || "（還沒寫）") + '</p>';
+}
 /* ===== 聲音庫：用瀏覽器即時合成（不需要音檔） ===== */
 let AC = null, actives = [];
 function ac(){ if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended") AC.resume(); return AC; }
@@ -1303,7 +1531,7 @@ function premiere(a0, dir0){
 
 /* ===================== 老師：看學生頁面（唯讀）＋ 作品牆 ===================== */
 async function loadAllActs(){
-  const acts = ["song", "explore", "film"]; const out = {};
+  const acts = ["song", "explore", "film", "poets"]; const out = {};
   const rs = await Promise.all(acts.map(function(a){ return api({action:"list", act:a, password:T.pw}).catch(function(){ return null; }); }));
   acts.forEach(function(a, i){ out[a] = rs[i] && rs[i].teacher ? rs[i] : {students:[]}; });
   return out;
@@ -1312,23 +1540,24 @@ function latestOf(list, cls, seat){ const s = (list.students || []).filter(funct
 async function openViewer(){
   $("#modal").innerHTML = '<div class="modal"><div class="in wide"><h2>👀 看學生頁面</h2><p>讀取中…</p></div></div>';
   const all = await loadAllActs(); const seen = {};
-  ["song", "explore", "film"].forEach(function(a){ (all[a].students || []).forEach(function(s){ if (s.cls === T.cls) seen[s.seat] = s.name; }); });
+  ["song", "explore", "film", "poets"].forEach(function(a){ (all[a].students || []).forEach(function(s){ if (s.cls === T.cls) seen[s.seat] = s.name; }); });
   const seats = Object.keys(seen).map(Number).sort(function(a, b){ return a - b; });
   $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns"><h2 style="margin:0;flex:1">👀 看學生頁面（' + esc(T.cls) + ' 班）</h2><button class="btn sec" id="vX">✕ 關閉</button></div>' +
     '<p class="small">點一位學生，就會用學生看到的同一個畫面，顯示他最近一次送出的作答（唯讀，不會改到資料）。</p><div class="btns">' +
-    (seats.length ? seats.map(function(n){ const tag = ["song", "explore", "film"].map(function(a, i){ return latestOf(all[a], T.cls, n) ? ["一", "二", "三"][i] : "・"; }).join("");
+    (seats.length ? seats.map(function(n){ const tag = ["song", "explore", "film", "poets"].map(function(a, i){ return latestOf(all[a], T.cls, n) ? ["一", "二", "三", "四"][i] : "・"; }).join("");
       return '<button class="btn sec" style="font-size:19px;padding:4px 14px" data-vs="' + n + '">' + n + ' ' + esc(seen[n]) + ' <span class="small">' + tag + '</span></button>'; }).join("") : "還沒有學生送出作答") + '</div></div></div>';
   $("#vX").onclick = function(){ $("#modal").innerHTML = ""; };
   $$("[data-vs]").forEach(function(b){ b.onclick = function(){ viewStudent(all, T.cls, b.dataset.vs, seen[b.dataset.vs]); }; });
 }
 function viewStudent(all, cls, seat, name){
-  const s1 = latestOf(all.song, cls, seat), s2 = latestOf(all.explore, cls, seat), s3 = latestOf(all.film, cls, seat);
-  PV = Object.assign(blankDraft(), {step:s1 ? 0 : s2 ? "x" : "f", view:cls + " 班 " + seat + " 號 " + name, whoObj:{cls:cls, seat:seat, name:name}});
+  const s1 = latestOf(all.song, cls, seat), s2 = latestOf(all.explore, cls, seat), s3 = latestOf(all.film, cls, seat), s4 = latestOf(all.poets, cls, seat);
+  PV = Object.assign(blankDraft(), {step:s1 ? 0 : s2 ? "x" : s3 ? "f" : "p", view:cls + " 班 " + seat + " 號 " + name, whoObj:{cls:cls, seat:seat, name:name}});
   if (s1) { PV.ans = JSON.parse(JSON.stringify(s1.a.ans || {})); PV.fb = {items:s1.a.ok || {}, hints:{}, correct:s1.a.score, total:TOTAL, tries:s1.s.tries, maxTries:"—", t:s1.a.t, sec:s1.a.sec, focus:s1.a.focus}; }
   PV.ex = blankEx();
   if (s2) { PV.ex.ans = JSON.parse(JSON.stringify(s2.a.ans || {})); PV.ex.refl = PV.ex.ans.refl || ""; PV.ex.lever = PV.ex.ans.lever || []; PV.ex.reflT = s2.a.reflT || ""; delete PV.ex.ans.refl; delete PV.ex.ans.lever; WCARDS.forEach(function(c){ if (!PV.ex.ans[c.id]) delete PV.ex.ans[c.id]; }); PV.ex.fb = {items:{}, correct:0, total:0, tries:s2.s.tries, maxTries:"—", t:s2.a.t}; PV.ex.done = true; }
   if (s3) { const an = JSON.parse(JSON.stringify(s3.a.ans || {})); if (!an.mood) an.mood = [];
     PV.ex.film = {ans:an, fb:{items:s3.a.ok || {}, correct:s3.a.score, total:FTOTAL, t:s3.a.t}, done:true, sec:0, step:0}; }
+  if (s4) { PV.ex.poets = pFromAns(s4.a.ans); PV.ex.poets.fb = {t:s4.a.t}; }
   $("#modal").innerHTML = ""; location.hash = "#preview";
 }
 /* 作品牆：投影用，淺色底；預設不顯示分數 */
@@ -1344,17 +1573,18 @@ async function renderWall(){
     if (d.classes) CLASSES = d.classes; T.data = T.data || d; if (!T.cls || CLASSES.indexOf(T.cls) < 0) T.cls = CLASSES[0];
     const studs = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
     const nm = function(s){ return WL.seatOnly ? s.seat + " 號" : s.seat + " " + esc(s.name); };
-    const title = {song:"🖍️ 活動一 文白對照", explore:"📈 活動二 W 心情", film:"🎬 活動三 富春江微電影"}[WL.act];
+    const title = {song:"🖍️ 活動一 文白對照", explore:"📈 活動二 W 心情", film:"🎬 活動三 富春江微電影", poets:"🛶 活動四 江上知音"}[WL.act];
     let tiles = studs.map(function(s, i){
       const a = s.attempts[s.attempts.length - 1];
       let body = "";
       if (WL.act === "explore") body = wMini(a) + (a.ans && a.ans.refl ? '<p class="narr" style="font-size:20px">📝 ' + esc(a.ans.refl) + '</p>' : "");
+      else if (WL.act === "poets") body = pSpec(a.ans, true) + (a.ans && a.ans.refl ? '<p class="narr" style="font-size:20px">📝 ' + esc(a.ans.refl) + '</p>' : "");
       else if (WL.act === "film") body = '<div class="tn" style="font-size:22px;color:#9a4a1c">《' + esc(a.ans.title || "未命名") + '》</div>' + filmStrip(a.ans, 40) + '<p class="narr" style="font-size:20px">🎞️ ' + esc(a.ans.end || "") + '</p>';
       else body = '<div class="sq">' + ITEMS.map(function(it){ return '<i class="' + (WL.showScore ? (a.ok[it.id] ? "g" : "r") : "n") + '"></i>'; }).join("") + '</div><p class="small">已送出 ' + s.tries + ' 次</p>';
       return '<div class="tile" data-ti="' + i + '"><div class="tn">' + nm(s) + (WL.showScore && WL.act === "song" ? ' <span class="small">' + s.best + ' / ' + TN2(WL.act) + '</span>' : "") + '</div>' + body + '</div>';
     }).join("");
     $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1 style="font-size:44px">🧱 作品牆・' + title + '</h1><div class="btns">' +
-      [["song", "活動一"], ["explore", "活動二"], ["film", "活動三"]].map(function(x){ return '<button class="btn ' + (WL.act === x[0] ? "" : "sec") + '" data-wa="' + x[0] + '">' + x[1] + '</button>'; }).join("") +
+      [["song", "活動一"], ["explore", "活動二"], ["film", "活動三"], ["poets", "活動四"]].map(function(x){ return '<button class="btn ' + (WL.act === x[0] ? "" : "sec") + '" data-wa="' + x[0] + '">' + x[1] + '</button>'; }).join("") +
       CLASSES.map(function(c){ return '<button class="btn ' + (c === T.cls ? "" : "sec") + '" data-wc2="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") +
       (WL.act === "song" ? '<label class="small"><input type="checkbox" id="wlS"' + (WL.showScore ? " checked" : "") + '> 顯示對錯</label>' : "") + '<label class="small"><input type="checkbox" id="wlN"' + (WL.seatOnly ? " checked" : "") + '> 只顯示座號</label>' +
       '<button class="btn sec" id="wlX">✕</button></div></div>' +
@@ -1365,12 +1595,13 @@ async function renderWall(){
     $("#wlN").onchange = function(){ WL.seatOnly = this.checked; draw(); };
     $("#wlX").onclick = function(){ location.hash = "#scores"; };
     $$("[data-ti]").forEach(function(t){ t.onclick = function(){ const s = studs[Number(t.dataset.ti)], a = s.attempts[s.attempts.length - 1];
+      if (WL.act === "poets") { $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns"><h2 style="flex:1;margin:0">' + nm(s) + ' 的江上知音</h2><button class="btn sec" id="wzX">✕ 關閉</button></div>' + pDetailHtml(a.ans) + '</div></div>'; $("#wzX").onclick = function(){ $("#modal").innerHTML = ""; }; return; }
       if (WL.act === "film") { premiere(a.ans, (WL.seatOnly ? s.seat + " 號" : s.cls + " 班 " + s.seat + " 號 " + s.name)); return; }
       if (WL.act === "explore") { $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns"><h2 style="flex:1;margin:0">' + nm(s) + ' 的 W 心情</h2><button class="btn sec" id="wzX">✕ 關閉</button></div>' + wChartSvg({ans:a.ans || {}, fb:{items:{}}}) + '</div></div>'; $("#wzX").onclick = function(){ cancelAnimationFrame(wAnim); $("#modal").innerHTML = ""; }; startBoat(); } }; });
   };
   await draw(); WL.timer = setInterval(function(){ if (!$("#modal").innerHTML) draw(); }, 20000);
 }
-function TN2(act){ return act === "explore" ? WTOTAL : act === "film" ? FTOTAL : TOTAL; }
+function TN2(act){ return act === "explore" ? WTOTAL : act === "film" ? FTOTAL : act === "poets" ? PTOTAL : TOTAL; }
 function wMini(a){
   let svg = wChartSvg({ans:a.ans || {}, fb:null}, {mini:true});
   svg = svg.replace(/ id="w(Svg|Path|Boat)"/g, "").replace(/ data-wd="[^"]*"/g, "");
@@ -1448,10 +1679,11 @@ async function renderReportPage(){
 /* ===== 成績頁（老師） ===== */
 let T = {pw:ssGet("song_pw"), data:null, cls:"", thr:null, seatF:"", onlyFlag:false, act:"song"};
 function graded(act){ return (act || T.act) === "song"; }
-function TI(){ return T.act === "explore" ? WCARDS : T.act === "film" ? FITEMS : ITEMS; }
-function TN(){ return T.act === "explore" ? WTOTAL : T.act === "film" ? FTOTAL : TOTAL; }
-function tLabel(it){ return T.act === "explore" ? it.ic + it.t : T.act === "film" ? (it.no + 1) + "." + it.word.slice(0, 6) : CIRC[it.no] + it.word; }
+function TI(){ return T.act === "explore" ? WCARDS : T.act === "film" ? FITEMS : T.act === "poets" ? POETS.map(function(p){ return {id:p.id, word:p.n, ic:"🖌️", no:p.no}; }) : ITEMS; }
+function TN(){ return T.act === "explore" ? WTOTAL : T.act === "film" ? FTOTAL : T.act === "poets" ? PTOTAL : TOTAL; }
+function tLabel(it){ return T.act === "explore" ? it.ic + it.t : T.act === "film" ? (it.no + 1) + "." + it.word.slice(0, 6) : T.act === "poets" ? it.word : CIRC[it.no] + it.word; }
 function tAns(a){
+  if (T.act === "poets") return a ? (pFeelTxt(a) || "—") + "｜線索：" + (a.gw || "—") + "｜心境字詞：" + (a.mw || "—") + "｜" + (a.why || "") : "（空白）";
   if (T.act === "film") { if (!a) return "（空白）"; const g = GROUPS.filter(function(z){ return z.id === a; })[0]; return g ? g.t : String(a); }
   if (T.act !== "explore") return ansStr(a); return a ? "階段" + NUMS[a.slot - 1] + "／" + (a.y > 0 ? "+" : "") + a.y : "（空白）"; }
 async function loadList(){
@@ -1494,7 +1726,7 @@ function drawScores(){
   if (teacher) {
     h += '<div class="card noprint"><div class="btns"><button class="btn amber" id="pvBtn">👩‍🏫 預覽學生頁面</button><button class="btn amber" id="vwBtn">👀 看學生頁面</button><button class="btn" id="wlBtn">🧱 作品牆</button><button class="btn" id="ckBtn">📋 題目檢查頁</button><button class="btn" id="scrBtn">📺 開啟大屏</button><button class="btn sec" id="rf">🔄 重新整理</button></div></div>';
   }
-  h += '<div class="card noprint"><div class="btns"><b>活動：</b><button class="btn ' + (T.act === "song" ? "" : "sec") + '" data-act2="song">活動一 文白對照</button><button class="btn ' + (T.act === "explore" ? "" : "sec") + '" data-act2="explore">活動二 W 心情</button><button class="btn ' + (T.act === "film" ? "" : "sec") + '" data-act2="film">活動三 富春江微電影</button></div></div>';
+  h += '<div class="card noprint"><div class="btns"><b>活動：</b><button class="btn ' + (T.act === "song" ? "" : "sec") + '" data-act2="song">活動一 文白對照</button><button class="btn ' + (T.act === "explore" ? "" : "sec") + '" data-act2="explore">活動二 W 心情</button><button class="btn ' + (T.act === "film" ? "" : "sec") + '" data-act2="film">活動三 富春江微電影</button><button class="btn ' + (T.act === "poets" ? "" : "sec") + '" data-act2="poets">活動四 江上知音</button></div></div>';
   h += '<div class="card"><div class="btns"><b>班級：</b>' + CLASSES.map(function(c){ return '<button class="btn ' + (c === T.cls ? "" : "sec") + '" data-cls="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") + '</div>';
   h += '<h2>排行榜（每人取最高分）</h2><div class="scroll"><table><tr><th>名次</th><th>座號</th><th>姓名</th><th>最高答對</th>' + (teacher ? '<th>交卷次數</th><th>最後作答時間</th><th>疑似亂答</th><th>疑似分心</th>' : "") + '</tr>' +
     board.map(function(b, i){ return '<tr><td>' + (i + 1) + '</td><td>' + b.seat + '</td><td>' + esc(b.name) + '</td><td>' + (!graded() ? "✅ 已送出" : b.best + ' / ' + b.total) + '</td>' +
@@ -1532,6 +1764,17 @@ function drawScores(){
           const top = Object.keys(tags).sort(function(p, q){ return tags[q] - tags[p]; }).slice(0, 2).map(function(k){ return k + "×" + tags[k]; }).join("、");
           const vs = {}; lat.forEach(function(a){ const v = a["v" + x]; if (v) vs[v] = (vs[v] || 0) + 1; });
           return '<tr><td><img src="' + frImg(x) + '" style="width:80px;border-radius:4px;vertical-align:middle"> ' + x + '</td>' + GROUPS.map(function(g){ const n = cnt("g" + x, g.id); return '<td>' + (n || "") + '</td>'; }).join("") + '<td>' + esc(top) + '</td><td>' + esc(Object.keys(vs).map(function(k){ return k + "×" + vs[k]; }).join("、")) + '</td></tr>'; }).join("") + '</table></div></div>';
+    } else if (T.act === "poets") {
+      const ns = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
+      const lat = ns.map(function(s){ return s.attempts[s.attempts.length - 1].ans || {}; });
+      const topW = function(id, k){ const c = {}; lat.forEach(function(a){ String((a[id] || {})[k] || "").split("、").filter(Boolean).forEach(function(w){ c[w] = (c[w] || 0) + 1; }); });
+        return Object.keys(c).sort(function(p, q){ return c[q] - c[p]; }).slice(0, 4).map(function(w){ return w + "×" + c[w]; }).join("、"); };
+      h += '<div class="card"><h2>🧭 全班的心境判斷（' + esc(T.cls) + ' 班，' + lat.length + ' 人，不評分）</h2><div class="scroll"><table><tr><th>文人</th>' + PFEELS.map(function(f){ return '<th>' + f.ic + f.t + '</th>'; }).join("") + '<th>最常圈的富春江線索</th><th>最常圈的心境字詞</th></tr>' +
+        POETS.map(function(p){ return '<tr><td><img src="' + pImg(p.id) + '" style="height:56px;vertical-align:middle"> ' + p.n + '</td>' + PFEELS.map(function(f){ const n = lat.filter(function(a){ return ((a[p.id] || {}).feel || []).indexOf(f.id) >= 0; }).length; return '<td>' + (n || "") + '</td>'; }).join("") +
+          '<td>' + esc(topW(p.id, "gw")) + '</td><td>' + esc(topW(p.id, "mw")) + '</td></tr>'; }).join("") + '</table></div>' +
+        '<p class="small">同一位文人，大家判斷不同時，正好可以請學生用圈的字詞說說理由。</p></div>' +
+        '<div class="card"><h2>📝 總結牆（' + esc(T.cls) + ' 班，最近一次）</h2>' + (ns.length ? ns.map(function(s){ const a = s.attempts[s.attempts.length - 1].ans || {};
+          return '<div class="q"><b>' + s.seat + ' ' + esc(s.name) + '</b>　<span class="small">' + POETS.map(function(p){ return p.n + (pFeelTxt(a[p.id]) ? "：" + pFeelTxt(a[p.id]) : ""); }).join("　") + '</span><br>' + esc(a.refl || "") + '</div>'; }).join("") : "還沒有資料") + '</div>';
     } else {
     const rate = (d.rate[T.cls] || {}).item || {};
     const latest = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).map(function(s){ return s.attempts[s.attempts.length - 1]; });
@@ -1582,7 +1825,7 @@ function drawScores(){
   $("#cpy").onclick = function(){
     const rows = attemptsFlat().filter(function(x){ return x.s.cls === T.cls; });
     const txt = [["完成時間","班級","座號","姓名","第幾次","答對","用時(秒)","提醒","專注指數","離開次數","離開秒數","發呆秒數","貼上次數"].concat(TI().map(function(it){ return tLabel(it); })).join("\t")]
-      .concat(rows.map(function(x){ return [x.a.t, x.s.cls, x.s.seat, x.s.name, x.a.n, x.a.score, x.a.sec, isFlag(x.a) ? (x.a.flag || "用時短") : ""].concat(focusCols(x.a.focus)).concat(TI().map(function(it){ return (x.a.ok[it.id] ? "✓" : "✗") + tAns(x.a.ans[it.id]); })).map(function(v){ v = String(v).replace(/[\t\n]/g, " "); return /^[=+\-@]/.test(v) ? "'" + v : v; }).join("\t"); })).join("\n");
+      .concat(rows.map(function(x){ return [x.a.t, x.s.cls, x.s.seat, x.s.name, x.a.n, x.a.score, x.a.sec, isFlag(x.a) ? (x.a.flag || "用時短") : ""].concat(focusCols(x.a.focus)).concat(TI().map(function(it){ return (graded() ? (x.a.ok[it.id] ? "✓" : "✗") : "") + tAns(x.a.ans[it.id]); })).map(function(v){ v = String(v).replace(/[\t\n]/g, " "); return /^[=+\-@]/.test(v) ? "'" + v : v; }).join("\t"); })).join("\n");
     try { navigator.clipboard.writeText(txt); toast("已複製，可直接貼到 Excel"); } catch(e){ prompt("請複製：", txt); }
   };
   $$("[data-del]").forEach(function(b){ b.onclick = async function(){
@@ -1605,9 +1848,9 @@ function drawScores(){
     const rows = attemptsFlat().filter(function(x){ return x.s.cls === T.cls; });
     const head = ["完成時間","班級","座號","姓名","第幾次","答對","總題數","用時(秒)","疑似亂答","專注指數","離開次數","離開秒數","發呆秒數","貼上次數"].concat(TI().map(function(it){ return tLabel(it); }));
     const lines = [head.map(csvCell).join(",")].concat(rows.map(function(x){ return [x.a.t, x.s.cls, x.s.seat, x.s.name, x.a.n, x.a.score, TN(), x.a.sec, isFlag(x.a) ? (x.a.flag || "用時短") : ""].concat(focusCols(x.a.focus))
-      .concat(TI().map(function(it){ return (x.a.ok[it.id] ? "✓ " : "✗ ") + tAns(x.a.ans[it.id]); })).map(csvCell).join(","); }));
+      .concat(TI().map(function(it){ return (graded() ? (x.a.ok[it.id] ? "✓ " : "✗ ") : "") + tAns(x.a.ans[it.id]); })).map(csvCell).join(","); }));
     const blob = new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv"}); const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "與宋元思書" + (T.act === "explore" ? "W心情_" : T.act === "film" ? "微電影_" : "文白對照_") + T.cls + ".csv"; a.click();
+    a.href = URL.createObjectURL(blob); a.download = "與宋元思書" + (T.act === "explore" ? "W心情_" : T.act === "film" ? "微電影_" : T.act === "poets" ? "江上知音_" : "文白對照_") + T.cls + ".csv"; a.click();
   };
   $("#imp").onclick = async function(){
     const code = (prompt("貼上學生的成績碼（SONG: 開頭）") || "").trim(); if (!code) return;
@@ -1622,6 +1865,11 @@ function drawScores(){
   };
 }
 function showReportModal(s, a){
+  if (T.act === "poets") {
+    $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns noprint"><button class="btn sec" id="rmX">✕ 關閉</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
+      '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜江上知音（第 ' + a.n + ' 次送出）</h2>' + pDetailHtml(a.ans) + '</div></div>';
+    $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; return;
+  }
   if (T.act === "film") {
     const an = a.ans || {};
     $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns noprint"><button class="btn sec" id="rmX">✕ 關閉</button><button class="btn amber" id="rmPlay">🎬 首映</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
@@ -1709,12 +1957,12 @@ async function renderScreen(){
     if (T.act !== "song") {
       const fs = (d.board || []).filter(function(b){ return b.cls === cls; });
       $("#app").style.maxWidth = "none";
-      $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1>⛵ 吳均的富春江漫遊・' + (T.act === "film" ? "富春江微電影" : "W 心情") + '・全班進度</h1><div class="btns">' + CLASSES.map(function(c){ return '<button class="btn ' + (c === cls ? "" : "sec") + '" data-c="' + esc(c) + '" style="font-size:26px">' + esc(c) + '</button>'; }).join("") +
+      $("#app").innerHTML = '<div class="scr"><div class="btns" style="justify-content:space-between"><h1>⛵ 吳均的富春江漫遊・' + (T.act === "poets" ? "江上知音" : T.act === "film" ? "富春江微電影" : "W 心情") + '・全班進度</h1><div class="btns">' + CLASSES.map(function(c){ return '<button class="btn ' + (c === cls ? "" : "sec") + '" data-c="' + esc(c) + '" style="font-size:26px">' + esc(c) + '</button>'; }).join("") +
         '<button class="btn sec" id="scrA" style="font-size:22px">切換活動</button><button class="btn sec" id="scrX" style="font-size:22px">✕</button></div></div>' +
-        '<div class="row3"><div class="card"><div class="lbl">已送出作品</div><div class="big">' + fs.length + '</div></div><div class="card" style="grid-column:span 2"><div class="lbl">' + (T.act === "film" ? "🎬 已完成的導演" : "📈 已送出的同學") + '</div><p style="font-size:30px">' + (fs.map(function(b){ return b.seat + " 號"; }).join("　") || "等待第一部作品…") + '</p></div></div>' +
+        '<div class="row3"><div class="card"><div class="lbl">已送出作品</div><div class="big">' + fs.length + '</div></div><div class="card" style="grid-column:span 2"><div class="lbl">' + (T.act === "poets" ? "🛶 已送出的同學" : T.act === "film" ? "🎬 已完成的導演" : "📈 已送出的同學") + '</div><p style="font-size:30px">' + (fs.map(function(b){ return b.seat + " 號"; }).join("　") || "等待第一部作品…") + '</p></div></div>' +
         '<p class="lbl" style="text-align:center">作品內容請開「🧱 作品牆」・每 15 秒自動更新・' + hhmm() + '</p></div>';
       $$("[data-c]").forEach(function(b){ b.onclick = function(){ T.cls = b.dataset.c; draw(); }; });
-      $("#scrA").onclick = function(){ T.act = T.act === "explore" ? "film" : "song"; draw(); }; $("#scrX").onclick = function(){ location.hash = "#scores"; };
+      $("#scrA").onclick = function(){ T.act = T.act === "explore" ? "film" : T.act === "film" ? "poets" : "song"; draw(); }; $("#scrX").onclick = function(){ location.hash = "#scores"; };
       return;
     }
     const secR = isEx ? [] : SECS.map(function(s, i){ const its = ITEMS.filter(function(x){ return x.sec === i; }); const v = its.map(function(x){ return rate[x.id] || 0; }); return Math.round(v.reduce(function(a, b){ return a + b; }, 0) / its.length); });
@@ -1736,7 +1984,7 @@ async function renderScreen(){
 
 /* ===== 啟動 ===== */
 /* 自動更新：發現 GitHub 上有新版就重新載入（避免瀏覽器一直用舊的暫存） */
-const BUILD = 25;
+const BUILD = 26;
 fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
   const v = parseInt(t, 10); const cur = new URLSearchParams(location.search).get("v");
   if (v > BUILD && String(v) !== cur) location.replace(location.pathname + "?v=" + v + location.hash);

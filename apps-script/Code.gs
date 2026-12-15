@@ -50,8 +50,12 @@ const F_IDS = F_FR.map(function (x) { return "g" + x; }).concat(F_FR.map(functio
 const SH_LOG3 = "微電影紀錄（老師看）";
 const LOG3_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾題", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"]
   .concat(F_IDS).concat(["片名", "開場旁白", "結尾（吳均口吻）"]);
-function actOf_(req) { return req && (req.act === "explore" || req.act === "film") ? req.act : "song"; }
-function idsOf_(act) { return act === "explore" ? W_IDS : act === "film" ? F_IDS : ITEM_IDS; }
+/* 活動四：江上知音（富春江歷代過客心靈群像），只蒐集想法、不評分 */
+const P_IDS = ["wu", "meng", "li", "du", "wei", "su"], P_NAMES = ["吳均", "孟浩然", "李白", "杜牧", "韋莊", "蘇軾"];
+const SH_LOG4 = "江上知音紀錄（老師看）";
+const LOG4_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"].concat(P_NAMES).concat(["總結"]);
+function actOf_(req) { return req && (req.act === "explore" || req.act === "film" || req.act === "poets") ? req.act : "song"; }
+function idsOf_(act) { return act === "explore" ? W_IDS : act === "film" ? F_IDS : act === "poets" ? P_IDS : ITEM_IDS; }
 function doGet() { return out_({ ok: true, app: "song-yuansi", time: new Date().toISOString() }); }
 
 function doPost(e) {
@@ -94,7 +98,7 @@ function safe_(s) { s = String(s == null ? "" : s); return /^[=+\-@]/.test(s) ? 
 function unsafe_(s) { return String(s == null ? "" : s).replace(/^'/, ""); }
 function clip_(s, n) { return String(s == null ? "" : s).slice(0, n); }
 function fmt_(d) { return Utilities.formatDate(d, "Asia/Taipei", "yyyy/MM/dd HH:mm:ss"); }
-function keyReady_(act) { return act === "explore" ? true : act === "film" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
+function keyReady_(act) { return act === "explore" || act === "film" || act === "poets" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
 
 function checkPw_(pw) {
   const c = CacheService.getScriptCache();
@@ -241,9 +245,22 @@ function cleanF_(raw) {
 /* 微電影只蒐集作品、不評分 */
 function gradeF_(ans) { return { ok: {}, correct: 0, total: 0, hints: {} }; }
 function refsF_() { return {}; }
-function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : act === "film" ? gradeF_(ans) : grade_(ans); }
-function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : act === "film" ? cleanF_(raw) : cleanAns_(raw); }
-function refsAct_(act) { return act === "explore" ? refsW_() : act === "film" ? refsF_() : refs_(); }
+const FEELS_ = ["turn", "sad", "grudge"];
+function cleanP_(raw) {
+  raw = raw || {}; const ans = {};
+  const idx = function (v) { return (Array.isArray(v) ? v : []).map(Number).filter(function (n) { return n >= 0 && n < 400 && Math.floor(n) === n; }).slice(0, 80); };
+  P_IDS.forEach(function (id) {
+    const x = raw[id] || {};
+    ans[id] = { geo: idx(x.geo), mood: idx(x.mood), gw: clip_(String(x.gw || ""), 120), mw: clip_(String(x.mw || ""), 120),
+      feel: (Array.isArray(x.feel) ? x.feel : []).filter(function (f) { return FEELS_.indexOf(f) >= 0; }).slice(0, 3), why: clip_(String(x.why || "").trim(), 200) };
+  });
+  ans.refl = clip_(String(raw.refl || "").trim(), 400);
+  return ans;
+}
+function gradeP_(ans) { return { ok: {}, correct: 0, total: 0, hints: {} }; }
+function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : act === "film" ? gradeF_(ans) : act === "poets" ? gradeP_(ans) : grade_(ans); }
+function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : act === "film" ? cleanF_(raw) : act === "poets" ? cleanP_(raw) : cleanAns_(raw); }
+function refsAct_(act) { return act === "explore" ? refsW_() : act === "film" ? refsF_() : act === "poets" ? {} : refs_(); }
 
 /* ---------- 資料列 ---------- */
 function rows_() {
@@ -316,7 +333,7 @@ function save_(req) {
   if (!teacher && r && r.tries >= maxTries) return { ok: false, error: "已經交了 " + r.tries + " 次（上限 " + maxTries + " 次），想再改請找老師" };
   const ans = cleanAct_(w.act, req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
   const g = gradeAct_(w.act, ans);
-  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : w.act === "film" ? (sec < 60 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
+  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : (w.act === "film" || w.act === "poets") ? (sec < 60 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
   const fc = focus_(req.focus);
   const now = new Date();
   const t = clip_(req.time, 25) || fmt_(now);
@@ -330,7 +347,11 @@ function save_(req) {
   r.attempts.push({ t: t, ts: now.getTime(), n: r.tries, sec: sec, score: g.correct, ans: ans, ok: g.ok, flag: flag, focus: fc });
   if (r.attempts.length > 20) r.attempts = r.attempts.slice(-20);
   writeRow_(r);
-  if (w.act === "film") sheet_(SH_LOG3, LOG3_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
+  const FN_ = { turn: "轉念", sad: "感傷", grudge: "怨念" };
+  if (w.act === "poets") sheet_(SH_LOG4, LOG4_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
+    .concat(P_IDS.map(function (id) { const x = ans[id]; return safe_("心境：" + (x.feel.map(function (f) { return FN_[f]; }).join("、") || "—") + "｜線索：" + (x.gw || "—") + "｜心境字詞：" + (x.mw || "—") + "｜原因：" + x.why); }))
+    .concat([safe_(ans.refl)]));
+  else if (w.act === "film") sheet_(SH_LOG3, LOG3_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(F_IDS.map(function (id) { return ans[id] || "（空白）"; })).concat([safe_(ans.title), safe_(ans.narr), safe_(ans.end)]));
   else if (w.act === "explore") sheet_(SH_LOG2, LOG2_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(W_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + (ans[id] ? "階段" + ans[id].slot + "／" + ans[id].y + "分" : "（空白）"); })).concat([safe_(ans.refl || "")]));
@@ -382,7 +403,7 @@ function list_(req) {
   if (teacher) {
     res.students = all.map(function (x) { return { cls: x.cls, seat: x.seat, name: x.name, best: x.best, tries: x.tries, attempts: x.attempts, upd: x.upd }; });
     res.refs = refsAct_(act);
-    res.key = act === "explore" ? W_KEY : act === "film" ? F_KEY : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
+    res.key = act === "explore" ? W_KEY : act === "film" ? F_KEY : act === "poets" ? {} : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
   } else if (req.password) res.loginError = "密碼錯誤（連錯 5 次會暫停 10 分鐘）";
   return res;
 }
