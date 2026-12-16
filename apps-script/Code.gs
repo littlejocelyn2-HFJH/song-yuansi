@@ -64,7 +64,7 @@ function doPost(e) {
   const a = req.action;
   const readOnly = { info: 1, login: 1, list: 1, me: 1, check: 1, draftLoad: 1, voiceLoad: 1 };
   const lock = LockService.getScriptLock();
-  if (!readOnly[a]) { if (!lock.tryLock(20000)) return out_({ ok: false, error: "系統忙碌，請再按一次" }); }
+  if (!readOnly[a]) { if (!lock.tryLock(28000)) return out_({ ok: false, error: "系統忙碌，請再按一次" }); }
   try {
     switch (a) {
       case "info": return out_({ ok: true, classes: CLASSES, keyReady: keyReady_("song"), keyReadyExplore: keyReady_("explore") });
@@ -281,7 +281,21 @@ function rows_() {
   }
   return list;
 }
-function find_(key) { const all = rows_(); for (let i = 0; i < all.length; i++) if (all[i].key === key) return all[i]; return null; }
+/* 加速：只讀第一欄找列，再讀那一列（全班同時送出時不會塞車） */
+function colA_(sh) { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(2, 1, n - 1, 1).getValues().map(function (x) { return String(x[0]); }); }
+function findRow_(sh, key, ck) {
+  const c = CacheService.getScriptCache(), hit = Number(c.get(ck + key));
+  if (hit > 1 && hit <= sh.getLastRow() && String(sh.getRange(hit, 1).getValue()) === key) return hit;
+  const a = colA_(sh); const i = a.indexOf(key); if (i < 0) return -1;
+  c.put(ck + key, String(i + 2), 21600); return i + 2;
+}
+function find_(key) {
+  const sh = sheet_(SH_DATA, DATA_HEAD); const row = findRow_(sh, key, "dr|"); if (row < 0) return null;
+  const v = sh.getRange(row, 1, 1, 8).getValues()[0];
+  let at = []; try { at = v[6] ? JSON.parse(v[6]) : []; } catch (x) { at = []; }
+  const kp = key.split("|");
+  return { row: row, key: key, act: kp[2] || "song", cls: String(v[1]), seat: Number(v[2]), name: unsafe_(v[3]), best: Number(v[4]) || 0, tries: Number(v[5]) || 0, attempts: at, upd: String(v[7] || "") };
+}
 function writeRow_(r) {
   const sh = sheet_(SH_DATA, DATA_HEAD);
   r.best = r.attempts.reduce(function (m, x) { return Math.max(m, x.score); }, 0);
@@ -291,11 +305,14 @@ function writeRow_(r) {
 /* ---------- 學生 ---------- */
 /* 同一個班級座號，第一次登記的姓名就綁定（三個活動、雲端草稿都算） */
 function nameOwner_(cls, seat) {
-  const r = rows_().filter(function (x) { return x.cls === cls && x.seat === seat; })[0];
-  if (r) return r.name;
-  const d = sheet_(SH_DRAFT, ["key", "姓名", "upd"]).getDataRange().getValues();
-  for (let i = 1; i < d.length; i++) if (String(d[i][0]).indexOf(cls + "|" + seat + "|") === 0) return unsafe_(d[i][1]);
-  return "";
+  const c = CacheService.getScriptCache(), ck = "own|" + cls + "|" + seat, hit = c.get(ck); if (hit) return hit;
+  let name = "";
+  const sh = sheet_(SH_DATA, DATA_HEAD), n = sh.getLastRow();
+  if (n > 1) { const v = sh.getRange(2, 2, n - 1, 3).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]) === cls && Number(v[i][1]) === seat) { name = unsafe_(v[i][2]); break; } }
+  if (!name) { const d = sheet_(SH_DRAFT, ["key", "姓名", "upd"]), m = d.getLastRow();
+    if (m > 1) { const v = d.getRange(2, 1, m - 1, 2).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]).indexOf(cls + "|" + seat + "|") === 0) { name = unsafe_(v[i][1]); break; } } }
+  if (name) c.put(ck, name, 21600);
+  return name;
 }
 function me_(req) {
   const w = who_(req); const r = find_(w.key); const st = settings_();
@@ -428,6 +445,7 @@ function delStudent_(req) {
   const r = find_(String(req.cls) + "|" + Number(req.seat) + (actOf_(req) === "song" ? "" : "|" + actOf_(req))); if (!r) return { ok: false, error: "找不到" };
   sheet_(SH_DATA, DATA_HEAD).deleteRow(r.row);
   delDraft_(function (k) { return k === r.cls + "|" + r.seat + "|" + r.act; });
+  CacheService.getScriptCache().remove("own|" + r.cls + "|" + r.seat);
   return { ok: true };
 }
 function clearClass_(req) {
@@ -437,12 +455,14 @@ function clearClass_(req) {
   delDraft_(function (k) { return k.indexOf(cls + "|") === 0; });
   const vs = sheet_(SH_VOICE, VOICE_HEAD); const vv = vs.getDataRange().getValues();
   for (let i = vv.length - 1; i >= 1; i--) if (String(vv[i][0]).indexOf(cls + "|") === 0) vs.deleteRow(i + 1);
+  const ks = []; for (let n = 1; n <= 60; n++) ks.push("own|" + cls + "|" + n); CacheService.getScriptCache().removeAll(ks);
   return { ok: true };
 }
 function delDraft_(test) {
-  const d = sheet_(SH_DRAFT, ["key", "姓名", "upd"]); const v = d.getDataRange().getValues();
-  for (let i = v.length - 1; i >= 1; i--) if (test(String(v[i][0]))) d.deleteRow(i + 1);
+  const d = sheet_(SH_DRAFT, ["key", "姓名", "upd"]); const v = colA_(d); const c = CacheService.getScriptCache();
+  for (let i = v.length - 1; i >= 0; i--) if (test(v[i])) { d.deleteRow(i + 2); c.remove("own|" + v[i].split("|").slice(0, 2).join("|")); }
 }
+
 
 /* ---------- 微電影旁白錄音（每段一列，base64 切段存） ---------- */
 const SH_VOICE = "旁白錄音", VOICE_HEAD = ["key", "姓名", "upd", "格式"];
@@ -455,8 +475,7 @@ function voiceSave_(req) {
   if (data && !/^[A-Za-z0-9+\/=]+$/.test(data)) return { ok: false, error: "錄音格式不正確" };
   const mime = /^audio\/[a-z0-9.;=, -]+$/i.test(String(req.mime || "")) ? clip_(String(req.mime), 60) : "audio/webm";
   const sh = sheet_(SH_VOICE, VOICE_HEAD); const key = w.cls + "|" + w.seat + "|" + id;
-  const v = sh.getDataRange().getValues(); let row = -1;
-  for (let i = 1; i < v.length; i++) if (v[i][0] === key) { row = i + 1; break; }
+  let row = colA_(sh).indexOf(key); if (row >= 0) row += 2;
   if (!data) { if (row > 0) sh.deleteRow(row); return { ok: true, deleted: true }; }
   const chunks = []; for (let i = 0; i < data.length; i += 45000) chunks.push("~" + data.slice(i, i + 45000));
   if (row > 0) sh.getRange(row, 1, 1, sh.getLastColumn()).clearContent(); else row = sh.getLastRow() + 1;
@@ -469,12 +488,13 @@ function voiceLoad_(req) {
   let cls, seat, name = null;
   if (teacher) { cls = String(req.cls || ""); seat = Number(req.seat); }
   else { const w = who_(req); cls = w.cls; seat = w.seat; name = w.name; }
-  const sh = sheet_(SH_VOICE, VOICE_HEAD); const v = sh.getDataRange().getValues(); const clips = {};
-  for (let i = 1; i < v.length; i++) {
-    const k = String(v[i][0]); if (k.indexOf(cls + "|" + seat + "|") !== 0) continue;
-    if (name !== null && unsafe_(v[i][1]) !== name) continue;
-    let s = ""; for (let j = 4; j < v[i].length; j++) { if (!v[i][j]) break; s += String(v[i][j]).replace(/^~/, ""); }
-    clips[k.split("|")[2]] = { mime: String(v[i][3] || "audio/webm"), data: s };
+  const sh = sheet_(SH_VOICE, VOICE_HEAD); const a = colA_(sh); const clips = {};
+  for (let i = 0; i < a.length; i++) {
+    const k = a[i]; if (k.indexOf(cls + "|" + seat + "|") !== 0) continue;
+    const r = sh.getRange(i + 2, 1, 1, sh.getLastColumn()).getValues()[0];
+    if (name !== null && unsafe_(r[1]) !== name) continue;
+    let s = ""; for (let j = 4; j < r.length; j++) { if (!r[j]) break; s += String(r[j]).replace(/^~/, ""); }
+    clips[k.split("|")[2]] = { mime: String(r[3] || "audio/webm"), data: s };
   }
   return { ok: true, clips: clips };
 }
@@ -486,24 +506,22 @@ function draftSave_(req) {
   const chunks = []; for (let i = 0; i < json.length; i += 45000) chunks.push("~" + json.slice(i, i + 45000));
   const upd = Number(req.upd) || Date.now(); const key = w.cls + "|" + w.seat + "|" + w.act;
   const owner = nameOwner_(w.cls, w.seat); if (owner && owner !== w.name) return { ok: false, error: "姓名不符" };
-  const v = sh.getDataRange().getValues(); let row = -1;
-  for (let i = 1; i < v.length; i++) if (v[i][0] === key) { row = i + 1; break; }
+  let row = findRow_(sh, key, "ft|");
   if (row > 0) {
-    if (unsafe_(v[row - 1][1]) !== w.name) return { ok: false, error: "姓名不符" };
-    if (Number(v[row - 1][2]) > upd) return { ok: true, skipped: true };
+    const h = sh.getRange(row, 1, 1, 3).getValues()[0];
+    if (unsafe_(h[1]) !== w.name) return { ok: false, error: "姓名不符" };
+    if (Number(h[2]) > upd) return { ok: true, skipped: true };
     sh.getRange(row, 1, 1, sh.getLastColumn()).clearContent();
-  } else row = sh.getLastRow() + 1;
+  } else { row = sh.getLastRow() + 1; CacheService.getScriptCache().put("ft|" + key, String(row), 21600); }
   if (sh.getMaxColumns() < 3 + chunks.length) sh.insertColumnsAfter(sh.getMaxColumns(), 3 + chunks.length - sh.getMaxColumns());
   sh.getRange(row, 1, 1, 3 + chunks.length).setValues([[key, safe_(w.name), upd].concat(chunks)]);
   return { ok: true, upd: upd };
 }
 function draftLoad_(req) {
   const w = who_(req); const sh = sheet_(SH_DRAFT, ["key", "姓名", "upd"]); const key = w.cls + "|" + w.seat + "|" + w.act;
-  const v = sh.getDataRange().getValues();
-  for (let i = 1; i < v.length; i++) if (v[i][0] === key) {
-    if (unsafe_(v[i][1]) !== w.name) return { ok: true, draft: null };
-    let s = ""; for (let j = 3; j < v[i].length; j++) { if (!v[i][j]) break; s += String(v[i][j]).replace(/^~/, ""); }
-    return { ok: true, upd: Number(v[i][2]), json: s };
-  }
-  return { ok: true, draft: null };
+  const row = findRow_(sh, key, "ft|"); if (row < 0) return { ok: true, draft: null };
+  const r = sh.getRange(row, 1, 1, sh.getLastColumn()).getValues()[0];
+  if (unsafe_(r[1]) !== w.name) return { ok: true, draft: null };
+  let s = ""; for (let j = 3; j < r.length; j++) { if (!r[j]) break; s += String(r[j]).replace(/^~/, ""); }
+  return { ok: true, upd: Number(r[2]), json: s };
 }

@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=27"></script>
+<script src="config.js?v=28"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -378,9 +378,17 @@ function ls(k, v){ try { if (v === undefined) { const x = localStorage.getItem(k
 function ssGet(k){ try { return sessionStorage.getItem(k) || ""; } catch(e){ return ""; } }
 function ssSet(k, v){ try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch(e){} }
 function csvCell(s){ s = String(s == null ? "" : s); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+/* 全班同時送出時，後端可能回「系統忙碌」：自動等一下再試，最多 3 次 */
 async function api(body){
+  for (let k = 0; ; k++) {
+    const r = await api1(body);
+    if (!(r && r.ok === false && /忙碌/.test(r.error || "")) || k >= 3) return r;
+    await new Promise(function(res){ setTimeout(res, 1500 + Math.random() * 3000 * (k + 1)); });
+  }
+}
+async function api1(body){
   if (!API) throw new Error("local");
-  const ctl = new AbortController(); const to = setTimeout(function(){ ctl.abort(); }, 25000);
+  const ctl = new AbortController(); const to = setTimeout(function(){ ctl.abort(); }, 40000);
   try {
     const r = await fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body), signal:ctl.signal});
     return await r.json();
@@ -431,7 +439,7 @@ async function cloudLoad(){
   } catch(e){ cloudPill("暫時連不到雲端，先用這台電腦的進度"); }
   cloudReady = true; const w2 = $("#work"); if (w2) w2.inert = false;
 }
-setInterval(cloudSave, 15000);
+setInterval(cloudSave, 25000 + Math.floor(Math.random() * 10000));
 document.addEventListener("visibilitychange", function(){ if (document.hidden) cloudSave(); });
 /* 專注紀錄：離開頁面、發呆（超過 60 秒沒動作）、貼上 */
 let lastAct = Date.now(), leaveAt = 0;
@@ -820,7 +828,7 @@ async function exCloudLoad(){
     cloudPill(r && r.ok ? "☁️ 雲端已連線" : ""); } catch(e){ cloudPill("暫時連不到雲端，先用這台電腦的進度"); }
   exCloudReady = true; const w2 = $("#work"); if (w2) w2.inert = false;
 }
-setInterval(exCloudSave, 15000);
+setInterval(exCloudSave, 25000 + Math.floor(Math.random() * 10000));
 document.addEventListener("visibilitychange", function(){ if (document.hidden) exCloudSave(); });
 
 function wChartSvg(ex, opts){
@@ -2188,7 +2196,7 @@ async function renderScreen(){
 
 /* ===== 啟動 ===== */
 /* 自動更新：發現 GitHub 上有新版就重新載入（避免瀏覽器一直用舊的暫存） */
-const BUILD = 27;
+const BUILD = 28;
 fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
   const v = parseInt(t, 10); const cur = new URLSearchParams(location.search).get("v");
   if (v > BUILD && String(v) !== cur) location.replace(location.pathname + "?v=" + v + location.hash);
