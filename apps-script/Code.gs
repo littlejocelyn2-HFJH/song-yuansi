@@ -54,8 +54,15 @@ const LOG3_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾�
 const P_IDS = ["wu", "meng", "li", "du", "wei", "su"], P_NAMES = ["吳均", "孟浩然", "李白", "杜牧", "韋莊", "蘇軾"];
 const SH_LOG4 = "江上知音紀錄（老師看）";
 const LOG4_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"].concat(P_NAMES).concat(["總結"]);
-function actOf_(req) { return req && (req.act === "explore" || req.act === "film" || req.act === "poets") ? req.act : "song"; }
-function idsOf_(act) { return act === "explore" ? W_IDS : act === "film" ? F_IDS : act === "poets" ? P_IDS : ITEM_IDS; }
+/* 後測一：吳均〈與顧章書〉——景物歸類計分（答案只放在這裡）；心境、回溯式問卷只蒐集 */
+const T1_IDS = ["k1", "k2", "k3", "k4", "k5", "k6"], T1_WORDS = ["森壁爭霞", "蟬吟鶴唳", "深溪蓄翠", "孤峰限日", "水響猿啼", "幽岫含雲"];
+const T1_KEY = {};
+const SEL_IDS = ["q1", "q2", "q3", "q4", "q5"];
+const SH_LOG5 = "後測紀錄（老師看）";
+const LOG5_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "景物得分", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"].concat(T1_WORDS)
+  .concat(["心境", "心境字詞", "理由"]).concat(SEL_IDS.reduce(function (o, q, k) { return o.concat(["問卷" + (k + 1) + "以前", "問卷" + (k + 1) + "現在"]); }, [])).concat(["想一想"]);
+function actOf_(req) { return req && (req.act === "explore" || req.act === "film" || req.act === "poets" || req.act === "post1") ? req.act : "song"; }
+function idsOf_(act) { return act === "explore" ? W_IDS : act === "film" ? F_IDS : act === "poets" ? P_IDS : act === "post1" ? T1_IDS : ITEM_IDS; }
 function doGet() { return out_({ ok: true, app: "song-yuansi", time: new Date().toISOString() }); }
 
 function doPost(e) {
@@ -100,7 +107,7 @@ function safe_(s) { s = String(s == null ? "" : s); return /^[=+\-@]/.test(s) ? 
 function unsafe_(s) { return String(s == null ? "" : s).replace(/^'/, ""); }
 function clip_(s, n) { return String(s == null ? "" : s).slice(0, n); }
 function fmt_(d) { return Utilities.formatDate(d, "Asia/Taipei", "yyyy/MM/dd HH:mm:ss"); }
-function keyReady_(act) { return act === "explore" || act === "film" || act === "poets" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
+function keyReady_(act) { return act === "post1" ? Object.keys(T1_KEY).length === T1_IDS.length : act === "explore" || act === "film" || act === "poets" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
 
 function checkPw_(pw) {
   const c = CacheService.getScriptCache();
@@ -265,9 +272,20 @@ function cleanP_(raw) {
   return ans;
 }
 function gradeP_(ans) { return { ok: {}, correct: 0, total: 0, hints: {} }; }
-function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : act === "film" ? gradeF_(ans) : act === "poets" ? gradeP_(ans) : grade_(ans); }
-function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : act === "film" ? cleanF_(raw) : act === "poets" ? cleanP_(raw) : cleanAns_(raw); }
-function refsAct_(act) { return act === "explore" ? refsW_() : act === "film" ? refsF_() : act === "poets" ? {} : refs_(); }
+function cleanT1_(raw) {
+  raw = raw || {}; const ans = {}; const CATS = ["mount", "water", "sound"];
+  T1_IDS.forEach(function (id) { if (CATS.indexOf(raw[id]) >= 0) ans[id] = raw[id]; });
+  ans.feel = (Array.isArray(raw.feel) ? raw.feel : []).filter(function (f) { return FEELS_.indexOf(f) >= 0; }).slice(0, 3);
+  ans.mood = (Array.isArray(raw.mood) ? raw.mood : []).map(Number).filter(function (n) { return n >= 0 && n < 200 && Math.floor(n) === n; }).slice(0, 80);
+  ans.mw = clip_(String(raw.mw || ""), 120); ans.why = clip_(String(raw.why || "").trim(), 300); ans.open = clip_(String(raw.open || "").trim(), 300);
+  ans.sel = {}; const s0 = raw.sel || {};
+  SEL_IDS.forEach(function (q) { const v = Array.isArray(s0[q]) ? s0[q] : []; const a = Math.round(Number(v[0])), b = Math.round(Number(v[1])); if (a >= 1 && a <= 5 && b >= 1 && b <= 5) ans.sel[q] = [a, b]; });
+  return ans;
+}
+function gradeT1_(ans) { const ok = {}; let c = 0; T1_IDS.forEach(function (id) { ok[id] = ans[id] === T1_KEY[id] ? 1 : 0; c += ok[id]; }); return { ok: ok, correct: c, total: T1_IDS.length, hints: {} }; }
+function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : act === "film" ? gradeF_(ans) : act === "poets" ? gradeP_(ans) : act === "post1" ? gradeT1_(ans) : grade_(ans); }
+function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : act === "film" ? cleanF_(raw) : act === "poets" ? cleanP_(raw) : act === "post1" ? cleanT1_(raw) : cleanAns_(raw); }
+function refsAct_(act) { return act === "explore" ? refsW_() : act === "film" ? refsF_() : act === "poets" || act === "post1" ? {} : refs_(); }
 
 /* ---------- 資料列 ---------- */
 function rows_() {
@@ -354,10 +372,11 @@ function save_(req) {
       return { ok: true, reflOnly: true, correct: g0.correct, total: g0.total, items: g0.ok, hints: g0.hints, tries: r.tries, maxTries: maxTries, best: r.best, t: last.t, reflT: last.reflT };
     }
   }
+  if (!teacher && w.act === "post1" && r && r.tries >= 1) return { ok: false, error: "後測只能送出一次，如果需要重做請找老師" };
   if (!teacher && r && r.tries >= maxTries) return { ok: false, error: "已經交了 " + r.tries + " 次（上限 " + maxTries + " 次），想再改請找老師" };
   const ans = cleanAct_(w.act, req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
   const g = gradeAct_(w.act, ans);
-  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : (w.act === "film" || w.act === "poets") ? (sec < 60 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
+  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : (w.act === "film" || w.act === "poets") ? (sec < 60 ? "用時 " + sec + " 秒" : "") : w.act === "post1" ? (sec < 150 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
   const fc = focus_(req.focus);
   const now = new Date();
   const t = clip_(req.time, 25) || fmt_(now);
@@ -372,7 +391,11 @@ function save_(req) {
   if (r.attempts.length > 20) r.attempts = r.attempts.slice(-20);
   writeRow_(r);
   const FN_ = { turn: "轉念", sad: "感傷", grudge: "怨念" };
-  if (w.act === "poets") sheet_(SH_LOG4, LOG4_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
+  if (w.act === "post1") sheet_(SH_LOG5, LOG5_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
+    .concat(T1_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + ({ mount: "奇山", water: "異水", sound: "聲音" }[ans[id]] || "（空白）"); }))
+    .concat([ans.feel.map(function (f) { return FN_[f]; }).join("、"), safe_(ans.mw), safe_(ans.why)])
+    .concat(SEL_IDS.reduce(function (o, q) { const v = ans.sel[q] || ["", ""]; return o.concat([v[0], v[1]]); }, [])).concat([safe_(ans.open)]));
+  else if (w.act === "poets") sheet_(SH_LOG4, LOG4_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(P_IDS.map(function (id) { const x = ans[id]; return safe_("心境：" + (x.feel.map(function (f) { return FN_[f]; }).join("、") || "—") + "｜線索：" + (x.gw || "—") + "｜心境字詞：" + (x.mw || "—") + "｜原因：" + x.why); }))
     .concat([safe_(ans.refl)]));
   else if (w.act === "film") sheet_(SH_LOG3, LOG3_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
@@ -427,7 +450,7 @@ function list_(req) {
   if (teacher) {
     res.students = all.map(function (x) { return { cls: x.cls, seat: x.seat, name: x.name, best: x.best, tries: x.tries, attempts: x.attempts, upd: x.upd }; });
     res.refs = refsAct_(act);
-    res.key = act === "explore" ? W_KEY : act === "film" ? F_KEY : act === "poets" ? {} : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
+    res.key = act === "explore" ? W_KEY : act === "film" ? F_KEY : act === "poets" ? {} : act === "post1" ? T1_KEY : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
   } else if (req.password) res.loginError = "密碼錯誤（連錯 5 次會暫停 10 分鐘）";
   return res;
 }
