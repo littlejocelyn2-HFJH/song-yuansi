@@ -54,21 +54,14 @@ const LOG3_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "對幾�
 const P_IDS = ["wu", "meng", "li", "du", "wei", "su"], P_NAMES = ["吳均", "孟浩然", "李白", "杜牧", "韋莊", "蘇軾"];
 const SH_LOG4 = "江上知音紀錄（老師看）";
 const LOG4_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"].concat(P_NAMES).concat(["總結"]);
-/* 後測一：吳均〈與顧章書〉——景物歸類計分（答案只放在這裡）；心境、回溯式問卷只蒐集 */
-const T1_IDS = ["k1", "k2", "k3", "k4", "k5", "k6"], T1_WORDS = ["森壁爭霞", "蟬吟鶴唳", "深溪蓄翠", "孤峰限日", "水響猿啼", "幽岫含雲"];
-const T1_KEY = {};
-const SEL_IDS = ["q1", "q2", "q3", "q4", "q5"];
-const SH_LOG5 = "後測紀錄（老師看）";
-const LOG5_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "景物得分", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"].concat(T1_WORDS)
-  .concat(["心境", "心境字詞", "理由"]).concat(SEL_IDS.reduce(function (o, q, k) { return o.concat(["問卷" + (k + 1) + "以前", "問卷" + (k + 1) + "現在"]); }, [])).concat(["想一想"]);
-/* 後測二（延後後測，平行卷）：吳均〈與施從事書〉——景物歸類計分；其他只蒐集；老師在教師區打開「開放後測二」學生才能交 */
-const T2_IDS = ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"], T2_WORDS = ["絕壁干天", "歸飛之鳥", "清川萬轉", "秋露為霜", "企水之猿", "孤峰入漢", "春羅被逕", "綠嶂百重"];
-const T2_KEY = {};
-const SH_LOG6 = "後測二紀錄（老師看）";
-const LOG6_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "景物得分", "總數", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數"].concat(T2_WORDS)
-  .concat(["心境", "心境字詞", "理由", "風雨如晦看法", "風雨如晦說明"]).concat(SEL_IDS.map(function (q, k) { return "問卷" + (k + 1) + "現在"; })).concat(["想一想"]);
+/* 後測一〈與顧章書〉、後測二〈與施從事書〉：吳均寫信給朋友是為了抒發還是分享？只蒐集想法、不評分。
+   後測二要老師在教師區打開「開放後測二」學生才能交 */
+const T_IDS = [];
+const PURPOSE_ = { vent: "抒發", share: "分享", both: "兩者都有" };
+const SH_LOG5 = "後測一紀錄（老師看）", SH_LOG6 = "後測二紀錄（老師看）";
+const LOGT_HEAD = ["時間", "班級", "座號", "姓名", "第幾次", "用時(秒)", "疑似亂答", "專注指數", "離開次數", "離開秒數", "發呆秒數", "貼上次數", "寫信的原因", "圈的字詞", "理由"];
 function actOf_(req) { return req && ["explore", "film", "poets", "post1", "post2"].indexOf(req.act) >= 0 ? req.act : "song"; }
-function idsOf_(act) { return act === "explore" ? W_IDS : act === "film" ? F_IDS : act === "poets" ? P_IDS : act === "post1" ? T1_IDS : act === "post2" ? T2_IDS : ITEM_IDS; }
+function idsOf_(act) { return act === "explore" ? W_IDS : act === "film" ? F_IDS : act === "poets" ? P_IDS : act === "post1" || act === "post2" ? T_IDS : ITEM_IDS; }
 function doGet() { return out_({ ok: true, app: "song-yuansi", time: new Date().toISOString() }); }
 
 function doPost(e) {
@@ -113,7 +106,7 @@ function safe_(s) { s = String(s == null ? "" : s); return /^[=+\-@]/.test(s) ? 
 function unsafe_(s) { return String(s == null ? "" : s).replace(/^'/, ""); }
 function clip_(s, n) { return String(s == null ? "" : s).slice(0, n); }
 function fmt_(d) { return Utilities.formatDate(d, "Asia/Taipei", "yyyy/MM/dd HH:mm:ss"); }
-function keyReady_(act) { return act === "post2" ? Object.keys(T2_KEY).length === T2_IDS.length : act === "post1" ? Object.keys(T1_KEY).length === T1_IDS.length : act === "explore" || act === "film" || act === "poets" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
+function keyReady_(act) { return act === "post1" || act === "post2" || act === "explore" || act === "film" || act === "poets" ? true : Object.keys(ANSWER_KEY).length >= ITEM_IDS.length; }
 
 function checkPw_(pw) {
   const c = CacheService.getScriptCache();
@@ -278,31 +271,16 @@ function cleanP_(raw) {
   return ans;
 }
 function gradeP_(ans) { return { ok: {}, correct: 0, total: 0, hints: {} }; }
-function cleanT1_(raw) {
-  raw = raw || {}; const ans = {}; const CATS = ["mount", "water", "sound"];
-  T1_IDS.forEach(function (id) { if (CATS.indexOf(raw[id]) >= 0) ans[id] = raw[id]; });
-  ans.feel = (Array.isArray(raw.feel) ? raw.feel : []).filter(function (f) { return FEELS_.indexOf(f) >= 0; }).slice(0, 3);
-  ans.mood = (Array.isArray(raw.mood) ? raw.mood : []).map(Number).filter(function (n) { return n >= 0 && n < 200 && Math.floor(n) === n; }).slice(0, 80);
-  ans.mw = clip_(String(raw.mw || ""), 120); ans.why = clip_(String(raw.why || "").trim(), 300); ans.open = clip_(String(raw.open || "").trim(), 300);
-  ans.sel = {}; const s0 = raw.sel || {};
-  SEL_IDS.forEach(function (q) { const v = Array.isArray(s0[q]) ? s0[q] : []; const a = Math.round(Number(v[0])), b = Math.round(Number(v[1])); if (a >= 1 && a <= 5 && b >= 1 && b <= 5) ans.sel[q] = [a, b]; });
-  return ans;
-}
-function cleanT2_(raw) {
-  raw = raw || {}; const ans = {}; const CATS = ["mount", "water", "animal", "season"];
-  T2_IDS.forEach(function (id) { if (CATS.indexOf(raw[id]) >= 0) ans[id] = raw[id]; });
-  ans.feel = (Array.isArray(raw.feel) ? raw.feel : []).filter(function (f) { return FEELS_.indexOf(f) >= 0; }).slice(0, 3);
+function cleanT_(raw) {
+  raw = raw || {}; const ans = {};
+  ans.purpose = PURPOSE_[raw.purpose] ? raw.purpose : "";
   ans.mood = (Array.isArray(raw.mood) ? raw.mood : []).map(Number).filter(function (n) { return n >= 0 && n < 200 && Math.floor(n) === n; }).slice(0, 80);
   ans.mw = clip_(String(raw.mw || ""), 120); ans.why = clip_(String(raw.why || "").trim(), 300);
-  ans.deep = ["scene", "meaning", "both"].indexOf(raw.deep) >= 0 ? raw.deep : ""; ans.dwhy = clip_(String(raw.dwhy || "").trim(), 300); ans.open = clip_(String(raw.open || "").trim(), 300);
-  ans.sel = {}; const s0 = raw.sel || {};
-  SEL_IDS.forEach(function (q) { const n = Math.round(Number(s0[q])); if (n >= 1 && n <= 5) ans.sel[q] = n; });
   return ans;
 }
-function gradeT2_(ans) { const ok = {}; let c = 0; T2_IDS.forEach(function (id) { ok[id] = ans[id] === T2_KEY[id] ? 1 : 0; c += ok[id]; }); return { ok: ok, correct: c, total: T2_IDS.length, hints: {} }; }
-function gradeT1_(ans) { const ok = {}; let c = 0; T1_IDS.forEach(function (id) { ok[id] = ans[id] === T1_KEY[id] ? 1 : 0; c += ok[id]; }); return { ok: ok, correct: c, total: T1_IDS.length, hints: {} }; }
-function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : act === "film" ? gradeF_(ans) : act === "poets" ? gradeP_(ans) : act === "post1" ? gradeT1_(ans) : act === "post2" ? gradeT2_(ans) : grade_(ans); }
-function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : act === "film" ? cleanF_(raw) : act === "poets" ? cleanP_(raw) : act === "post1" ? cleanT1_(raw) : act === "post2" ? cleanT2_(raw) : cleanAns_(raw); }
+function gradeT_(ans) { return { ok: {}, correct: 0, total: 0, hints: {} }; }
+function gradeAct_(act, ans) { return act === "explore" ? gradeW_(ans) : act === "film" ? gradeF_(ans) : act === "poets" ? gradeP_(ans) : act === "post1" || act === "post2" ? gradeT_(ans) : grade_(ans); }
+function cleanAct_(act, raw) { return act === "explore" ? cleanW_(raw) : act === "film" ? cleanF_(raw) : act === "poets" ? cleanP_(raw) : act === "post1" || act === "post2" ? cleanT_(raw) : cleanAns_(raw); }
 function refsAct_(act) { return act === "explore" ? refsW_() : act === "film" ? refsF_() : act === "poets" || act === "post1" || act === "post2" ? {} : refs_(); }
 
 /* ---------- 資料列 ---------- */
@@ -395,7 +373,7 @@ function save_(req) {
   if (!teacher && r && r.tries >= maxTries) return { ok: false, error: "已經交了 " + r.tries + " 次（上限 " + maxTries + " 次），想再改請找老師" };
   const ans = cleanAct_(w.act, req.answers); const sec = Math.max(0, Math.min(36000, Math.round(Number(req.sec) || 0)));
   const g = gradeAct_(w.act, ans);
-  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : (w.act === "film" || w.act === "poets") ? (sec < 60 ? "用時 " + sec + " 秒" : "") : (w.act === "post1" || w.act === "post2") ? (sec < 150 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
+  const flag = w.act === "explore" ? suspiciousW_(ans, sec, g) : (w.act === "film" || w.act === "poets") ? (sec < 60 ? "用時 " + sec + " 秒" : "") : (w.act === "post1" || w.act === "post2") ? (sec < 60 ? "用時 " + sec + " 秒" : "") : suspicious_(ans, sec, g, Number(st.minSec) || 90);
   const fc = focus_(req.focus);
   const now = new Date();
   const t = clip_(req.time, 25) || fmt_(now);
@@ -410,14 +388,8 @@ function save_(req) {
   if (r.attempts.length > 20) r.attempts = r.attempts.slice(-20);
   writeRow_(r);
   const FN_ = { turn: "轉念", sad: "感傷", grudge: "怨念" };
-  if (w.act === "post2") sheet_(SH_LOG6, LOG6_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
-    .concat(T2_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + ({ mount: "山", water: "水", animal: "動物", season: "季節天候" }[ans[id]] || "（空白）"); }))
-    .concat([ans.feel.map(function (f) { return FN_[f]; }).join("、"), safe_(ans.mw), safe_(ans.why), { scene: "只是寫景", meaning: "借句表達心意", both: "兩者都有" }[ans.deep] || "", safe_(ans.dwhy)])
-    .concat(SEL_IDS.map(function (q) { return ans.sel[q] || ""; })).concat([safe_(ans.open)]));
-  else if (w.act === "post1") sheet_(SH_LOG5, LOG5_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, g.correct, g.total, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
-    .concat(T1_IDS.map(function (id) { return (g.ok[id] ? "✓ " : "✗ ") + ({ mount: "奇山", water: "異水", sound: "聲音" }[ans[id]] || "（空白）"); }))
-    .concat([ans.feel.map(function (f) { return FN_[f]; }).join("、"), safe_(ans.mw), safe_(ans.why)])
-    .concat(SEL_IDS.reduce(function (o, q) { const v = ans.sel[q] || ["", ""]; return o.concat([v[0], v[1]]); }, [])).concat([safe_(ans.open)]));
+  if (w.act === "post1" || w.act === "post2") sheet_(w.act === "post1" ? SH_LOG5 : SH_LOG6, LOGT_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste,
+    PURPOSE_[ans.purpose] || "", safe_(ans.mw), safe_(ans.why)]);
   else if (w.act === "poets") sheet_(SH_LOG4, LOG4_HEAD).appendRow([t, w.cls, w.seat, safe_(w.name), r.tries, sec, flag, fc.idx, fc.leaveN, fc.leaveSec, fc.idleSec, fc.paste]
     .concat(P_IDS.map(function (id) { const x = ans[id]; return safe_("心境：" + (x.feel.map(function (f) { return FN_[f]; }).join("、") || "—") + "｜線索：" + (x.gw || "—") + "｜心境字詞：" + (x.mw || "—") + "｜原因：" + x.why); }))
     .concat([safe_(ans.refl)]));
@@ -473,7 +445,7 @@ function list_(req) {
   if (teacher) {
     res.students = all.map(function (x) { return { cls: x.cls, seat: x.seat, name: x.name, best: x.best, tries: x.tries, attempts: x.attempts, upd: x.upd }; });
     res.refs = refsAct_(act);
-    res.key = act === "explore" ? W_KEY : act === "film" ? F_KEY : act === "poets" ? {} : act === "post1" ? T1_KEY : act === "post2" ? T2_KEY : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
+    res.key = act === "explore" ? W_KEY : act === "film" ? F_KEY : act === "poets" ? {} : act === "post1" || act === "post2" ? {} : ANSWER_KEY; /* 題目檢查頁用：關鍵詞、提示、參考答案 */
   } else if (req.password) res.loginError = "密碼錯誤（連錯 5 次會暫停 10 分鐘）";
   return res;
 }

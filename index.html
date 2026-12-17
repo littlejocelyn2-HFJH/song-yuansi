@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=33"></script>
+<script src="config.js?v=34"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -560,8 +560,8 @@ function renderHome(){
     card("活動三", "🎬", "富春江微電影", ["跟著小船從富陽到桐廬", "把句子放進鏡頭：整理奇山、異水", "心境特寫＋導演旁白，最後首映"], "go3b", btn(DE.film && DE.film.done, fN)) +
     card("活動四", "🛶", "江上知音", ["富春江歷代過客的心靈群像", "點一位文人：讀處境、讀作品（原文白話對照）", "圈出富春江線索和心境，看他們如何轉念、感傷或怨念"], "go4b", btn(DE.poets && DE.poets.done, pN)) +
     '</div>' +
-    '<div class="card" style="border:2px dashed var(--main)"><h2 style="margin-top:0">📝 後測：吳均〈與顧章書〉</h2><p>老師說開始再做。約 10 分鐘，<b>只能送出一次</b>。' + (DE.post && DE.post.done ? "　✅ 已送出" : "") + '</p><div class="btns"><button class="btn" id="go5">' + (DE.post && DE.post.done ? "查看我的後測" : "開始後測") + '</button></div></div>' +
-    ((INFO && INFO.post2Open) || (DE.post2 && DE.post2.done) ? '<div class="card" style="border:2px dashed var(--main)"><h2 style="margin-top:0">📝 後測二：吳均〈與施從事書〉</h2><p>約 10 分鐘，<b>只能送出一次</b>。' + (DE.post2 && DE.post2.done ? "　✅ 已送出" : "") + '</p><div class="btns"><button class="btn" id="go6">' + (DE.post2 && DE.post2.done ? "查看我的後測二" : "開始後測二") + '</button></div></div>' : "") +
+    '<div class="card" style="border:2px dashed var(--main)"><h2 style="margin-top:0">📝 後測一：吳均〈與顧章書〉</h2><p>老師說開始再做。約 8 分鐘，<b>只能送出一次</b>。' + (DE.post && DE.post.done ? "　✅ 已送出" : "") + '</p><div class="btns"><button class="btn" id="go5">' + (DE.post && DE.post.done ? "查看我的後測" : "開始後測") + '</button></div></div>' +
+    ((INFO && INFO.post2Open) || (DE.post2 && DE.post2.done) ? '<div class="card" style="border:2px dashed var(--main)"><h2 style="margin-top:0">📝 後測二：吳均〈與施從事書〉</h2><p>約 8 分鐘，<b>只能送出一次</b>。' + (DE.post2 && DE.post2.done ? "　✅ 已送出" : "") + '</p><div class="btns"><button class="btn" id="go6">' + (DE.post2 && DE.post2.done ? "查看我的後測二" : "開始後測二") + '</button></div></div>' : "") +
     '<div class="card"><h2>活動一怎麼做</h2><ol class="steps-help">' +
     '<li>每一段都把<b>原文</b>和<b>語譯</b>並排放好，原文裡畫線、標號的句子就是題目。</li>' +
     '<li>在語譯上點這句白話的<b>第一個字</b>和<b>最後一個字</b>（或按住拖曳），框好的白話會自動放進格子。</li>' +
@@ -906,7 +906,7 @@ function renderExplore(){
         : '<button class="btn" id="wSend"' + (placedAll ? "" : "") + '>' + (ex.done ? "✅ 修改好了，再送出一次" : "✅ 送出") + '</button><p class="status" id="wMsg">' + (placedAll ? "" : "五張卡都放上去才能送出") + '</p>') + '</div>';
   }
   $("#app").innerHTML = (PV ? '<p class="small">' + (PV.view ? "👀 正在看「" + esc(PV.view) + "」最近一次送出的作答（唯讀，改動不會存檔）。" : "👩‍🏫 這是學生看到的畫面；預覽不會交出、不會存檔。") + '</p>' : '<div class="btns noprint" style="margin-top:10px"><button class="btn sec" onclick="location.hash=\'#\'">🏠 回主畫面</button></div>') +
-    '<p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:8px 0 0">' + (stage === 4 ? "後測二" : stage === 3 ? "後測" : stage === 2 ? "活動四" : stage === 1 ? "活動三" : "活動二") + '</p><h1 style="margin-top:0">' + (stage === 4 ? "📝 後測二：〈與施從事書〉" : stage === 3 ? "📝 後測：〈與顧章書〉" : stage === 2 ? "🛶 江上知音" : stage === 1 ? "🎬 富春江微電影" : "📈 W 心情") + '</h1>' + tabs + '<div class="paper" id="work">' + body + '</div>';
+    '<p class="sub" style="font-family:var(--sans);color:var(--main);font-weight:900;margin:8px 0 0">' + (stage === 4 ? "後測二" : stage === 3 ? "後測一" : stage === 2 ? "活動四" : stage === 1 ? "活動三" : "活動二") + '</p><h1 style="margin-top:0">' + (stage === 4 ? "📝 後測二：〈與施從事書〉" : stage === 3 ? "📝 後測一：〈與顧章書〉" : stage === 2 ? "🛶 江上知音" : stage === 1 ? "🎬 富春江微電影" : "📈 W 心情") + '</h1>' + tabs + '<div class="paper" id="work">' + body + '</div>';
   $$("[data-st]").forEach(function(b){ b.onclick = function(){ ex.stage = Number(b.dataset.st); touchEx(); renderExplore(); }; });
   const send = $("#wSend"); if (send) send.onclick = wSubmit;
   if (stage === 1) bindFilm(); else if (stage === 2) bindPoets(); else if (stage === 3) bindPost(); else if (stage === 4) bindPost2(); else { bindW(ex); startBoat(); bindRefl(ex); }
@@ -1434,18 +1434,7 @@ function pDetailHtml(ans){
     return '<tr><td><img src="' + pImg(p.id) + '" style="height:60px;vertical-align:middle"> ' + p.n + '</td><td>' + esc(pFeelTxt(x) || "—") + '</td><td>' + esc(x.gw || "—") + '</td><td>' + esc(x.mw || "—") + '</td><td>' + esc(x.why || "—") + '</td></tr>'; }).join("") + '</table>' +
     '<h3>📝 總結</h3><p>' + esc(ans.refl || "（還沒寫）") + '</p>';
 }
-/* ===================== 後測一：吳均〈與顧章書〉（景物歸類計分；心境、問卷只蒐集） ===================== */
-const PT_TEXT = "僕去月謝病，還覓薜蘿。梅溪之西，有石門山者，森壁爭霞，孤峰限日；幽岫含雲，深溪蓄翠。蟬吟鶴唳，水響猿啼。英英相雜，綿綿成韻。既素重幽居，遂葺宇其上。幸富菊花，偏饒竹實。山谷所資，於斯已辦。仁智所樂，豈徒語哉！";
-const PT_NOTES = [["僕", "我（謙稱）"], ["去月", "上個月"], ["謝病", "以生病為理由辭去官職"], ["薜蘿", "兩種植物，借指隱士住的地方"], ["岫", "山洞"], ["英英", "聲音美好的樣子"],
-  ["素", "向來"], ["幽居", "隱居"], ["葺宇", "修建房屋"], ["饒", "多"], ["資", "需要的東西"], ["辦", "齊備"], ["仁智所樂", "《論語》：「仁者樂山，智者樂水。」"]];
-const PT_ITEMS = [{id:"k1", w:"森壁爭霞"}, {id:"k2", w:"蟬吟鶴唳"}, {id:"k3", w:"深溪蓄翠"}, {id:"k4", w:"孤峰限日"}, {id:"k5", w:"水響猿啼"}, {id:"k6", w:"幽岫含雲"}];
-const PT_CATS = [{id:"mount", t:"⛰️ 奇山"}, {id:"water", t:"💧 異水"}, {id:"sound", t:"🎵 聲音"}];
-const PT_SEL = [{id:"q1", t:"遇到挫折時，我能說出自己的心情是正向還是負向、有多強烈。"},
-  {id:"q2", t:"我知道就算處境沒有改變，心情還是有機會改變。"},
-  {id:"q3", t:"遇到挫折時，我能想到至少一種讓心情回升的方法（例如走走、找朋友聊、換個角度想）。"},
-  {id:"q4", t:"讀古文時，我能從景物和用字看出作者的心情。"},
-  {id:"q5", t:"我能理解別人面對同樣的事情，可能有和我不同的心情。"}];
-const PT_TOTAL = PT_ITEMS.length;
+/* ===================== 後測一、二：吳均寫給朋友的書信——寫信是為了抒發，還是分享？（不計分，只蒐集想法） ===================== */
 /* 防湊字：重複同一個字、內容重複太多、只有標點、整段照抄 */
 function fillerCheck(txt, srcs){
   const t = String(txt || "").trim(), core = t.replace(/[\s，。、；：！？「」『』（）()…,.;:!?~\-—_]/g, "");
@@ -1457,217 +1446,109 @@ function fillerCheck(txt, srcs){
   for (let i = 0; i + 12 <= core.length; i++) if (src.indexOf(core.slice(i, i + 12)) >= 0) return "看起來是照抄題目或課文，請用自己的話說明。";
   return "";
 }
-function PT(){
-  const e = EX(); if (!e.post) e.post = {ans:{}, mood:[], feel:[], why:"", sel:{}, open:"", done:false, fb:null, sec:0, focus:null};
-  const p = e.post; p.ans = p.ans || {}; p.mood = p.mood || []; p.feel = p.feel || []; p.sel = p.sel || {}; return p;
-}
-function ptWords(idx){ const fake = {lines:[[PT_TEXT, ""]]}; return pWords(fake, idx); }
-function ptMissing(p){
-  const m = [];
-  const nk = PT_ITEMS.filter(function(it){ return !p.ans[it.id]; }).length; if (nk) m.push("一、還有 " + nk + " 個詞沒有分類");
-  if (!p.feel.length) m.push("二、選心境"); if (!p.mood.length) m.push("二、在原文圈出心境字詞");
-  if ((p.why || "").trim().length < 20) m.push("二、理由至少 20 字");
-  const ns = PT_SEL.filter(function(q){ const v = p.sel[q.id] || []; return !(v[0] && v[1]); }).length; if (ns) m.push("三、還有 " + ns + " 題沒有勾完（以前、現在都要勾）");
-  if ((p.open || "").trim().length < 15) m.push("四、至少寫 15 字");
-  return m;
-}
-function renderPost(){
-  const p = PT(), lock = p.done && !PV;
+const PTEST = {
+  post1:{key:"post", stage:3, route:"#post", no:"後測一", title:"吳均〈與顧章書〉", friend:"顧章",
+    intro:"這是吳均寫給朋友顧章的一封信（課本沒有教過）。",
+    text:"僕去月謝病，還覓薜蘿。梅溪之西，有石門山者，森壁爭霞，孤峰限日；幽岫含雲，深溪蓄翠。蟬吟鶴唳，水響猿啼。英英相雜，綿綿成韻。既素重幽居，遂葺宇其上。幸富菊花，偏饒竹實。山谷所資，於斯已辦。仁智所樂，豈徒語哉！",
+    notes:[["僕", "我（謙稱）"], ["去月", "上個月"], ["謝病", "以生病為理由辭去官職"], ["薜蘿", "兩種植物，借指隱士住的地方"], ["岫", "山洞"], ["英英", "聲音美好的樣子"],
+      ["素", "向來"], ["幽居", "隱居"], ["葺宇", "修建房屋"], ["饒", "多"], ["資", "需要的東西"], ["辦", "齊備"], ["仁智所樂", "《論語》：「仁者樂山，智者樂水。」"]], hint:""},
+  post2:{key:"post2", stage:4, route:"#post2", no:"後測二", title:"吳均〈與施從事書〉", friend:"施從事",
+    intro:"這是吳均寫給朋友施從事（姓施，擔任「從事」這個官）的一封信。",
+    text:"故鄣縣東三十五里，有青山，絕壁干天，孤峰入漢。綠嶂百重，清川萬轉。歸飛之鳥，千翼競來；企水之猿，百臂相接。秋露為霜，春羅被逕。風雨如晦，雞鳴不已。信足蕩累頤物，悟衷散賞。",
+    notes:[["故鄣縣", "地名，在今浙江"], ["干", "衝、觸"], ["漢", "銀河"], ["嶂", "像屏障一樣的山"], ["企", "踮起腳、伸長身子"], ["春羅", "春天的藤蘿"], ["被逕", "覆蓋小路"],
+      ["晦", "昏暗"], ["信", "確實"], ["蕩累", "洗去煩累"], ["頤物", "怡養性情"], ["悟衷散賞", "領悟內心的真意，盡情欣賞"]],
+    hint:"「風雨如晦，雞鳴不已」出自《詩經》：「風雨如晦，雞鳴不已。既見君子，云胡不喜？」（風雨交加、天色昏暗，雞還是不停地啼叫；見到了君子，怎麼會不高興呢？）"}
+};
+const PURPOSES = [{id:"vent", ic:"💭", t:"抒發", d:"說出自己的心情、想法或志向"}, {id:"share", ic:"🎁", t:"分享", d:"把看到的美景、生活告訴朋友"}, {id:"both", ic:"🤝", t:"兩者都有", d:""}];
+const PT_TOTAL = 0, P2_TOTAL = 0;
+function purTxt(id){ const p = PURPOSES.filter(function(x){ return x.id === id; })[0]; return p ? p.ic + p.t : "—"; }
+function TST(act){ const c = PTEST[act], e = EX(); if (!e[c.key] || e[c.key].purpose === undefined) e[c.key] = {purpose:"", mood:[], why:"", done:false, fb:null, sec:0, focus:null}; const p = e[c.key]; p.mood = p.mood || []; return p; }
+function PT(){ return TST("post1"); }
+function P2(){ return TST("post2"); }
+function tstWords(act, idx){ return pWords({lines:[[PTEST[act].text, ""]]}, idx); }
+function tstOpen(act){ return act === "post1" || !!(INFO && INFO.post2Open) || !!PV; }
+function renderTest(act){
+  const c = PTEST[act], p = TST(act), lock = p.done && !PV;
+  if (!tstOpen(act) && !p.done) return '<div class="card"><h2>📝 ' + c.no + '還沒開放</h2><p>等老師說開始，再回來做。</p></div>';
   let off = 0;
-  const orig = Array.from(PT_TEXT).map(function(ch){ const i = off++; if (PUNCT.test(ch)) return '<span class="pp">' + ch + '</span>';
+  const orig = Array.from(c.text).map(function(ch){ const i = off++; if (PUNCT.test(ch)) return '<span class="pp">' + ch + '</span>';
     return '<span class="pc' + (p.mood.indexOf(i) >= 0 ? " m" : "") + '" data-tc="' + i + '">' + ch + '</span>'; }).join("");
-  let h = '<h2 class="sec">後測：吳均〈與顧章書〉</h2>' +
-    '<div class="how">這是一篇課本沒有的文章，也是吳均寫給朋友的信。<b>大約 10 分鐘</b>，做完四個部分後按「✅ 送出」。<b>只能送出一次</b>，送出前請檢查。</div>' +
+  let h = '<h2 class="sec">' + c.no + '：' + c.title + '</h2>' +
+    '<div class="how">' + c.intro + '讀完後回答三個小問題。<b>大約 8 分鐘</b>，<b>只能送出一次</b>，送出前請檢查。</div>' +
     '<div class="card" style="background:#fffdf6"><div class="porig" id="ptText" style="font-size:27px;line-height:2.1">' + orig + '</div>' +
-    '<p class="small" style="margin-top:8px">【注釋】' + PT_NOTES.map(function(n){ return "<b>" + n[0] + "</b>：" + esc(n[1]); }).join("　") + '</p></div>';
-  h += '<h3>一、景物歸類</h3><p>下面這些句子，寫的是山、水，還是聲音？每一句選一個。</p>' +
-    PT_ITEMS.map(function(it){ return '<div class="ptrow"><span class="ptw">' + it.w + '</span>' + PT_CATS.map(function(c){ return '<button class="mood' + (p.ans[it.id] === c.id ? " on" : "") + '" data-pk="' + it.id + '" data-pv="' + c.id + '">' + c.t + '</button>'; }).join("") + '</div>'; }).join("");
-  h += '<h3>二、吳均的心境</h3><div class="q"><p class="stem">1. 吳均寫這封信時，心境比較接近哪一種？（可以多選）</p><div class="moods">' +
-    PFEELS.map(function(f){ return '<button class="mood' + (p.feel.indexOf(f.id) >= 0 ? " on" : "") + '" data-tf="' + f.id + '">' + f.ic + ' ' + f.t + '<span class="small">（' + f.d + '）</span></button>'; }).join("") + '</div>' +
-    '<p class="stem" style="margin-top:12px">2. 在上面的原文裡，<b>點字圈出</b>最能看出他心境的字詞（可以按住滑過去，再點一次取消）。</p><p class="pwords"><span class="tg m">💭 你圈的</span> <span id="ptMw">' + esc(ptWords(p.mood).join("、") || "（還沒圈）") + '</span></p>' +
-    '<p class="stem">3. 為什麼？用你圈的字詞，<b>用自己的話</b>說明（至少 20 字）。</p><textarea id="ptWhy" maxlength="300" rows="3" placeholder="這題沒有標準答案，寫下你的想法">' + esc(p.why) + '</textarea><p class="small" id="ptWhyN">' + p.why.length + ' 字</p></div>';
-  h += '<h3>三、我的改變</h3><p class="small">沒有對錯，請照真實的感受勾選。每一題先想「上這個單元<b>以前</b>的我」，再想「<b>現在</b>的我」。1＝完全不像我，5＝非常像我。</p>' +
-    PT_SEL.map(function(q, k){ const v = p.sel[q.id] || [];
-      return '<div class="q"><p class="stem">' + (k + 1) + '. ' + esc(q.t) + '</p>' + ["以前的我", "現在的我"].map(function(lb, w){
-        return '<div class="ptsel"><span class="ptl">' + lb + '</span>' + [1, 2, 3, 4, 5].map(function(n){ return '<button class="mood' + (v[w] === n ? " on" : "") + '" data-ts="' + q.id + '" data-tw="' + w + '" data-tn="' + n + '">' + n + '</button>'; }).join("") + '</div>'; }).join("") + '</div>'; }).join("");
-  h += '<h3>四、想一想</h3><div class="q"><p class="stem">這個單元的四個活動裡，哪一個最讓你有感覺？它讓你對「挫折與情緒」有什麼新的想法？（至少 15 字）</p>' +
-    '<textarea id="ptOpen" maxlength="300" rows="3" placeholder="這題沒有標準答案，寫下你的想法">' + esc(p.open) + '</textarea><p class="small" id="ptOpenN">' + p.open.length + ' 字</p></div>';
-  if (p.fb && !p.fb.code) h += '<div class="card"><p class="ok" style="font-size:26px">' + (p.fb.local ? "🎉 已存在這台電腦（本機模式）" : "🎉 後測已送出！老師收到了（" + esc(String(p.fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p><p>謝謝你認真作答。</p></div>';
+    '<p class="small" style="margin-top:8px">【注釋】' + c.notes.map(function(n){ return "<b>" + n[0] + "</b>：" + esc(n[1]); }).join("　") + '</p>' +
+    (c.hint ? '<p class="small">【線索】' + esc(c.hint) + '</p>' : "") + '</div>';
+  h += '<div class="q"><p class="stem">1. 吳均寫這封信給朋友' + c.friend + '，你覺得主要是為了什麼？</p><div class="moods">' +
+    PURPOSES.map(function(f){ return '<button class="mood' + (p.purpose === f.id ? " on" : "") + '" data-pu="' + f.id + '">' + f.ic + ' ' + f.t + (f.d ? '<span class="small">（' + f.d + '）</span>' : "") + '</button>'; }).join("") + '</div></div>' +
+    '<div class="q"><p class="stem">2. 在上面的原文裡，<b>點字圈出</b>讓你這樣判斷的字詞（可以按住滑過去，再點一次取消）。</p><p class="pwords"><span class="tg m">💭 你圈的</span> <span id="ptMw">' + esc(tstWords(act, p.mood).join("、") || "（還沒圈）") + '</span></p></div>' +
+    '<div class="q"><p class="stem">3. 為什麼？用你圈的字詞，<b>用自己的話</b>說明（至少 20 字）。</p><textarea id="ptWhy" maxlength="300" rows="4" placeholder="這題沒有標準答案，寫下你的想法">' + esc(p.why) + '</textarea><p class="small" id="ptWhyN">' + p.why.length + ' 字</p></div>';
+  if (p.fb && !p.fb.code) h += '<div class="card"><p class="ok" style="font-size:26px">' + (p.fb.local ? "🎉 已存在這台電腦（本機模式）" : "🎉 " + c.no + "已送出！老師收到了（" + esc(String(p.fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p><p>謝謝你認真作答。</p></div>';
   if (p.fb && p.fb.code) h += '<div class="card"><p class="err">送出失敗，請再按一次「送出」。</p><p>一直送不出去，請複製「成績碼」傳給老師：</p><textarea readonly style="min-height:80px;font-size:16px">' + esc(p.fb.code) + '</textarea></div>';
-  h += '<div class="submitbox">' + (lock ? '<p class="ok">✅ 你已經送出後測了。</p>' : '<button class="btn" id="ptSend">✅ 送出（只能一次）</button>') +
-    '<p class="status" id="ptMsg">' + (PV ? (PV.view ? "檢視模式，不會送出。" : "學生會看到可以按的送出鈕；預覽模式不會交出。") : lock ? "" : "四個部分都完成再送出；看到「已送出」才算完成。") + '</p></div>';
+  h += '<div class="submitbox">' + (lock ? '<p class="ok">✅ 你已經送出' + c.no + '了。</p>' : '<button class="btn" id="ptSend">✅ 送出（只能一次）</button>') +
+    '<p class="status" id="ptMsg">' + (PV ? (PV.view ? "檢視模式，不會送出。" : "學生會看到可以按的送出鈕；預覽模式不會交出。") : lock ? "" : "三題都完成再送出；看到「已送出」才算完成。") + '</p></div>';
   return h;
 }
-function bindPost(){
-  const p = PT();
-  if ((p.done && !PV) || (PV && PV.view)) { const w = $("#work"); if (w) w.querySelectorAll("button,textarea").forEach(function(b){ if (b.id !== "ptSend") b.disabled = true; }); return; }
-  $$("[data-pk]").forEach(function(b){ b.onclick = function(){ p.ans[b.dataset.pk] = b.dataset.pv; $$('[data-pk="' + b.dataset.pk + '"]').forEach(function(x){ x.classList.toggle("on", x === b); }); touchEx(); }; });
-  $$("[data-tf]").forEach(function(b){ b.onclick = function(){ const f = b.dataset.tf, k = p.feel.indexOf(f); if (k >= 0) p.feel.splice(k, 1); else p.feel.push(f); b.classList.toggle("on"); touchEx(); }; });
-  $$("[data-ts]").forEach(function(b){ b.onclick = function(){ const q = b.dataset.ts, w = Number(b.dataset.tw), v = p.sel[q] || (p.sel[q] = [0, 0]); v[w] = Number(b.dataset.tn);
-    $$('[data-ts="' + q + '"][data-tw="' + w + '"]').forEach(function(x){ x.classList.toggle("on", x === b); }); touchEx(); }; });
-  const box = $("#ptText"); let paint = null;
-  const ap = function(el, add){ const i = Number(el.dataset.tc); p.mood = p.mood.filter(function(x){ return x !== i; }); if (add) p.mood.push(i); el.className = "pc" + (add ? " m" : ""); $("#ptMw").textContent = ptWords(p.mood).join("、") || "（還沒圈）"; };
-  box.addEventListener("pointerdown", function(e){ const el = e.target.closest("[data-tc]"); if (!el) return; e.preventDefault(); paint = {add:p.mood.indexOf(Number(el.dataset.tc)) < 0}; ap(el, paint.add); });
-  box.addEventListener("pointermove", function(e){ if (!paint) return; const el = document.elementFromPoint(e.clientX, e.clientY); const c = el && el.closest && el.closest("[data-tc]"); if (c && box.contains(c)) ap(c, paint.add); });
-  const stop = function(){ if (paint) { paint = null; touchEx(); } }; box.addEventListener("pointerup", stop); box.addEventListener("pointerleave", stop);
-  $("#ptWhy").oninput = function(){ p.why = this.value.slice(0, 300); $("#ptWhyN").textContent = p.why.length + " 字"; touchEx(); };
-  $("#ptOpen").oninput = function(){ p.open = this.value.slice(0, 300); $("#ptOpenN").textContent = p.open.length + " 字"; touchEx(); };
-  const s = $("#ptSend"); if (s) s.onclick = ptSubmit;
-}
-async function ptSubmit(){
-  const p = PT(), msg = $("#ptMsg");
-  if (PV) { msg.textContent = PV.view ? "檢視模式，不會送出。" : "預覽模式不會交出。"; return; }
-  const miss = ptMissing(p); if (miss.length) { msg.innerHTML = '<span class="err">還差：' + miss.join("；") + '</span>'; return; }
-  const srcs = [PT_TEXT].concat(PT_NOTES.map(function(n){ return n[1]; })).concat(PT_SEL.map(function(q){ return q.t; }));
-  const e1 = fillerCheck(p.why, srcs); if (e1) { msg.innerHTML = '<span class="err">二、理由：' + e1 + '</span>'; $("#ptWhy").focus(); return; }
-  const e2 = fillerCheck(p.open, srcs); if (e2) { msg.innerHTML = '<span class="err">四、想一想：' + e2 + '</span>'; $("#ptOpen").focus(); return; }
-  if (!confirm("後測只能送出一次，確定要送出了嗎？")) return;
-  const btn = $("#ptSend"); btn.disabled = true; btn.textContent = "送出中…";
-  const t = stamp(), answers = Object.assign({}, p.ans, {feel:p.feel.slice(), mood:p.mood.slice(), mw:ptWords(p.mood).join("、"), why:p.why.trim(), sel:p.sel, open:p.open.trim()});
-  if (!API) { p.fb = {local:true, t:t}; p.done = true; touchEx(); renderExplore(); return; }
-  try {
-    const r = await api({action:"save", act:"post1", cls:who.cls, seat:who.seat, name:who.name, answers:answers, sec:p.sec || 0, time:t, focus:F()});
-    if (!r.ok) { btn.disabled = false; btn.textContent = "✅ 送出（只能一次）"; msg.innerHTML = '<span class="err">' + esc(r.error || "送出失敗，請再按一次「送出」") + '</span>'; return; }
-    p.fb = {t:r.t || t}; p.done = true; p.focus = {leaveN:0, leaveSec:0, idleSec:0, paste:0}; touchEx(); exCloudSave(); renderExplore();
-  } catch(e){
-    p.fb = {code:"SONG:" + btoa(unescape(encodeURIComponent(JSON.stringify({act:"post1", cls:who.cls, seat:who.seat, name:who.name, answers:answers, sec:p.sec || 0, time:t}))))};
-    ls(eKey(), DE); renderExplore();
-  }
-}
-function ptFromAns(a){
-  a = a || {}; const p = {ans:{}, mood:(a.mood || []).slice(), feel:(a.feel || []).slice(), why:a.why || "", sel:JSON.parse(JSON.stringify(a.sel || {})), open:a.open || "", done:true, fb:null, sec:0};
-  PT_ITEMS.forEach(function(it){ if (a[it.id]) p.ans[it.id] = a[it.id]; }); return p;
-}
-function ptCatName(id){ const c = PT_CATS.filter(function(x){ return x.id === id; })[0]; return c ? c.t : "—"; }
-function ptDetailHtml(a, ok){
-  a = a || {}; ok = ok || {};
-  return '<h3>一、景物歸類</h3><p>' + PT_ITEMS.map(function(it){ return it.w + "→" + ptCatName(a[it.id]) + (it.id in ok ? (ok[it.id] ? " ✓" : " ✗") : ""); }).join("　") + '</p>' +
-    '<h3>二、心境</h3><p>' + esc(pFeelTxt(a) || "—") + '｜圈的字詞：' + esc(a.mw || "—") + '</p><p>' + esc(a.why || "") + '</p>' +
-    '<h3>三、我的改變（以前 → 現在）</h3><table><tr><th>題目</th><th>以前</th><th>現在</th></tr>' + PT_SEL.map(function(q){ const v = (a.sel || {})[q.id] || []; return '<tr><td>' + esc(q.t) + '</td><td>' + (v[0] || "—") + '</td><td>' + (v[1] || "—") + '</td></tr>'; }).join("") + '</table>' +
-    '<h3>四、想一想</h3><p>' + esc(a.open || "—") + '</p>';
-}
-
-/* 老師端：CSV／作答紀錄每一欄 */
-const PT_COLS = PT_ITEMS.map(function(it){ return {id:it.id, word:it.w}; }).concat([{id:"feel", word:"心境"}, {id:"mw", word:"心境字詞"}, {id:"why", word:"理由"}])
-  .concat(PT_SEL.reduce(function(o, q, k){ return o.concat([{id:"s_" + q.id + "_0", word:"問卷" + (k + 1) + "以前"}, {id:"s_" + q.id + "_1", word:"問卷" + (k + 1) + "現在"}]); }, [])).concat([{id:"open", word:"想一想"}]);
-function ptCell(it, a){
-  a = a || {}; const m = /^s_(q\d)_(\d)$/.exec(it.id);
-  if (m) return String(((a.sel || {})[m[1]] || [])[Number(m[2])] || "");
-  if (it.id === "feel") return pFeelTxt(a) || "—"; if (it.id === "mw" || it.id === "why" || it.id === "open") return a[it.id] || "";
-  return ptCatName(a[it.id]);
-}
-/* ===================== 後測二（延後後測，平行卷）：吳均〈與施從事書〉 ===================== */
-const P2_TEXT = "故鄣縣東三十五里，有青山，絕壁干天，孤峰入漢。綠嶂百重，清川萬轉。歸飛之鳥，千翼競來；企水之猿，百臂相接。秋露為霜，春羅被逕。風雨如晦，雞鳴不已。信足蕩累頤物，悟衷散賞。";
-const P2_NOTES = [["故鄣縣", "地名，在今浙江"], ["干", "衝、觸"], ["漢", "銀河"], ["嶂", "像屏障一樣的山"], ["企", "踮起腳、伸長身子"], ["春羅", "春天的藤蘿"], ["被逕", "覆蓋小路"],
-  ["晦", "昏暗"], ["信", "確實"], ["蕩累", "洗去煩累"], ["頤物", "怡養性情"], ["悟衷散賞", "領悟內心的真意，盡情欣賞"]];
-const P2_ITEMS = [{id:"m1", w:"絕壁干天"}, {id:"m2", w:"歸飛之鳥"}, {id:"m3", w:"清川萬轉"}, {id:"m4", w:"秋露為霜"}, {id:"m5", w:"企水之猿"}, {id:"m6", w:"孤峰入漢"}, {id:"m7", w:"春羅被逕"}, {id:"m8", w:"綠嶂百重"}];
-const P2_CATS = [{id:"mount", t:"⛰️ 山"}, {id:"water", t:"💧 水"}, {id:"animal", t:"🐒 動物"}, {id:"season", t:"🍂 季節天候"}];
-const P2_DEEP = [{id:"scene", t:"只是寫山中的景色"}, {id:"meaning", t:"借這句表達心意"}, {id:"both", t:"兩者都有"}];
-const P2_TOTAL = P2_ITEMS.length;
-function P2(){
-  const e = EX(); if (!e.post2) e.post2 = {ans:{}, mood:[], feel:[], why:"", deep:"", dwhy:"", sel:{}, open:"", done:false, fb:null, sec:0, focus:null};
-  const p = e.post2; p.ans = p.ans || {}; p.mood = p.mood || []; p.feel = p.feel || []; p.sel = p.sel || {}; return p;
-}
-function p2Words(idx){ return pWords({lines:[[P2_TEXT, ""]]}, idx); }
-function p2Missing(p){
-  const m = [];
-  const nk = P2_ITEMS.filter(function(it){ return !p.ans[it.id]; }).length; if (nk) m.push("一、還有 " + nk + " 個詞沒有分類");
-  if (!p.feel.length) m.push("二、選心境"); if (!p.mood.length) m.push("二、在原文圈出心境字詞"); if ((p.why || "").trim().length < 20) m.push("二、理由至少 20 字");
-  if (!p.deep) m.push("三、選一個看法"); if ((p.dwhy || "").trim().length < 15) m.push("三、說明至少 15 字");
-  const ns = PT_SEL.filter(function(q){ return !p.sel[q.id]; }).length; if (ns) m.push("四、還有 " + ns + " 題沒有勾");
-  if ((p.open || "").trim().length < 15) m.push("五、至少寫 15 字");
-  return m;
-}
-function p2Open(){ return !!(INFO && INFO.post2Open) || !!PV; }
-function renderPost2(){
-  const p = P2(), lock = p.done && !PV;
-  if (!p2Open() && !p.done) return '<div class="card"><h2>📝 後測二還沒開放</h2><p>等老師說開始，再回來做。</p></div>';
-  let off = 0;
-  const orig = Array.from(P2_TEXT).map(function(ch){ const i = off++; if (PUNCT.test(ch)) return '<span class="pp">' + ch + '</span>';
-    return '<span class="pc' + (p.mood.indexOf(i) >= 0 ? " m" : "") + '" data-tc="' + i + '">' + ch + '</span>'; }).join("");
-  let h = '<h2 class="sec">後測二：吳均〈與施從事書〉</h2>' +
-    '<div class="how">這也是吳均寫給朋友的一封信。<b>大約 10 分鐘</b>，做完五個部分後按「✅ 送出」。<b>只能送出一次</b>，送出前請檢查。</div>' +
-    '<div class="card" style="background:#fffdf6"><div class="porig" id="ptText" style="font-size:27px;line-height:2.1">' + orig + '</div>' +
-    '<p class="small" style="margin-top:8px">【注釋】' + P2_NOTES.map(function(n){ return "<b>" + n[0] + "</b>：" + esc(n[1]); }).join("　") + '</p></div>';
-  h += '<h3>一、景物歸類</h3><p>下面這些句子，寫的是山、水、動物，還是季節天候？每一句選一個。</p>' +
-    P2_ITEMS.map(function(it){ return '<div class="ptrow"><span class="ptw">' + it.w + '</span>' + P2_CATS.map(function(c){ return '<button class="mood' + (p.ans[it.id] === c.id ? " on" : "") + '" data-pk="' + it.id + '" data-pv="' + c.id + '">' + c.t + '</button>'; }).join("") + '</div>'; }).join("");
-  h += '<h3>二、吳均的心境</h3><div class="q"><p class="stem">1. 吳均寫這封信時，心境比較接近哪一種？（可以多選）</p><div class="moods">' +
-    PFEELS.map(function(f){ return '<button class="mood' + (p.feel.indexOf(f.id) >= 0 ? " on" : "") + '" data-tf="' + f.id + '">' + f.ic + ' ' + f.t + '<span class="small">（' + f.d + '）</span></button>'; }).join("") + '</div>' +
-    '<p class="stem" style="margin-top:12px">2. 在上面的原文裡，<b>點字圈出</b>最能看出他心境的字詞（可以按住滑過去，再點一次取消）。</p><p class="pwords"><span class="tg m">💭 你圈的</span> <span id="ptMw">' + esc(p2Words(p.mood).join("、") || "（還沒圈）") + '</span></p>' +
-    '<p class="stem">3. 為什麼？用你圈的字詞，<b>用自己的話</b>說明（至少 20 字）。</p><textarea id="ptWhy" maxlength="300" rows="3" placeholder="這題沒有標準答案，寫下你的想法">' + esc(p.why) + '</textarea><p class="small" id="ptWhyN">' + p.why.length + ' 字</p></div>';
-  h += '<h3>三、「風雨如晦，雞鳴不已」</h3><div class="q"><p class="small">線索：這句出自《詩經・鄭風・風雨》：「風雨如晦，雞鳴不已。既見君子，云胡不喜？」（在風雨交加、天色昏暗的時候，雞還是不停地啼叫；見到了君子，怎麼會不高興呢？）</p>' +
-    '<p class="stem">吳均在信裡寫這一句，你覺得是：</p><div class="moods">' + P2_DEEP.map(function(d){ return '<button class="mood' + (p.deep === d.id ? " on" : "") + '" data-dp="' + d.id + '">' + d.t + '</button>'; }).join("") + '</div>' +
-    '<p class="stem" style="margin-top:10px">說說你的理由（至少 15 字）。</p><textarea id="p2Dwhy" maxlength="300" rows="3" placeholder="這題沒有標準答案，寫下你的想法">' + esc(p.dwhy || "") + '</textarea><p class="small" id="p2DwhyN">' + (p.dwhy || "").length + ' 字</p></div>';
-  h += '<h3>四、現在的我</h3><p class="small">沒有對錯，請照<b>現在</b>真實的感受勾選。1＝完全不像我，5＝非常像我。</p>' +
-    PT_SEL.map(function(q, k){ return '<div class="q"><p class="stem">' + (k + 1) + '. ' + esc(q.t) + '</p><div class="ptsel"><span class="ptl">現在的我</span>' +
-      [1, 2, 3, 4, 5].map(function(n){ return '<button class="mood' + (p.sel[q.id] === n ? " on" : "") + '" data-ts2="' + q.id + '" data-tn="' + n + '">' + n + '</button>'; }).join("") + '</div></div>'; }).join("");
-  h += '<h3>五、想一想</h3><div class="q"><p class="stem">上完這個單元到現在，你有沒有遇過不順心的事？你是怎麼面對的？（沒有遇到的話，可以寫你會怎麼做；至少 15 字）</p>' +
-    '<textarea id="ptOpen" maxlength="300" rows="3" placeholder="這題沒有標準答案，寫下你的想法">' + esc(p.open) + '</textarea><p class="small" id="ptOpenN">' + p.open.length + ' 字</p></div>';
-  if (p.fb && !p.fb.code) h += '<div class="card"><p class="ok" style="font-size:26px">' + (p.fb.local ? "🎉 已存在這台電腦（本機模式）" : "🎉 後測二已送出！老師收到了（" + esc(String(p.fb.t || "").slice(-8, -3) || hhmm()) + "）") + '</p><p>謝謝你認真作答。</p></div>';
-  if (p.fb && p.fb.code) h += '<div class="card"><p class="err">送出失敗，請再按一次「送出」。</p><p>一直送不出去，請複製「成績碼」傳給老師：</p><textarea readonly style="min-height:80px;font-size:16px">' + esc(p.fb.code) + '</textarea></div>';
-  h += '<div class="submitbox">' + (lock ? '<p class="ok">✅ 你已經送出後測二了。</p>' : '<button class="btn" id="ptSend">✅ 送出（只能一次）</button>') +
-    '<p class="status" id="ptMsg">' + (PV ? (PV.view ? "檢視模式，不會送出。" : "學生會看到可以按的送出鈕；預覽模式不會交出。") : lock ? "" : "五個部分都完成再送出；看到「已送出」才算完成。") + '</p></div>';
-  return h;
-}
-function bindPost2(){
-  const p = P2();
+function bindTest(act){
+  const c = PTEST[act], p = TST(act);
   if (!$("#ptText")) return;
   if ((p.done && !PV) || (PV && PV.view)) { const w = $("#work"); if (w) w.querySelectorAll("button,textarea").forEach(function(b){ if (b.id !== "ptSend") b.disabled = true; }); return; }
-  $$("[data-pk]").forEach(function(b){ b.onclick = function(){ p.ans[b.dataset.pk] = b.dataset.pv; $$('[data-pk="' + b.dataset.pk + '"]').forEach(function(x){ x.classList.toggle("on", x === b); }); touchEx(); }; });
-  $$("[data-tf]").forEach(function(b){ b.onclick = function(){ const f = b.dataset.tf, k = p.feel.indexOf(f); if (k >= 0) p.feel.splice(k, 1); else p.feel.push(f); b.classList.toggle("on"); touchEx(); }; });
-  $$("[data-dp]").forEach(function(b){ b.onclick = function(){ p.deep = b.dataset.dp; $$("[data-dp]").forEach(function(x){ x.classList.toggle("on", x === b); }); touchEx(); }; });
-  $$("[data-ts2]").forEach(function(b){ b.onclick = function(){ const q = b.dataset.ts2; p.sel[q] = Number(b.dataset.tn); $$('[data-ts2="' + q + '"]').forEach(function(x){ x.classList.toggle("on", x === b); }); touchEx(); }; });
+  $$("[data-pu]").forEach(function(b){ b.onclick = function(){ p.purpose = b.dataset.pu; $$("[data-pu]").forEach(function(x){ x.classList.toggle("on", x === b); }); touchEx(); }; });
   const box = $("#ptText"); let paint = null;
-  const ap = function(el, add){ const i = Number(el.dataset.tc); p.mood = p.mood.filter(function(x){ return x !== i; }); if (add) p.mood.push(i); el.className = "pc" + (add ? " m" : ""); $("#ptMw").textContent = p2Words(p.mood).join("、") || "（還沒圈）"; };
+  const ap = function(el, add){ const i = Number(el.dataset.tc); p.mood = p.mood.filter(function(x){ return x !== i; }); if (add) p.mood.push(i); el.className = "pc" + (add ? " m" : ""); $("#ptMw").textContent = tstWords(act, p.mood).join("、") || "（還沒圈）"; };
   box.addEventListener("pointerdown", function(e){ const el = e.target.closest("[data-tc]"); if (!el) return; e.preventDefault(); paint = {add:p.mood.indexOf(Number(el.dataset.tc)) < 0}; ap(el, paint.add); });
-  box.addEventListener("pointermove", function(e){ if (!paint) return; const el = document.elementFromPoint(e.clientX, e.clientY); const c = el && el.closest && el.closest("[data-tc]"); if (c && box.contains(c)) ap(c, paint.add); });
+  box.addEventListener("pointermove", function(e){ if (!paint) return; const el = document.elementFromPoint(e.clientX, e.clientY); const x = el && el.closest && el.closest("[data-tc]"); if (x && box.contains(x)) ap(x, paint.add); });
   const stop = function(){ if (paint) { paint = null; touchEx(); } }; box.addEventListener("pointerup", stop); box.addEventListener("pointerleave", stop);
   $("#ptWhy").oninput = function(){ p.why = this.value.slice(0, 300); $("#ptWhyN").textContent = p.why.length + " 字"; touchEx(); };
-  $("#p2Dwhy").oninput = function(){ p.dwhy = this.value.slice(0, 300); $("#p2DwhyN").textContent = p.dwhy.length + " 字"; touchEx(); };
-  $("#ptOpen").oninput = function(){ p.open = this.value.slice(0, 300); $("#ptOpenN").textContent = p.open.length + " 字"; touchEx(); };
-  const s = $("#ptSend"); if (s) s.onclick = p2Submit;
+  const s = $("#ptSend"); if (s) s.onclick = function(){ tstSubmit(act); };
 }
-async function p2Submit(){
-  const p = P2(), msg = $("#ptMsg");
+async function tstSubmit(act){
+  const c = PTEST[act], p = TST(act), msg = $("#ptMsg");
   if (PV) { msg.textContent = PV.view ? "檢視模式，不會送出。" : "預覽模式不會交出。"; return; }
-  const miss = p2Missing(p); if (miss.length) { msg.innerHTML = '<span class="err">還差：' + miss.join("；") + '</span>'; return; }
-  const srcs = [P2_TEXT, "風雨如晦雞鳴不已既見君子云胡不喜在風雨交加天色昏暗的時候雞還是不停地啼叫見到了君子怎麼會不高興呢"].concat(P2_NOTES.map(function(n){ return n[1]; })).concat(PT_SEL.map(function(q){ return q.t; }));
-  const chk = [["二、理由", p.why, "#ptWhy"], ["三、說明", p.dwhy, "#p2Dwhy"], ["五、想一想", p.open, "#ptOpen"]];
-  for (const c of chk) { const e = fillerCheck(c[1], srcs); if (e) { msg.innerHTML = '<span class="err">' + c[0] + '：' + e + '</span>'; $(c[2]).focus(); return; } }
-  if (!confirm("後測二只能送出一次，確定要送出了嗎？")) return;
+  const miss = []; if (!p.purpose) miss.push("1. 選一個"); if (!p.mood.length) miss.push("2. 在原文圈出字詞"); if ((p.why || "").trim().length < 20) miss.push("3. 理由至少 20 字");
+  if (miss.length) { msg.innerHTML = '<span class="err">還差：' + miss.join("；") + '</span>'; return; }
+  const e1 = fillerCheck(p.why, [c.text, c.hint].concat(c.notes.map(function(n){ return n[1]; }))); if (e1) { msg.innerHTML = '<span class="err">3. 理由：' + e1 + '</span>'; $("#ptWhy").focus(); return; }
+  if (!confirm(c.no + "只能送出一次，確定要送出了嗎？")) return;
   const btn = $("#ptSend"); btn.disabled = true; btn.textContent = "送出中…";
-  const t = stamp(), answers = Object.assign({}, p.ans, {feel:p.feel.slice(), mood:p.mood.slice(), mw:p2Words(p.mood).join("、"), why:p.why.trim(), deep:p.deep, dwhy:p.dwhy.trim(), sel:p.sel, open:p.open.trim()});
+  const t = stamp(), answers = {purpose:p.purpose, mood:p.mood.slice(), mw:tstWords(act, p.mood).join("、"), why:p.why.trim()};
   if (!API) { p.fb = {local:true, t:t}; p.done = true; touchEx(); renderExplore(); return; }
   try {
-    const r = await api({action:"save", act:"post2", cls:who.cls, seat:who.seat, name:who.name, answers:answers, sec:p.sec || 0, time:t, focus:F()});
+    const r = await api({action:"save", act:act, cls:who.cls, seat:who.seat, name:who.name, answers:answers, sec:p.sec || 0, time:t, focus:F()});
     if (!r.ok) { btn.disabled = false; btn.textContent = "✅ 送出（只能一次）"; msg.innerHTML = '<span class="err">' + esc(r.error || "送出失敗，請再按一次「送出」") + '</span>'; return; }
     p.fb = {t:r.t || t}; p.done = true; p.focus = {leaveN:0, leaveSec:0, idleSec:0, paste:0}; touchEx(); exCloudSave(); renderExplore();
   } catch(e){
-    p.fb = {code:"SONG:" + btoa(unescape(encodeURIComponent(JSON.stringify({act:"post2", cls:who.cls, seat:who.seat, name:who.name, answers:answers, sec:p.sec || 0, time:t}))))};
+    p.fb = {code:"SONG:" + btoa(unescape(encodeURIComponent(JSON.stringify({act:act, cls:who.cls, seat:who.seat, name:who.name, answers:answers, sec:p.sec || 0, time:t}))))};
     ls(eKey(), DE); renderExplore();
   }
 }
-function p2FromAns(a){
-  a = a || {}; const p = {ans:{}, mood:(a.mood || []).slice(), feel:(a.feel || []).slice(), why:a.why || "", deep:a.deep || "", dwhy:a.dwhy || "", sel:Object.assign({}, a.sel || {}), open:a.open || "", done:true, fb:null, sec:0};
-  P2_ITEMS.forEach(function(it){ if (a[it.id]) p.ans[it.id] = a[it.id]; }); return p;
-}
-function p2Cat(id){ const c = P2_CATS.filter(function(x){ return x.id === id; })[0]; return c ? c.t : "—"; }
-function p2Deep(id){ const d = P2_DEEP.filter(function(x){ return x.id === id; })[0]; return d ? d.t : "—"; }
-function p2DetailHtml(a, ok){
-  a = a || {}; ok = ok || {};
-  return '<h3>一、景物歸類</h3><p>' + P2_ITEMS.map(function(it){ return it.w + "→" + p2Cat(a[it.id]) + (it.id in ok ? (ok[it.id] ? " ✓" : " ✗") : ""); }).join("　") + '</p>' +
-    '<h3>二、心境</h3><p>' + esc(pFeelTxt(a) || "—") + '｜圈的字詞：' + esc(a.mw || "—") + '</p><p>' + esc(a.why || "") + '</p>' +
-    '<h3>三、風雨如晦，雞鳴不已</h3><p><b>' + esc(p2Deep(a.deep)) + '</b>｜' + esc(a.dwhy || "") + '</p>' +
-    '<h3>四、現在的我</h3><p>' + PT_SEL.map(function(q, k){ return (k + 1) + "：" + ((a.sel || {})[q.id] || "—"); }).join("　") + '</p>' +
-    '<h3>五、想一想</h3><p>' + esc(a.open || "—") + '</p>';
-}
-const P2_COLS = P2_ITEMS.map(function(it){ return {id:it.id, word:it.w}; }).concat([{id:"feel", word:"心境"}, {id:"mw", word:"心境字詞"}, {id:"why", word:"理由"}, {id:"deep", word:"風雨如晦看法"}, {id:"dwhy", word:"風雨如晦說明"}])
-  .concat(PT_SEL.map(function(q, k){ return {id:"s_" + q.id, word:"問卷" + (k + 1) + "現在"}; })).concat([{id:"open", word:"想一想"}]);
-function p2Cell(it, a){
-  a = a || {}; const m = /^s_(q\d)$/.exec(it.id); if (m) return String((a.sel || {})[m[1]] || "");
-  if (it.id === "feel") return pFeelTxt(a) || "—"; if (it.id === "deep") return p2Deep(a.deep);
-  if (it.id === "mw" || it.id === "why" || it.id === "dwhy" || it.id === "open") return a[it.id] || "";
-  return p2Cat(a[it.id]);
+function renderPost(){ return renderTest("post1"); } function bindPost(){ bindTest("post1"); }
+function renderPost2(){ return renderTest("post2"); } function bindPost2(){ bindTest("post2"); }
+function tstFromAns(a){ a = a || {}; return {purpose:a.purpose || "", mood:(a.mood || []).slice(), why:a.why || "", done:true, fb:null, sec:0}; }
+const ptFromAns = tstFromAns, p2FromAns = tstFromAns;
+function tstDetailHtml(a){ a = a || {}; return '<p style="font-size:24px"><b>' + esc(purTxt(a.purpose)) + '</b></p><p>圈的字詞：' + esc(a.mw || "—") + '</p><p style="font-size:21px">' + esc(a.why || "") + '</p>'; }
+const ptDetailHtml = tstDetailHtml, p2DetailHtml = tstDetailHtml;
+const PT_COLS = [{id:"purpose", word:"寫信的原因"}, {id:"mw", word:"圈的字詞"}, {id:"why", word:"理由"}], P2_COLS = PT_COLS;
+function ptCell(it, a){ a = a || {}; return it.id === "purpose" ? purTxt(a.purpose) : (a[it.id] || ""); }
+const p2Cell = ptCell;
+/* 老師端：全班統計 */
+function tstAnalysis(act, d, other){
+  const c = PTEST[act];
+  const ns = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
+  const L = ns.map(function(s){ return s.attempts[s.attempts.length - 1].ans || {}; }), n = L.length;
+  const cw = {}; L.forEach(function(a){ String(a.mw || "").split("、").filter(Boolean).forEach(function(w){ cw[w] = (cw[w] || 0) + 1; }); });
+  const top = Object.keys(cw).sort(function(p, q){ return cw[q] - cw[p]; }).slice(0, 8).map(function(w){ return w + "×" + cw[w]; }).join("、");
+  let h = '<div class="card"><h2>📝 ' + c.no + '：' + c.title + '（' + esc(T.cls) + ' 班，' + n + ' 人，不評分）</h2>' +
+    '<p style="font-size:22px">' + PURPOSES.map(function(f){ const k = L.filter(function(a){ return a.purpose === f.id; }).length; return f.ic + f.t + " <b>" + k + "</b> 人" + (n ? "（" + Math.round(k / n * 100) + "%）" : ""); }).join("　") + '</p>' +
+    '<p>最常圈的字詞：' + esc(top || "—") + '</p>';
+  if (other) {
+    const o = {}; (other.students || []).forEach(function(s){ if (s.cls === T.cls && s.attempts.length) o[s.seat] = s.attempts[s.attempts.length - 1].ans || {}; });
+    const pairs = ns.filter(function(s){ return o[s.seat]; });
+    if (pairs.length) h += '<h3>和後測一比較（同一位學生，' + pairs.length + ' 人）</h3><div class="scroll"><table><tr><th>座號</th><th>後測一〈與顧章書〉</th><th>後測二〈與施從事書〉</th></tr>' +
+      pairs.map(function(s){ return '<tr><td>' + s.seat + '</td><td>' + esc(purTxt(o[s.seat].purpose)) + '</td><td>' + esc(purTxt((s.attempts[s.attempts.length - 1].ans || {}).purpose)) + '</td></tr>'; }).join("") + '</table></div>';
+  }
+  h += '<p class="small">理由可以依「有沒有引用原文字詞」「有沒有說出抒發或分享的內容」「有沒有連結到朋友」等規準編碼。按「⬇️ 匯出 CSV」可以拿到每個人的資料。</p></div>' +
+    '<div class="card"><h2>💬 學生的理由</h2>' + (ns.length ? ns.map(function(s, k){ const a = L[k];
+      return '<div class="q"><b>' + s.seat + ' ' + esc(s.name) + '</b>　' + esc(purTxt(a.purpose)) + '　<span class="small">' + esc(a.mw || "") + '</span><br>' + esc(a.why || "") + '</div>'; }).join("") : "還沒有資料") + '</div>';
+  return h;
 }
 /* ===== 聲音庫：用瀏覽器即時合成（不需要音檔） ===== */
 let AC = null, actives = [];
@@ -2032,13 +1913,12 @@ async function renderWall(){
     if (d.classes) CLASSES = d.classes; T.data = T.data || d; if (!T.cls || CLASSES.indexOf(T.cls) < 0) T.cls = CLASSES[0];
     const studs = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
     const nm = function(s){ return WL.seatOnly ? s.seat + " 號" : s.seat + " " + esc(s.name); };
-    const title = {song:"🖍️ 活動一 文白對照", explore:"📈 活動二 W 心情", film:"🎬 活動三 富春江微電影", poets:"🛶 活動四 江上知音", post1:"📝 後測 與顧章書", post2:"📝 後測二 與施從事書"}[WL.act];
+    const title = {song:"🖍️ 活動一 文白對照", explore:"📈 活動二 W 心情", film:"🎬 活動三 富春江微電影", poets:"🛶 活動四 江上知音", post1:"📝 後測一 與顧章書：抒發還是分享？", post2:"📝 後測二 與施從事書：抒發還是分享？"}[WL.act];
     let tiles = studs.map(function(s, i){
       const a = s.attempts[s.attempts.length - 1];
       let body = "";
       if (WL.act === "explore") body = wMini(a) + (a.ans && a.ans.refl ? '<p class="narr" style="font-size:20px">📝 ' + esc(a.ans.refl) + '</p>' : '<p class="small" style="color:#9a5b2e">📝 觀察還沒送出（請他按「✅ 送出我的觀察」）</p>');
-      else if (WL.act === "post2") body = '<p><b>' + esc(pFeelTxt(a.ans) || "—") + '</b>｜' + esc((a.ans || {}).mw || "") + '</p><p class="narr" style="font-size:20px">' + esc((a.ans || {}).why || "") + '</p><p class="small">🐓 ' + esc(p2Deep((a.ans || {}).deep)) + '：' + esc((a.ans || {}).dwhy || "") + '</p>';
-      else if (WL.act === "post1") body = '<p><b>' + esc(pFeelTxt(a.ans) || "—") + '</b>｜' + esc((a.ans || {}).mw || "") + '</p><p class="narr" style="font-size:20px">' + esc((a.ans || {}).why || "") + '</p><p class="small">💬 ' + esc((a.ans || {}).open || "") + '</p>';
+      else if (WL.act === "post2" || WL.act === "post1") body = '<p style="font-size:22px"><b>' + esc(purTxt((a.ans || {}).purpose)) + '</b>　<span class="small">' + esc((a.ans || {}).mw || "") + '</span></p><p class="narr" style="font-size:20px">' + esc((a.ans || {}).why || "") + '</p>';
       else if (WL.act === "poets") body = pSpec(a.ans, true) + (a.ans && a.ans.refl ? '<p class="narr" style="font-size:20px">📝 ' + esc(a.ans.refl) + '</p>' : "");
       else if (WL.act === "film") body = '<div class="tn" style="font-size:22px;color:#9a4a1c">《' + esc(a.ans.title || "未命名") + '》</div>' + filmStrip(a.ans, 40) + '<p class="narr" style="font-size:20px">🎞️ ' + esc(a.ans.end || "") + '</p>';
       else body = '<div class="sq">' + ITEMS.map(function(it){ return '<i class="' + (WL.showScore ? (a.ok[it.id] ? "g" : "r") : "n") + '"></i>'; }).join("") + '</div><p class="small">已送出 ' + s.tries + ' 次</p>';
@@ -2191,7 +2071,7 @@ function drawScores(){
   if (teacher) {
     h += '<div class="card noprint"><div class="btns"><button class="btn amber" id="pvBtn">👩‍🏫 預覽學生頁面</button><button class="btn amber" id="vwBtn">👀 看學生頁面</button><button class="btn" id="wlBtn">🧱 作品牆</button><button class="btn" id="ckBtn">📋 題目檢查頁</button><button class="btn" id="scrBtn">📺 開啟大屏</button><button class="btn sec" id="rf">🔄 重新整理</button></div></div>';
   }
-  h += '<div class="card noprint"><div class="btns"><b>活動：</b><button class="btn ' + (T.act === "song" ? "" : "sec") + '" data-act2="song">活動一 文白對照</button><button class="btn ' + (T.act === "explore" ? "" : "sec") + '" data-act2="explore">活動二 W 心情</button><button class="btn ' + (T.act === "film" ? "" : "sec") + '" data-act2="film">活動三 富春江微電影</button><button class="btn ' + (T.act === "poets" ? "" : "sec") + '" data-act2="poets">活動四 江上知音</button><button class="btn ' + (T.act === "post1" ? "" : "sec") + '" data-act2="post1">📝 後測</button><button class="btn ' + (T.act === "post2" ? "" : "sec") + '" data-act2="post2">📝 後測二</button></div></div>';
+  h += '<div class="card noprint"><div class="btns"><b>活動：</b><button class="btn ' + (T.act === "song" ? "" : "sec") + '" data-act2="song">活動一 文白對照</button><button class="btn ' + (T.act === "explore" ? "" : "sec") + '" data-act2="explore">活動二 W 心情</button><button class="btn ' + (T.act === "film" ? "" : "sec") + '" data-act2="film">活動三 富春江微電影</button><button class="btn ' + (T.act === "poets" ? "" : "sec") + '" data-act2="poets">活動四 江上知音</button><button class="btn ' + (T.act === "post1" ? "" : "sec") + '" data-act2="post1">📝 後測一</button><button class="btn ' + (T.act === "post2" ? "" : "sec") + '" data-act2="post2">📝 後測二</button></div></div>';
   h += '<div class="card"><div class="btns"><b>班級：</b>' + CLASSES.map(function(c){ return '<button class="btn ' + (c === T.cls ? "" : "sec") + '" data-cls="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") + '</div>';
   h += '<h2>排行榜（每人取最高分）</h2><div class="scroll"><table><tr><th>名次</th><th>座號</th><th>姓名</th><th>最高答對</th>' + (teacher ? '<th>交卷次數</th><th>最後作答時間</th><th>疑似亂答</th><th>疑似分心</th>' : "") + '</tr>' +
     board.map(function(b, i){ return '<tr><td>' + (i + 1) + '</td><td>' + b.seat + '</td><td>' + esc(b.name) + '</td><td>' + (!graded() ? "✅ 已送出" : b.best + ' / ' + b.total) + '</td>' +
@@ -2230,42 +2110,9 @@ function drawScores(){
           const vs = {}; lat.forEach(function(a){ const v = a["v" + x]; if (v) vs[v] = (vs[v] || 0) + 1; });
           return '<tr><td><img src="' + frImg(x) + '" style="width:80px;border-radius:4px;vertical-align:middle"> ' + x + '</td>' + GROUPS.map(function(g){ const n = cnt("g" + x, g.id); return '<td>' + (n || "") + '</td>'; }).join("") + '<td>' + esc(top) + '</td><td>' + esc(Object.keys(vs).map(function(k){ return k + "×" + vs[k]; }).join("、")) + '</td></tr>'; }).join("") + '</table></div></div>';
     } else if (T.act === "post2") {
-      const ns = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
-      const L = ns.map(function(s){ return s.attempts[s.attempts.length - 1]; }), n = L.length;
-      const mean = function(a){ return a.length ? (a.reduce(function(x, y){ return x + y; }, 0) / a.length) : 0; };
-      const p1 = {}; ((T.post1 && T.post1.students) || []).forEach(function(s){ if (s.cls === T.cls && s.attempts.length) p1[s.seat] = s.attempts[s.attempts.length - 1]; });
-      const sc = L.map(function(a){ return a.score; });
-      h += '<div class="card"><h2>📝 後測二・延後後測（' + esc(T.cls) + ' 班，' + n + ' 人）</h2>' +
-        '<h3>一、景物歸類（計分）</h3><p>平均 <b>' + mean(sc).toFixed(2) + '</b> / ' + P2_TOTAL + '（' + (mean(sc) / P2_TOTAL * 100).toFixed(1) + '%）　全對 ' + sc.filter(function(x){ return x === P2_TOTAL; }).length + ' 人' +
-        (Object.keys(p1).length ? '　｜　同一批學生後測一答對率 ' + (mean(ns.filter(function(s){ return p1[s.seat]; }).map(function(s){ return p1[s.seat].score / PT_TOTAL * 100; }))).toFixed(1) + '%（兩卷題數不同，用百分比比較）' : "") + '</p>' +
-        '<div class="scroll"><table><tr><th>句子</th><th>答對率</th><th>學生選的</th></tr>' +
-        P2_ITEMS.map(function(it){ const c = {}; L.forEach(function(a){ const v = (a.ans || {})[it.id]; c[v] = (c[v] || 0) + 1; }); const ok = L.filter(function(a){ return (a.ok || {})[it.id]; }).length;
-          return '<tr><td>' + it.w + '</td><td>' + (n ? Math.round(ok / n * 100) : 0) + '%（' + ok + '/' + n + '）</td><td>' + P2_CATS.map(function(k){ return k.t + " " + (c[k.id] || 0); }).join("　") + '</td></tr>'; }).join("") + '</table></div>' +
-        '<h3>二、心境判斷</h3><p>' + PFEELS.map(function(f){ return f.ic + f.t + " " + L.filter(function(a){ return ((a.ans || {}).feel || []).indexOf(f.id) >= 0; }).length + " 人"; }).join("　") + '</p>' +
-        '<h3>三、「風雨如晦，雞鳴不已」</h3><p>' + P2_DEEP.map(function(dd){ return dd.t + " " + L.filter(function(a){ return (a.ans || {}).deep === dd.id; }).length + " 人"; }).join("　") + '</p>' +
-        '<h3>四、自評：後測一「現在」→ 後測二「現在」（同一位學生配對）</h3><div class="scroll"><table><tr><th>題目</th><th>配對人數</th><th>後測一 以前</th><th>後測一 現在</th><th>後測二 現在</th><th>維持或更好的人數</th></tr>' +
-        PT_SEL.map(function(q){ const pr = ns.map(function(s){ const a1 = p1[s.seat] && ((p1[s.seat].ans || {}).sel || {})[q.id], b = ((s.attempts[s.attempts.length - 1].ans || {}).sel || {})[q.id]; return a1 && b ? [a1[0], a1[1], b] : null; }).filter(Boolean);
-          return '<tr><td>' + esc(q.t) + '</td><td>' + pr.length + '</td><td>' + mean(pr.map(function(x){ return x[0]; })).toFixed(2) + '</td><td>' + mean(pr.map(function(x){ return x[1]; })).toFixed(2) + '</td><td><b>' + mean(pr.map(function(x){ return x[2]; })).toFixed(2) + '</b></td><td>' + pr.filter(function(x){ return x[2] >= x[1]; }).length + '</td></tr>'; }).join("") + '</table></div>' +
-        '<p class="small">配對只算兩次後測都有做的學生。按「⬇️ 匯出 CSV」可以拿到每個人每一題的資料。</p></div>' +
-        '<div class="card"><h2>💬 理由與想一想（' + esc(T.cls) + ' 班）</h2>' + (ns.length ? ns.map(function(s){ const a = s.attempts[s.attempts.length - 1].ans || {};
-          return '<div class="q"><b>' + s.seat + ' ' + esc(s.name) + '</b>　<span class="small">' + esc(pFeelTxt(a) || "") + '｜' + esc(a.mw || "") + '</span><br>' + esc(a.why || "") + '<br><span class="small">🐓 ' + esc(p2Deep(a.deep)) + '：' + esc(a.dwhy || "") + '</span><br><span class="small">💬 ' + esc(a.open || "") + '</span></div>'; }).join("") : "還沒有資料") + '</div>';
+      h += tstAnalysis("post2", d, T.post1);
     } else if (T.act === "post1") {
-      const ns = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
-      const L = ns.map(function(s){ return s.attempts[s.attempts.length - 1]; }), n = L.length;
-      const mean = function(a){ return a.length ? (a.reduce(function(x, y){ return x + y; }, 0) / a.length) : 0; };
-      const sc = L.map(function(a){ return a.score; });
-      h += '<div class="card"><h2>📝 後測一（' + esc(T.cls) + ' 班，' + n + ' 人）</h2>' +
-        '<h3>一、景物歸類（計分）</h3><p>平均 <b>' + mean(sc).toFixed(2) + '</b> / ' + PT_TOTAL + '　全對 ' + sc.filter(function(x){ return x === PT_TOTAL; }).length + ' 人</p><div class="scroll"><table><tr><th>句子</th><th>答對率</th><th>學生選的</th></tr>' +
-        PT_ITEMS.map(function(it){ const c = {}; L.forEach(function(a){ const v = (a.ans || {})[it.id]; c[v] = (c[v] || 0) + 1; }); const ok = L.filter(function(a){ return (a.ok || {})[it.id]; }).length;
-          return '<tr><td>' + it.w + '</td><td>' + (n ? Math.round(ok / n * 100) : 0) + '%（' + ok + '/' + n + '）</td><td>' + PT_CATS.map(function(k){ return k.t + " " + (c[k.id] || 0); }).join("　") + '</td></tr>'; }).join("") + '</table></div>' +
-        '<h3>二、心境判斷（不計分）</h3><p>' + PFEELS.map(function(f){ return f.ic + f.t + " " + L.filter(function(a){ return ((a.ans || {}).feel || []).indexOf(f.id) >= 0; }).length + " 人"; }).join("　") + '</p>' +
-        '<h3>三、回溯式自評（以前 → 現在，1～5 分）</h3><div class="scroll"><table><tr><th>題目</th><th>人數</th><th>以前平均</th><th>現在平均</th><th>差</th><th>進步人數</th></tr>' +
-        PT_SEL.map(function(q){ const v = L.map(function(a){ return ((a.ans || {}).sel || {})[q.id]; }).filter(function(x){ return x && x[0] && x[1]; });
-          const a0 = mean(v.map(function(x){ return x[0]; })), a1 = mean(v.map(function(x){ return x[1]; }));
-          return '<tr><td>' + esc(q.t) + '</td><td>' + v.length + '</td><td>' + a0.toFixed(2) + '</td><td>' + a1.toFixed(2) + '</td><td><b>' + (a1 - a0 >= 0 ? "+" : "") + (a1 - a0).toFixed(2) + '</b></td><td>' + v.filter(function(x){ return x[1] > x[0]; }).length + '</td></tr>'; }).join("") + '</table></div>' +
-        '<p class="small">回溯式自評是學生「現在回頭評估以前的自己」，適合沒有前測時使用；寫研究時請註明。按「⬇️ 匯出 CSV」可以拿到每個人每一題的分數。</p></div>' +
-        '<div class="card"><h2>💬 理由與想一想（' + esc(T.cls) + ' 班）</h2>' + (ns.length ? ns.map(function(s){ const a = s.attempts[s.attempts.length - 1].ans || {};
-          return '<div class="q"><b>' + s.seat + ' ' + esc(s.name) + '</b>　<span class="small">' + esc(pFeelTxt(a) || "") + '｜' + esc(a.mw || "") + '</span><br>' + esc(a.why || "") + '<br><span class="small">💬 ' + esc(a.open || "") + '</span></div>'; }).join("") : "還沒有資料") + '</div>';
+      h += tstAnalysis("post1", d, null);
     } else if (T.act === "poets") {
       const ns = (d.students || []).filter(function(s){ return s.cls === T.cls && s.attempts.length; }).sort(function(a, b){ return a.seat - b.seat; });
       const lat = ns.map(function(s){ return s.attempts[s.attempts.length - 1].ans || {}; });
@@ -2371,12 +2218,12 @@ function drawScores(){
 function showReportModal(s, a){
   if (T.act === "post2") {
     $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns noprint"><button class="btn sec" id="rmX">✕ 關閉</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
-      '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜後測二（景物 ' + a.score + ' / ' + P2_TOTAL + '）</h2>' + p2DetailHtml(a.ans, a.ok) + '</div></div>';
+      '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜後測二〈與施從事書〉</h2>' + p2DetailHtml(a.ans, a.ok) + '</div></div>';
     $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; return;
   }
   if (T.act === "post1") {
     $("#modal").innerHTML = '<div class="modal"><div class="in wide"><div class="btns noprint"><button class="btn sec" id="rmX">✕ 關閉</button><button class="btn" onclick="window.print()">🖨️ 列印</button></div>' +
-      '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜後測（景物 ' + a.score + ' / ' + PT_TOTAL + '）</h2>' + ptDetailHtml(a.ans, a.ok) + '</div></div>';
+      '<h2>' + esc(s.cls + " 班 " + s.seat + " 號 " + s.name) + '｜後測一〈與顧章書〉</h2>' + ptDetailHtml(a.ans, a.ok) + '</div></div>';
     $("#rmX").onclick = function(){ $("#modal").innerHTML = ""; }; return;
   }
   if (T.act === "poets") {
@@ -2498,7 +2345,7 @@ async function renderScreen(){
 
 /* ===== 啟動 ===== */
 /* 自動更新：發現 GitHub 上有新版就重新載入（避免瀏覽器一直用舊的暫存） */
-const BUILD = 33;
+const BUILD = 34;
 fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
   const v = parseInt(t, 10); const cur = new URLSearchParams(location.search).get("v");
   if (v > BUILD && String(v) !== cur) location.replace(location.pathname + "?v=" + v + location.hash);
