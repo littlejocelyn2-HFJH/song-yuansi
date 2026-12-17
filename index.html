@@ -6,7 +6,7 @@
 <title>吳均的富春江漫遊｜與宋元思書</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="config.js?v=31"></script>
+<script src="config.js?v=32"></script>
 <style>
 :root{--main:#2f6b4f;--main2:#4f9a5f;--navy:#1f2f4a;--ink:#2b2a26;--muted:#66625a;--paper:#fbfaf6;--line:#e7e3da;--bg:#f6f2e7;--card:#fffdf7;--gray:#f4f2ed;--bd:#d3cec3;--red:#b23b2e;--ok:#2e7d4f;--amber:#d9662f;--mark:#fff0a8;--sky:#a9dbe8;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 *{box-sizing:border-box}
@@ -1431,7 +1431,7 @@ function pDetailHtml(ans){
     '<h3>📝 總結</h3><p>' + esc(ans.refl || "（還沒寫）") + '</p>';
 }
 /* ===================== 後測一：吳均〈與顧章書〉（景物歸類計分；心境、問卷只蒐集） ===================== */
-const PT_TEXT = "僕去月謝病，還覓薜蘿。梅溪之西，有石門山者，森壁爭霞，孤峰限日；幽岫含雲，深溪蓄翠；蟬吟鶴唳，水響猿啼，英英相雜，綿綿成韻。既素重幽居，遂葺宇其上。幸富菊花，偏饒竹實。山谷所資，於斯已辦。仁智所樂，豈徒語哉！";
+const PT_TEXT = "僕去月謝病，還覓薜蘿。梅溪之西，有石門山者，森壁爭霞，孤峰限日；幽岫含雲，深溪蓄翠。蟬吟鶴唳，水響猿啼。英英相雜，綿綿成韻。既素重幽居，遂葺宇其上。幸富菊花，偏饒竹實。山谷所資，於斯已辦。仁智所樂，豈徒語哉！";
 const PT_NOTES = [["僕", "我（謙稱）"], ["去月", "上個月"], ["謝病", "以生病為理由辭去官職"], ["薜蘿", "兩種植物，借指隱士住的地方"], ["岫", "山洞"], ["英英", "聲音美好的樣子"],
   ["素", "向來"], ["幽居", "隱居"], ["葺宇", "修建房屋"], ["饒", "多"], ["資", "需要的東西"], ["辦", "齊備"], ["仁智所樂", "《論語》：「仁者樂山，智者樂水。」"]];
 const PT_ITEMS = [{id:"k1", w:"森壁爭霞"}, {id:"k2", w:"蟬吟鶴唳"}, {id:"k3", w:"深溪蓄翠"}, {id:"k4", w:"孤峰限日"}, {id:"k5", w:"水響猿啼"}, {id:"k6", w:"幽岫含雲"}];
@@ -2350,7 +2350,7 @@ async function renderScreen(){
 
 /* ===== 啟動 ===== */
 /* 自動更新：發現 GitHub 上有新版就重新載入（避免瀏覽器一直用舊的暫存） */
-const BUILD = 31;
+const BUILD = 32;
 fetch("version.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
   const v = parseInt(t, 10); const cur = new URLSearchParams(location.search).get("v");
   if (v > BUILD && String(v) !== cur) location.replace(location.pathname + "?v=" + v + location.hash);
